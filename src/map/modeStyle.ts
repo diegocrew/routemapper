@@ -42,4 +42,7 @@ export const HAZARD_KIND_COLORS: Record<string, string> = {
   volcano: "#a855f7",
   navwarning: "#facc15",
   conflict: "#f43f5e",
+  ash: "#a8a29e",
+  gnss: "#84cc16",
+  weather: "#2dd4bf",
 };

@@ -2,8 +2,10 @@
  * Pulls live natural hazards into temporary "hazard" zones in the same shape
  * as src/data/zones.json, then tags which curated/sea/truck legs cross them.
  * Each source lives in tools/feeds/; all are keyless except FIRMS.
- * Air legs are generated at runtime and are not tagged here — the air side of a
- * hazard is handled as restricted airspace in src/data/airspace.json instead.
+ * Air legs are generated at runtime, so only zones explicitly scoped to `air`
+ * (volcanic ash) are tagged onto them, by rebuilding the mesh in
+ * lib/tagAirLegs.mjs. Longer-lived closures are restricted airspace in
+ * src/data/airspace.json, which the EASA bulletin check below keeps honest.
  *
  * Armed conflict is deliberately *not* here. It moves monthly rather than
  * hourly, so it runs on its own daily schedule in tools/fetchConflict.mjs and
@@ -31,7 +33,12 @@ import { fetchWildfireZones } from "./feeds/firms.mjs";
 import { fetchGdacsZones } from "./feeds/gdacs.mjs";
 import { fetchStormZones } from "./feeds/nhc.mjs";
 import { fetchNavWarningZones } from "./feeds/nga.mjs";
+import { fetchAshZones } from "./feeds/awc.mjs";
+import { fetchGnssZones } from "./feeds/gpsjam.mjs";
+import { fetchWeatherZones } from "./feeds/nws.mjs";
+import { checkCzibCoverage } from "./feeds/czib.mjs";
 import { refreshSource } from "./lib/refreshSource.mjs";
+import { tagAirLegsWithZones } from "./lib/tagAirLegs.mjs";
 
 loadLocalEnv();
 
@@ -56,7 +63,28 @@ const SOURCES = [
   ["gdacs", "GDACS", "gdacs_", fetchGdacsZones],
   ["nhc", "NOAA NHC", "storm_", fetchStormZones],
   ["nga", "NGA", "navwarn_", fetchNavWarningZones],
+  ["awc", "Aviation SIGMETs (ash)", "ash_", fetchAshZones],
+  ["gpsjam", "GPSJam", "gnss_", fetchGnssZones],
+  ["nws", "NOAA NWS", "nws_", fetchWeatherZones],
 ];
+
+/**
+ * Checks of hand-curated files against an authoritative list, rather than zone
+ * sources. They produce no zones; they report whether the curated data still
+ * matches the world. A failed fetch is "unavailable", never "ok".
+ */
+async function runChecks(now) {
+  const airspace = read("airspace.json").zones;
+  const checks = [["czib", "EASA conflict-zone bulletins vs airspace.json", () => checkCzibCoverage(airspace, now)]];
+  return Promise.all(
+    checks.map(([id, label, run]) =>
+      run().catch((error) => ({
+        id, label, status: "unavailable", checkedAt: now,
+        detail: String(error?.message ?? error).replace(/\s+/g, " ").slice(0, 240),
+      })),
+    ),
+  );
+}
 
 // --- History ------------------------------------------------------------------
 
@@ -105,10 +133,12 @@ if (retagOnly) {
   );
   hazardZones = results.flatMap((result) => result.zones).sort((a, b) => a.id.localeCompare(b.id));
   writeCompactList("hazardZones.json", hazardZones);
-  write("feedStatus.json", { updatedAt: now, sources: results.map((result) => result.status) });
+  const checks = await runChecks(now);
+  write("feedStatus.json", { updatedAt: now, sources: results.map((result) => result.status), checks });
   for (const { status } of results) {
-    console.log(`${status.label}: ${status.status}; ${status.retainedZones} retained zones`);
+    console.log(`${status.label}: ${status.status}; ${status.retainedZones} retained zones${status.error ? ` — ${status.error}` : ""}`);
   }
+  for (const check of checks) console.log(`${check.label}: ${check.status} — ${check.detail}`);
 
   const counts = {};
   for (const zone of hazardZones) counts[zone.hazardKind] = (counts[zone.hazardKind] ?? 0) + 1;
@@ -117,7 +147,7 @@ if (retagOnly) {
   appendHistory(hazardZones, counts);
 }
 
-const hazardEdgeZones = tagEdgesWithZones(ROOT, hazardZones);
+const hazardEdgeZones = { ...tagEdgesWithZones(ROOT, hazardZones), ...tagAirLegsWithZones(ROOT, hazardZones) };
 write("hazardEdgeZones.json", hazardEdgeZones);
 
 console.log(`Tagged ${Object.keys(hazardEdgeZones).length} legs.`);

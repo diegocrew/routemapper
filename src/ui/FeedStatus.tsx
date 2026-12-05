@@ -11,8 +11,9 @@ export function FeedStatus() {
     return () => window.clearInterval(timer);
   }, []);
   const sources = data.sources.map((source) => ({ ...source, freshness: sourceFreshness(source, now) }));
+  const checks = data.checks ?? [];
   const summary = sources.length === 0 ? "unverified"
-    : sources.every((source) => source.freshness === "current") ? "current"
+    : sources.every((source) => source.freshness === "current") && checks.every((c) => c.status === "ok") ? "current"
     : sources.every((source) => source.freshness === "unavailable") ? "unavailable" : "degraded";
 
   return (
@@ -25,6 +26,14 @@ export function FeedStatus() {
               <strong>{source.label}: {source.freshness}</strong>
               <span>Last success: {source.lastSuccessAt ? new Date(source.lastSuccessAt).toLocaleString() : "unknown"}</span>
               {source.freshness === "stale" && <span>{source.retainedZones} retained zones</span>}
+              {source.freshness !== "current" && source.error && <span>Error: {source.error}</span>}
+            </li>
+          ))}
+          {checks.map((check) => (
+            <li key={`check-${check.id}`}>
+              <strong>{check.label}: {check.status}</strong>
+              <span>{check.detail}</span>
+              <span>Checked: {new Date(check.checkedAt).toLocaleString()}</span>
             </li>
           ))}
         </ul>

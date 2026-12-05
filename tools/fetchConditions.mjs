@@ -23,6 +23,8 @@ import { fileURLToPath } from "node:url";
 import { loadLocalEnv } from "./lib/env.mjs";
 import { fetchChokepointConditions } from "./feeds/portwatch.mjs";
 import { fetchWaterLevelConditions } from "./feeds/waterLevels.mjs";
+import { fetchSeaIceConditions } from "./feeds/seaIce.mjs";
+import { fetchGatunConditions } from "./feeds/gatun.mjs";
 
 loadLocalEnv();
 
@@ -38,16 +40,44 @@ const results = await Promise.all([
     console.error(`water level conditions failed: ${error.message}`);
     return [];
   }),
+  fetchSeaIceConditions().catch((error) => {
+    console.error(`sea ice conditions failed: ${error.message}`);
+    return [];
+  }),
+  fetchGatunConditions().catch((error) => {
+    console.error(`Gatun Lake conditions failed: ${error.message}`);
+    return [];
+  }),
 ]);
 
 // A condition on a zone that does not exist can never apply, and would fail
 // validation later with a much less obvious message than this one.
 const zoneIds = new Set(read("zones.json").map((z) => z.id));
-const conditions = results.flat().filter((c) => {
+const known = results.flat().filter((c) => {
   if (zoneIds.has(c.zoneId)) return true;
   console.error(`dropping condition for unknown zone ${c.zoneId}`);
   return false;
 });
+
+// The engine keeps one condition per zone. Two sources can describe the same
+// zone — PortWatch sees Panama's transits fall, Gatun Lake says why — and they
+// measure one effect, so multiplying them would count it twice. The worse
+// reading governs, and both labels are kept.
+const byZone = new Map();
+for (const c of known) {
+  const prev = byZone.get(c.zoneId);
+  if (!prev) {
+    byZone.set(c.zoneId, c);
+    continue;
+  }
+  const [worse, other] = c.delayFactor > prev.delayFactor ? [c, prev] : [prev, c];
+  byZone.set(c.zoneId, {
+    ...worse,
+    label: `${worse.label}; ${other.label}`,
+    source: `${worse.source} + ${other.source}`,
+  });
+}
+const conditions = [...byZone.values()];
 
 conditions.sort((a, b) => a.zoneId.localeCompare(b.zoneId));
 fs.writeFileSync(

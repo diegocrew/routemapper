@@ -1,7 +1,11 @@
 import { useMemo, useState } from "react";
+import feedStatusData from "../data/feedStatus.json";
 import { HAZARD_KIND_COLORS, KIND_COLORS } from "../map/modeStyle";
 import { hazardZones } from "../engine/zones";
+import { failingSourcesFor, type FeedStatusData } from "../engine/feedFreshness";
 import type { NodeKind } from "../engine/types";
+
+const feedStatus = feedStatusData as FeedStatusData;
 
 const KIND_LABELS: Record<NodeKind, string> = {
   capital: "Capital",
@@ -23,10 +27,13 @@ const ROLE_ROWS: { label: string; color: string }[] = [
 const HAZARD_ROWS: { kind: string; label: string; effect: string }[] = [
   { kind: "earthquake", label: "Earthquake", effect: "no civilian transit" },
   { kind: "volcano", label: "Eruption", effect: "no civilian transit" },
+  { kind: "ash", label: "Volcanic ash", effect: "flights avoid" },
   { kind: "cyclone", label: "Tropical cyclone", effect: "sea legs avoid" },
   { kind: "navwarning", label: "Nav warning", effect: "sea legs avoid" },
+  { kind: "gnss", label: "GPS jamming", effect: "sea legs caution" },
   { kind: "conflict", label: "Armed conflict", effect: "all legs avoid" },
   { kind: "flood", label: "Flooding", effect: "road/rail legs avoid" },
+  { kind: "weather", label: "Severe weather (US)", effect: "legs avoid" },
   { kind: "wildfire", label: "Wildfire", effect: "legs avoid" },
 ];
 
@@ -76,16 +83,30 @@ export function MapLegend({ showMilitary }: MapLegendProps) {
           <div className="map-legend-heading">Active hazards</div>
           {HAZARD_ROWS.map((r) => {
             const count = hazardCounts[r.kind] ?? 0;
+            // A zero is only "none right now" if every feed behind it answered.
+            // Otherwise it is unknown, and says so instead of looking like calm.
+            const failing = count === 0 ? failingSourcesFor(r.kind, feedStatus, Date.now()) : [];
+            const failed = failing.length > 0;
+            const title = failed
+              ? `${r.label} — no data: ${failing.map((f) => `${f.label}: ${f.reason}`).join("; ")}`
+              : `${r.label} — ${r.effect}`;
             return (
               <div
                 key={r.kind}
-                className={count === 0 ? "map-legend-row map-legend-row-empty" : "map-legend-row"}
-                title={`${r.label} — ${r.effect}`}
+                className={
+                  failed ? "map-legend-row map-legend-row-failed"
+                    : count === 0 ? "map-legend-row map-legend-row-empty" : "map-legend-row"
+                }
+                title={title}
               >
                 <span className="map-legend-dot" style={{ background: HAZARD_KIND_COLORS[r.kind] }} />
                 <span className="map-legend-label">{r.label}</span>
                 <span className="map-legend-effect">{r.effect}</span>
-                <span className="map-legend-count">{count}</span>
+                {failed ? (
+                  <span className="map-legend-count map-legend-count-failed">FAIL</span>
+                ) : (
+                  <span className="map-legend-count">{count}</span>
+                )}
               </div>
             );
           })}

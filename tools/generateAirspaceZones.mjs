@@ -45,6 +45,18 @@ const countries = JSON.parse(fs.readFileSync(countriesPath, "utf8"));
 /** One entry per restricted airspace: its zone id and the rings that make up the country. */
 const shapes = [];
 for (const zone of airspace) {
+  // Sea areas (the Gulf, say) are not a country, so they carry their own ring.
+  if (zone.polygon) {
+    const lons = zone.polygon.map(([lon]) => lon);
+    const lats = zone.polygon.map(([, lat]) => lat);
+    shapes.push({
+      id: zone.id,
+      bit: 1 << airspace.indexOf(zone),
+      rings: [zone.polygon],
+      box: [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)],
+    });
+    continue;
+  }
   const names = NE_ALIASES[zone.country] ?? [zone.country];
   const feature = countries.features.find((f) => {
     const props = f.properties;

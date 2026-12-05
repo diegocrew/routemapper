@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { sourceFreshness, type FeedSourceStatus } from "./feedFreshness";
+import { failingSourcesFor, sourceFreshness, type FeedSourceStatus } from "./feedFreshness";
 
 const source: FeedSourceStatus = {
   id: "usgs", label: "USGS", status: "ok", lastSuccessAt: "2026-09-10T00:00:00Z",
@@ -16,4 +16,20 @@ it("distinguishes retained observations from unavailable data", () => {
   const now = Date.parse("2026-09-10T12:00:00Z");
   expect(sourceFreshness({ ...source, status: "stale", retainedZones: 2 }, now)).toBe("stale");
   expect(sourceFreshness({ ...source, status: "unavailable" }, now)).toBe("unavailable");
+});
+it("names the feeds that cannot vouch for a hazard kind's count", () => {
+  const now = Date.parse("2026-09-10T12:00:00Z");
+  const data = {
+    updatedAt: "2026-09-10T00:00:00Z",
+    sources: [
+      source,
+      { ...source, id: "gdacs", label: "GDACS" },
+      { ...source, id: "nhc", label: "NOAA NHC", status: "unavailable" as const, error: "503 Service Unavailable" },
+    ],
+  };
+  expect(failingSourcesFor("earthquake", data, now)).toEqual([]);
+  expect(failingSourcesFor("cyclone", data, now)).toEqual([{ id: "nhc", label: "NOAA NHC", reason: "503 Service Unavailable" }]);
+  expect(failingSourcesFor("wildfire", data, now)).toEqual([{ id: "firms", label: "firms", reason: "no status recorded" }]);
+  // Conflict has no feed that can publish a false zero.
+  expect(failingSourcesFor("conflict", data, now)).toEqual([]);
 });

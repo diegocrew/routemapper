@@ -13,7 +13,13 @@ import type { AirspaceZone } from "./types";
  * zones to a zero per-km charge so nothing downstream can want a distance that
  * isn't stored.
  */
-export const airspaceZones = (airspaceData as { zones: AirspaceZone[] }).zones;
+// A sea-area zone (the Gulf) stores its own ring for the offline tagger. It is
+// dropped here so that, like the country-based zones, it stays out of the
+// point-in-zone lookup: an airport under closed airspace is still a fine
+// place to send a truck.
+export const airspaceZones = (airspaceData as { zones: AirspaceZone[] }).zones.map(
+  ({ polygon: _outline, ...zone }) => zone as AirspaceZone,
+);
 
 const tags = airEdgeZonesData as { zones: string[]; legs: Record<string, Record<string, number>> };
 

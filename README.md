@@ -252,7 +252,24 @@ road crossing both a wildfire and a front keeps both tags.
 | GDACS | Tropical cyclones, floods, volcanic eruptions at Orange/Red alert | none |
 | NOAA NHC | Active named storms + a dead-reckoned +24/48/72 h track | none |
 | NGA | NAVAREA broadcast warnings (firing areas, exercises, wrecks, piracy) | none |
-| NASA FIRMS | Wildfire hotspots, last 4 days, clustered | `NASA` secret |
+| NASA FIRMS | Wildfire hotspots from NOAA-21/NOAA-20 VIIRS, last 4 days, clustered | `NASA` secret |
+| NOAA AWC | Volcanic-ash SIGMETs (the VAACs' advisories, as polygons) — air legs | none |
+| GPSJam | GNSS jamming/spoofing from ADS-B, previous day, clustered — sea legs | none |
+| NOAA NWS | US severe-weather (blizzard, ice, wind, tornado) and flood warnings | none |
+
+Every source carries a sanity check that tells "nothing happening" apart from
+"nothing arriving": a whole-planet satellite window with zero fire detections,
+a SIGMET list with no hazards of any kind, or a stale GPSJam manifest is a
+failed fetch, not a quiet day. That rule exists because FIRMS reported `ok`
+with zero fires for a month after Suomi-NPP was retired. A failure keeps its
+reason in `feedStatus.json` (`error`), and the map legend shows **FAIL** in
+place of a zero whenever any feed behind that hazard type cannot vouch for it —
+a zero is only shown when every feed answered.
+
+The same run also checks hand-curated data against an authoritative list:
+`feedStatus.json`'s `checks` compares the EASA Conflict Zone Information
+Bulletins against the `czib` ids cited in `airspace.json`, and reports `drift`
+when a bulletin is issued or withdrawn that the file doesn't reflect.
 
 Each becomes a temporary `access: "hazard"` zone, and the legs crossing it are
 tagged. A successful response replaces only that source's previous observations;
@@ -267,8 +284,15 @@ their published windows. `feedStatus.json` records per-source last-success times
 and current/stale/unavailable status; the panel also checks expiry against the
 current clock. Missing coverage is unavailable, not evidence of safe conditions.
 Freshness starts as unverified until the first run of the updated pipeline.
-This status covers the five natural/navigational hazard sources, not conflict,
+This status covers the eight natural/navigational hazard sources, not conflict,
 border, country-risk or corridor-condition freshness.
+
+Sources looked at and **not** added, so nobody re-investigates from scratch:
+UKMTO and US MARAD maritime-security advisories refuse automated clients
+(a block page and a 403); MeteoAlarm's feed identifies warning areas only by
+EMMA code, with the geometry in a separate ~22 MB file; and there is no
+structured feed of port strikes. The Joint War Committee publishes its listed
+areas only as circulars, so they are transcribed by hand into `zones.json`.
 
 Conflict is the one source that is neither weather nor geology, and it behaves
 differently: a war does not age out of an upstream window the way a storm track
@@ -317,6 +341,9 @@ What a hazard does depends on what it actually stops:
 | Flood | truck, rail | Surcharge + low security score |
 | Wildfire | truck, rail | Surcharge + low security score |
 | Armed conflict | truck, rail, sea | Surcharge + low security score — the air side is airspace.json, not a circle |
+| Volcanic ash | air | Heavy surcharge — flights route round the cloud |
+| GPS jamming | sea | Small surcharge + lower security score; aircraft fly through it on inertial backup |
+| Severe weather (US) | truck, rail (sea for storm-force marine warnings) | Surcharge + low security score |
 
 The closure/deterrent split matters: hard-blocking everything severed the
 civilian network, because the global fire feed alone covers thousands of zones
@@ -358,6 +385,12 @@ it exceeds half an hour, since queueing at a border is what borders do.
 | --- | --- | --- |
 | [IMF PortWatch](https://portwatch.imf.org/) | Daily transits through 7 of the chokepoint zones, from the AIS signals of ~90,000 ships | none |
 | [PEGELONLINE](https://pegelonline.wsv.de/) | Inland waterway gauge readings, classified against each gauge's own long-run statistics | none |
+| [NSIDC MASIE](https://nsidc.org/data/g02186) | Daily sea-ice extent for the Baltic and the Northern Sea Route seas, against the same date in past years — only *more ice than usual* slows a zone | none |
+| [Panama Canal Authority](https://pancanal.com/) | Gatun Lake level, the leading indicator of Panama draft and transit restrictions (below ~82 ft) | none |
+
+When two sources describe one zone (PortWatch and Gatun Lake both speak to
+Panama), the worse reading governs rather than multiplying — they measure the
+same effect.
 
 A zone's own definition is static — Suez charges its toll whether the canal is
 running normally or at half rate, and `danube_low_water` knows only which months
@@ -498,6 +531,13 @@ both places.
 | [NOAA NHC](https://www.nhc.noaa.gov/) | Named storms and forecast tracks | Public domain |
 | [NGA](https://msi.nga.mil/) | NAVAREA broadcast warnings | Public domain |
 | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) | Wildfire hotspots | Free use with attribution |
+| [NOAA AWC](https://aviationweather.gov/) | International SIGMETs — volcanic ash clouds | Public domain |
+| [NOAA NWS](https://www.weather.gov/) | US severe-weather and flood warnings | Public domain |
+| [GPSJam](https://gpsjam.org/) | Daily GNSS interference map from ADS-B | Free use with attribution |
+| [EASA](https://www.easa.europa.eu/en/domains/air-operations/czibs) | Conflict Zone Information Bulletins, checked against `airspace.json` | Free use with attribution |
+| [NSIDC / US NIC MASIE](https://nsidc.org/data/g02186) | Daily Arctic sea-ice extent by region | Free use with attribution |
+| [Panama Canal Authority](https://pancanal.com/) | Gatun Lake daily level | Free use |
+| [Joint War Committee](https://iua.co.uk/IUANew/UnderwritingItems/Committees/Joint_War_Committee_Risk_List.aspx) | Listed areas, transcribed by hand into `zones.json` war-risk zones | Published circulars |
 | [UCDP](https://ucdp.uu.se/) | Georeferenced armed-conflict events | CC-BY 4.0 |
 | [OpenSanctions](https://www.opensanctions.org/) | Sanctions programmes, folded into country risk | CC-BY 4.0 |
 | [GDELT](https://www.gdeltproject.org/) | Conflict coverage volume, folded into country risk | Free use |
@@ -549,11 +589,13 @@ publicly available, so routes are ranked on tuned per-mode constants. The
 economic and security indices, the zone surcharges and the break-of-gauge
 penalty are all curated estimates rather than sourced figures.
 
-**Hazards don't reach air legs.** Zones are tagged on sea, rail and truck legs
-only — air legs are generated at runtime and there are ~109k of them, far too
-many to sample against thousands of moving hazard circles. Restricted airspace
-*is* modelled, via its own offline pass (`airEdgeZones.json`), but a cyclone
-closing an airport or a wildfire under a flight path does not affect it.
+**Few hazards reach air legs.** Air legs are generated at runtime and there are
+~109k of them, far too many to sample against thousands of moving hazard
+circles, so only zones explicitly scoped to `air` — volcanic ash — are tagged
+onto them, by rebuilding the mesh offline (`tools/lib/tagAirLegs.mjs`).
+Restricted airspace is modelled via its own offline pass (`airEdgeZones.json`),
+but a cyclone closing an airport or a wildfire under a flight path does not
+affect air legs.
 
 **The air network is a full mesh, O(n²).** 457 curated hubs produce ~104k air
 edges; 2,000 would produce ~2M, rebuilt on every graph build. Adding curated
@@ -586,8 +628,12 @@ the fit is poor: FAA coverage is US-centric, while the closures that actually
 bend legs here are issued by Russian, Libyan, Sudanese and Syrian authorities —
 and a NOTAM is abbreviated prose, with no field that says "closed to Western
 operators but open to Gulf ones", which is exactly what `airspace.json` encodes.
-The realistic prize is a staleness watcher, not an automated file. Reviewing the
-nine zones by hand every month or two gets most of the same benefit.
+The realistic prize is a staleness watcher, not an automated file — and that
+now exists: each zone modelling an EASA Conflict Zone Information Bulletin cites
+it in `czib`, and every hazards run compares those against EASA's live list,
+reporting drift in `feedStatus.json`. Pakistan is modelled as the whole country
+although its bulletin covers only Baluchistan and Khyber Pakhtunkhwa, since the
+tagger works from country outlines.
 
 **Everything ships to the browser.** The main JavaScript bundle is around
 4.16 MB, about 775 kB gzipped, plus map workers and external tiles. Every data

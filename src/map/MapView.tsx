@@ -65,6 +65,12 @@ const hazardColorByKind: maplibregl.ExpressionSpecification = [
   HAZARD_KIND_COLORS.navwarning,
   "conflict",
   HAZARD_KIND_COLORS.conflict,
+  "ash",
+  HAZARD_KIND_COLORS.ash,
+  "gnss",
+  HAZARD_KIND_COLORS.gnss,
+  "weather",
+  HAZARD_KIND_COLORS.weather,
   HAZARD_COLOR,
 ];
 

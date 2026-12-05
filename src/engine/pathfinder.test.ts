@@ -120,17 +120,18 @@ describe("routing engine (real dataset smoke test)", () => {
   });
 
   it("uses a single direct flight for 'fastest' between two distant airports with no curated air route between them", () => {
-    // Nairobi and Chongqing aren't on any hand-curated air trunk line — air
+    // Nairobi and Jakarta aren't on any hand-curated air trunk line — air
     // must be a fully-connected mode (any airport to any airport), or the
     // router is forced through unrealistic multi-hop layovers just to fly.
     // The pair also has to be one no restricted airspace lies across, or the
     // detour makes a one-stop genuinely competitive and this stops testing
     // connectivity: N'Djamena–Yekaterinburg used to serve here until the
-    // Libyan FIR started bending it.
+    // Libyan FIR started bending it, and Nairobi–Chongqing until the EASA
+    // Somalia bulletin was modelled. The Indian Ocean crossing has neither.
     const engine = createRouteEngine(nodes, edges, costs);
     const options = engine.computeRoutes({
       originId: "nairobi",
-      destinationId: "chongqing",
+      destinationId: "jakarta",
       allowedModes: ["sea", "air", "rail", "truck"],
     });
     const fastest = options.find((o) => o.key === "fastest");

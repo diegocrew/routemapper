@@ -113,6 +113,13 @@
   opacity: 0.4;
 }
 
+/* A zero that no feed can vouch for: not dimmed like "none", but flagged. */
+.map-legend-count-failed {
+  background: rgba(220, 38, 38, 0.22);
+  color: #f87171;
+  letter-spacing: 0.04em;
+}
+
 .rm-hazard-toggle {
   font-size: 15px;
   line-height: 1;

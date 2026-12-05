@@ -118,6 +118,33 @@
     "polygon": [[54, 24], [58.5, 24], [58.5, 28], [54, 28]]
   },
   {
+    "id": "persian_gulf_war_risk",
+    "label": "Persian Gulf & Gulf of Oman war-risk area (JWC listed, JWLA-033)",
+    "security": 25,
+    "access": "open",
+    "surchargeUsdPerKm": 0.05,
+    "tollUsd": 0,
+    "modes": ["sea"],
+    "polygon": [
+      [48, 30], [50.5, 30.2], [54, 27], [56.5, 27.2], [58, 25.6], [61.6, 25.2], [61.6, 22.5], [59.8, 22.4],
+      [57, 24], [56, 24.2], [54.5, 24.2], [52, 24], [51, 24.6], [50, 25.5], [49.5, 27], [48.5, 28.5]
+    ]
+  },
+  {
+    "id": "arabian_sea_war_risk",
+    "label": "Arabian Sea, Gulf of Aden & southern Red Sea war-risk area (JWC listed)",
+    "security": 35,
+    "access": "open",
+    "surchargeUsdPerKm": 0.02,
+    "tollUsd": 0,
+    "modes": ["sea"],
+    "polygon": [
+      [65, 25.32], [65, 10.8], [60.25, 10.8], [48.75, -6.75], [41.57, -1.67], [51.3, 11.8], [43.4, 11.4],
+      [38.6, 18], [36.6, 22], [35.4, 25.5], [37.3, 25.5], [42, 17.5], [44.5, 12.9], [52, 15.8], [57.5, 18.8],
+      [59.8, 22.4], [61.6, 25.2]
+    ]
+  },
+  {
     "id": "gulf_of_guinea",
     "label": "Gulf of Guinea piracy zone",
     "security": 34,

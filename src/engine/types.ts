@@ -56,7 +56,17 @@ export interface Zone {
   delayMonths?: number[];
   delayFactor?: number;
   /** Set only on generated hazard zones. Earthquakes and volcanoes close a site outright; the rest only make it expensive to cross. */
-  hazardKind?: "earthquake" | "wildfire" | "cyclone" | "flood" | "volcano" | "navwarning" | "conflict";
+  hazardKind?:
+    | "earthquake"
+    | "wildfire"
+    | "cyclone"
+    | "flood"
+    | "volcano"
+    | "navwarning"
+    | "conflict"
+    | "ash"
+    | "gnss"
+    | "weather";
   /** ISO timestamp the hazard was detected/generated, set only on generated hazard zones. */
   detectedAt?: string;
   /**
@@ -88,6 +98,8 @@ export interface Zone {
 export interface AirspaceZone extends Zone {
   /** Country whose airspace this is; the offline tagger uses it to find the outline. */
   country: string;
+  /** EASA Conflict Zone Information Bulletin this zone models, e.g. "CZIB-2026-04"; checked daily against EASA's list. */
+  czib?: string;
 }
 
 export interface Restriction {

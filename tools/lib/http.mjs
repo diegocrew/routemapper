@@ -29,7 +29,13 @@ export async function fetchWithRetry(url, { timeoutMs = DEFAULT_TIMEOUT_MS, atte
     // it away leaves a bare status code that several different causes share —
     // "403 Forbidden" reads the same whether credentials never arrived, or
     // arrived and bought nothing.
-    const detail = (await response.text().catch(() => "")).trim().slice(0, 300);
+    // Maintenance pages arrive as whole HTML documents; the tags are noise in a
+    // status line, the visible text ("MSI IS CURRENTLY UNDER MAINTENANCE") is not.
+    const body = await response.text().catch(() => "");
+    const detail = (/<html|<!doctype/i.test(body)
+      ? body.replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ")
+      : body
+    ).replace(/\s+/g, " ").trim().slice(0, 300);
     lastError = new Error(`${response.status} ${response.statusText}${detail ? ` — ${detail}` : ""}`);
 
     // A refusal is a refusal. Only rate limits and server faults change their

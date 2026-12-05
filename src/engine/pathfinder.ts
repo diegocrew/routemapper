@@ -193,7 +193,11 @@ export function createRouteEngine(nodes: GeoNode[], curatedEdges: BaseEdge[], co
   // the two here so blocking/surcharge/seasonal logic downstream sees one
   // combined `zones` map per edge.
   const allEdges = [...curatedEdges, ...seaEdges, ...truckEdges, ...airEdges].map((e) => {
-    const extra = hazardEdgeZones[edgeKey(e.from, e.to, e.mode)];
+    // Air legs are tagged once per unordered pair (tools/lib/tagAirLegs.mjs), so
+    // accept either orientation rather than depend on node order matching.
+    const extra =
+      hazardEdgeZones[edgeKey(e.from, e.to, e.mode)] ??
+      (e.mode === "air" ? hazardEdgeZones[edgeKey(e.to, e.from, e.mode)] : undefined);
     // Restricted airspace is tagged offline too (tools/generateAirspaceZones.mjs),
     // and carries no km because it charges nothing per km — see engine/airspace.ts.
     const overflown = e.mode === "air" ? airspaceOnLeg(e.from, e.to) : [];

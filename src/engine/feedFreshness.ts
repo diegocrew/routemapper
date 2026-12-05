@@ -5,11 +5,67 @@ export interface FeedSourceStatus {
   lastSuccessAt: string | null;
   expiresAt: string | null;
   retainedZones: number;
+  /** Why the last fetch failed; present only when it did. */
+  error?: string;
+}
+
+/** A hand-curated file compared against an authoritative list (e.g. EASA bulletins vs airspace.json). */
+export interface FeedCheck {
+  id: string;
+  label: string;
+  status: "ok" | "drift" | "unavailable";
+  checkedAt: string;
+  detail: string;
 }
 
 export interface FeedStatusData {
   updatedAt: string | null;
   sources: FeedSourceStatus[];
+  checks?: FeedCheck[];
+}
+
+/**
+ * Which feeds a hazard kind's count depends on. Conflict is absent on purpose:
+ * its pipeline keeps the committed file rather than ever publishing an empty
+ * one, so a zero there cannot come from a dead feed.
+ */
+export const HAZARD_KIND_SOURCES: Record<string, string[]> = {
+  earthquake: ["usgs"],
+  volcano: ["gdacs"],
+  ash: ["awc"],
+  cyclone: ["gdacs", "nhc"],
+  navwarning: ["nga"],
+  flood: ["gdacs", "nws"],
+  weather: ["nws"],
+  gnss: ["gpsjam"],
+  wildfire: ["firms"],
+};
+
+export interface FailingSource {
+  id: string;
+  label: string;
+  reason: string;
+}
+
+/**
+ * The feeds behind a hazard kind that cannot currently vouch for its count.
+ * A zero from a kind with any failing feed is "we don't know", not "none":
+ * FIRMS once reported zero fires for a month because its satellite had been
+ * retired. A feed missing from the status file entirely counts as failing too.
+ */
+export function failingSourcesFor(kind: string, data: FeedStatusData, now: number): FailingSource[] {
+  const failing: FailingSource[] = [];
+  for (const id of HAZARD_KIND_SOURCES[kind] ?? []) {
+    const source = data.sources.find((s) => s.id === id);
+    if (!source) {
+      failing.push({ id, label: id, reason: "no status recorded" });
+      continue;
+    }
+    const freshness = sourceFreshness(source, now);
+    if (freshness === "current") continue;
+    failing.push({ id, label: source.label, reason: source.error ?? freshness });
+  }
+  return failing;
 }
 
 export function sourceFreshness(source: FeedSourceStatus, now: number): "current" | "stale" | "unavailable" {
