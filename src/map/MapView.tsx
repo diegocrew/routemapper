@@ -36,13 +36,30 @@ const HAZARDS_POINT_LAYER = "rm-hazards-point";
 const FIRES_FILL_LAYER = "rm-fires-fill";
 const FIRES_OUTLINE_LAYER = "rm-fires-outline";
 const FIRES_POINT_LAYER = "rm-fires-point";
-// Wildfires outnumber every other hazard about two hundred to one, so they get their own switch rather than burying the rest of the layer.
-const HAZARD_LAYERS = [HAZARDS_FILL_LAYER, HAZARDS_OUTLINE_LAYER, HAZARDS_POINT_LAYER];
-const FIRE_LAYERS = [FIRES_FILL_LAYER, FIRES_OUTLINE_LAYER, FIRES_POINT_LAYER];
 const NODE_LAYERS = [NODES_LAYER, NODES_LABEL_LAYER];
 
 const IS_WILDFIRE: maplibregl.ExpressionSpecification = ["==", ["get", "kind"], "wildfire"];
 const NOT_WILDFIRE: maplibregl.ExpressionSpecification = ["!=", ["get", "kind"], "wildfire"];
+
+/**
+ * Wildfires outnumber every other hazard about two hundred to one, so they are
+ * drawn in their own layers (under the rest) — but which kinds show at all is
+ * one list, switched per kind from the legend.
+ */
+const HAZARD_LAYER_FILTERS: [string, maplibregl.ExpressionSpecification][] = [
+  [HAZARDS_FILL_LAYER, ["all", ["==", ["geometry-type"], "Polygon"], NOT_WILDFIRE]],
+  [HAZARDS_OUTLINE_LAYER, ["all", ["==", ["geometry-type"], "Polygon"], NOT_WILDFIRE]],
+  [HAZARDS_POINT_LAYER, ["all", ["==", ["geometry-type"], "Point"], NOT_WILDFIRE]],
+  [FIRES_FILL_LAYER, ["all", ["==", ["geometry-type"], "Polygon"], IS_WILDFIRE]],
+  [FIRES_OUTLINE_LAYER, ["all", ["==", ["geometry-type"], "Polygon"], IS_WILDFIRE]],
+  [FIRES_POINT_LAYER, ["all", ["==", ["geometry-type"], "Point"], IS_WILDFIRE]],
+];
+
+const withHiddenKinds = (
+  base: maplibregl.ExpressionSpecification,
+  hidden: string[],
+): maplibregl.ExpressionSpecification =>
+  hidden.length === 0 ? base : ["all", base, ["!", ["in", ["get", "kind"], ["literal", hidden]]]];
 // Installations outnumber every other kind roughly ten to one, and civilian
 // cargo can't route to one at all — so for a civilian load they are noise, and
 // come off the map entirely rather than just fading at low zoom.
@@ -80,63 +97,10 @@ interface MapViewProps {
   destinationId: string | null;
   waypointIds: string[];
   route: RouteOption | null;
-  showHazards: boolean;
-  showWildfires: boolean;
+  /** Hazard kinds switched off in the legend; display only, routing still sees them. */
+  hiddenHazardKinds: string[];
   showMilitary: boolean;
-  onToggleHazards: () => void;
-  onToggleWildfires: () => void;
-  onToggleMilitary: () => void;
   onSelectNode: (id: string) => void;
-}
-
-interface ToggleSpec {
-  glyph: string;
-  className: string;
-  labelOn: string;
-  labelOff: string;
-  onToggle: () => void;
-}
-
-/** Sits in the map's own top-right button stack alongside zoom/globe/terrain, so every map-display switch is in one place. */
-class LayerToggleControl implements maplibregl.IControl {
-  private container: HTMLDivElement | null = null;
-  private readonly buttons: HTMLButtonElement[] = [];
-  private readonly specs: ToggleSpec[];
-
-  constructor(specs: ToggleSpec[]) {
-    this.specs = specs;
-  }
-
-  onAdd(): HTMLElement {
-    this.container = document.createElement("div");
-    this.container.className = "maplibregl-ctrl maplibregl-ctrl-group";
-    for (const spec of this.specs) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = spec.className;
-      button.textContent = spec.glyph;
-      button.addEventListener("click", () => spec.onToggle());
-      this.container.appendChild(button);
-      this.buttons.push(button);
-    }
-    return this.container;
-  }
-
-  onRemove(): void {
-    this.container?.remove();
-    this.container = null;
-    this.buttons.length = 0;
-  }
-
-  setActive(index: number, active: boolean): void {
-    const button = this.buttons[index];
-    const spec = this.specs[index];
-    if (!button || !spec) return;
-    button.classList.toggle(`${spec.className}-on`, active);
-    button.title = active ? spec.labelOn : spec.labelOff;
-    button.setAttribute("aria-label", button.title);
-    button.setAttribute("aria-pressed", String(active));
-  }
 }
 
 function nodesToGeoJSON(nodes: GeoNode[]) {
@@ -360,24 +324,15 @@ function routeToGeoJSON(nodes: GeoNode[], route: RouteOption | null) {
   return { type: "FeatureCollection" as const, features };
 }
 
-export function MapView({ nodes, originId, destinationId, waypointIds, route, showHazards, showWildfires, showMilitary, onToggleHazards, onToggleWildfires, onToggleMilitary, onSelectNode }: MapViewProps) {
+export function MapView({ nodes, originId, destinationId, waypointIds, route, hiddenHazardKinds, showMilitary, onSelectNode }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MLMap | null>(null);
   const loadedRef = useRef(false);
   const onSelectNodeRef = useRef(onSelectNode);
   onSelectNodeRef.current = onSelectNode;
-  const onToggleHazardsRef = useRef(onToggleHazards);
-  onToggleHazardsRef.current = onToggleHazards;
-  const onToggleWildfiresRef = useRef(onToggleWildfires);
-  onToggleWildfiresRef.current = onToggleWildfires;
-  const onToggleMilitaryRef = useRef(onToggleMilitary);
-  onToggleMilitaryRef.current = onToggleMilitary;
-  const layerControlRef = useRef<LayerToggleControl | null>(null);
-  // The map finishes loading after the first render, so the layers need the toggles' current values when they are created.
-  const showHazardsRef = useRef(showHazards);
-  showHazardsRef.current = showHazards;
-  const showWildfiresRef = useRef(showWildfires);
-  showWildfiresRef.current = showWildfires;
+  // The map finishes loading after the first render, so the layers need the switches' current values when they are created.
+  const hiddenHazardKindsRef = useRef(hiddenHazardKinds);
+  hiddenHazardKindsRef.current = hiddenHazardKinds;
   const showMilitaryRef = useRef(showMilitary);
   showMilitaryRef.current = showMilitary;
 
@@ -400,35 +355,6 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, sh
       addTerrainAndWater(map);
       map.addControl(new maplibregl.GlobeControl(), "top-right");
       map.addControl(new maplibregl.TerrainControl({ source: TERRAIN_DEM_SOURCE, exaggeration: 1.4 }), "top-right");
-
-      const layerControl = new LayerToggleControl([
-        {
-          glyph: "⚠",
-          className: "rm-hazard-toggle",
-          labelOn: "Hide active hazards (excluding wildfires)",
-          labelOff: "Show active hazards (excluding wildfires)",
-          onToggle: () => onToggleHazardsRef.current(),
-        },
-        {
-          glyph: "🔥",
-          className: "rm-fire-toggle",
-          labelOn: "Hide wildfires",
-          labelOff: "Show wildfires",
-          onToggle: () => onToggleWildfiresRef.current(),
-        },
-        {
-          glyph: "●",
-          className: "rm-military-toggle",
-          labelOn: "Hide military installations",
-          labelOff: "Show military installations",
-          onToggle: () => onToggleMilitaryRef.current(),
-        },
-      ]);
-      map.addControl(layerControl, "top-right");
-      layerControl.setActive(0, showHazardsRef.current);
-      layerControl.setActive(1, showWildfiresRef.current);
-      layerControl.setActive(2, showMilitaryRef.current);
-      layerControlRef.current = layerControl;
 
       // MapLibre gathers `attribution` from every source into one control, so
       // hanging the project's own credits on its own data source puts them
@@ -453,27 +379,13 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, sh
         "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0, 7, 0.8],
       };
 
-      for (const [fillId, outlineId, kindFilter, visible] of [
-        [HAZARDS_FILL_LAYER, HAZARDS_OUTLINE_LAYER, NOT_WILDFIRE, showHazardsRef.current],
-        [FIRES_FILL_LAYER, FIRES_OUTLINE_LAYER, IS_WILDFIRE, showWildfiresRef.current],
+      for (const [fillId, outlineId, kindFilter] of [
+        [HAZARDS_FILL_LAYER, HAZARDS_OUTLINE_LAYER, NOT_WILDFIRE],
+        [FIRES_FILL_LAYER, FIRES_OUTLINE_LAYER, IS_WILDFIRE],
       ] as const) {
-        map.addLayer({
-          id: fillId,
-          type: "fill",
-          source: HAZARDS_SOURCE,
-          filter: ["all", isPolygon, kindFilter],
-          layout: { visibility: visible ? "visible" : "none" },
-          paint: { ...footprintFill },
-        });
-
-        map.addLayer({
-          id: outlineId,
-          type: "line",
-          source: HAZARDS_SOURCE,
-          filter: ["all", isPolygon, kindFilter],
-          layout: { visibility: visible ? "visible" : "none" },
-          paint: { ...footprintOutline },
-        });
+        const filter = withHiddenKinds(["all", isPolygon, kindFilter], hiddenHazardKindsRef.current);
+        map.addLayer({ id: fillId, type: "fill", source: HAZARDS_SOURCE, filter, paint: { ...footprintFill } });
+        map.addLayer({ id: outlineId, type: "line", source: HAZARDS_SOURCE, filter, paint: { ...footprintOutline } });
       }
 
       map.addLayer({
@@ -580,16 +492,15 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, sh
       });
 
       // Above the node dots: a hazard marker that sat underneath thousands of installations would never be seen.
-      for (const [pointId, kindFilter, visible] of [
-        [HAZARDS_POINT_LAYER, NOT_WILDFIRE, showHazardsRef.current],
-        [FIRES_POINT_LAYER, IS_WILDFIRE, showWildfiresRef.current],
+      for (const [pointId, kindFilter] of [
+        [HAZARDS_POINT_LAYER, NOT_WILDFIRE],
+        [FIRES_POINT_LAYER, IS_WILDFIRE],
       ] as const) {
         map.addLayer({
           id: pointId,
           type: "circle",
           source: HAZARDS_SOURCE,
-          filter: ["all", isPoint, kindFilter],
-          layout: { visibility: visible ? "visible" : "none" },
+          filter: withHiddenKinds(["all", isPoint, kindFilter], hiddenHazardKindsRef.current),
           paint: {
             // Fire-season regions hold hundreds of clusters within a few degrees: at world zoom the markers have to stay small and faint or they merge into one opaque blot.
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 1.5, 1.5, 4, 4, 6, 6.5],
@@ -674,20 +585,10 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, sh
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
-    for (const layer of HAZARD_LAYERS) {
-      map.setLayoutProperty(layer, "visibility", showHazards ? "visible" : "none");
+    for (const [layer, base] of HAZARD_LAYER_FILTERS) {
+      map.setFilter(layer, withHiddenKinds(base, hiddenHazardKinds));
     }
-    layerControlRef.current?.setActive(0, showHazards);
-  }, [showHazards]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !loadedRef.current) return;
-    for (const layer of FIRE_LAYERS) {
-      map.setLayoutProperty(layer, "visibility", showWildfires ? "visible" : "none");
-    }
-    layerControlRef.current?.setActive(1, showWildfires);
-  }, [showWildfires]);
+  }, [hiddenHazardKinds]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -695,7 +596,6 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, sh
     for (const layer of NODE_LAYERS) {
       map.setFilter(layer, showMilitary ? null : NOT_MILITARY);
     }
-    layerControlRef.current?.setActive(2, showMilitary);
   }, [showMilitary]);
 
   return <div ref={containerRef} className="map-view" />;

@@ -21,6 +21,7 @@ export const DATA_ATTRIBUTION = [
   source("NASA FIRMS", "https://firms.modaps.eosdis.nasa.gov/"),
   source("NOAA AWC", "https://aviationweather.gov/"),
   source("NOAA NWS", "https://www.weather.gov/"),
+  source("WMO SWIC", "https://severeweather.wmo.int/"),
   source("GPSJam", "https://gpsjam.org/"),
   source("EASA CZIB", "https://www.easa.europa.eu/en/domains/air-operations/czibs"),
   source("UCDP", "https://ucdp.uu.se/"),

@@ -39,7 +39,7 @@ const warnings = [];
 const fail = (message) => errors.push(message);
 const warn = (message) => warnings.push(message);
 
-const expectedFeeds = new Set(["usgs", "firms", "gdacs", "nhc", "nga", "awc", "gpsjam", "nws"]);
+const expectedFeeds = new Set(["usgs", "firms", "gdacs", "nhc", "nga", "awc", "gpsjam", "nws", "wmo"]);
 const seenFeeds = new Set();
 if (feedStatus.updatedAt !== null && !Number.isFinite(Date.parse(feedStatus.updatedAt))) {
   fail("feedStatus.updatedAt must be null or a valid timestamp");

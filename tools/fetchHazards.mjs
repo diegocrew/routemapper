@@ -36,6 +36,7 @@ import { fetchNavWarningZones } from "./feeds/nga.mjs";
 import { fetchAshZones } from "./feeds/awc.mjs";
 import { fetchGnssZones } from "./feeds/gpsjam.mjs";
 import { fetchWeatherZones } from "./feeds/nws.mjs";
+import { fetchWorldWeatherZones } from "./feeds/wmo.mjs";
 import { checkCzibCoverage } from "./feeds/czib.mjs";
 import { refreshSource } from "./lib/refreshSource.mjs";
 import { tagAirLegsWithZones } from "./lib/tagAirLegs.mjs";
@@ -66,6 +67,7 @@ const SOURCES = [
   ["awc", "Aviation SIGMETs (ash)", "ash_", fetchAshZones],
   ["gpsjam", "GPSJam", "gnss_", fetchGnssZones],
   ["nws", "NOAA NWS", "nws_", fetchWeatherZones],
+  ["wmo", "WMO severe weather", "wmo_", fetchWorldWeatherZones],
 ];
 
 /**

@@ -156,3 +156,52 @@ describe("Gatun Lake", () => {
     await expect(fetchGatunConditions()).rejects.toThrow("Implausible");
   });
 });
+
+describe("WMO SWIC worldwide severe weather", async () => {
+  const { fetchWorldWeatherZones, capAreas, classify } = await import("./wmo.mjs");
+  const future = new Date(Date.now() + 6 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 19);
+  const item = (over) => ({
+    id: "urn:oid:2.49.0.1.724.0.2026.abc", event: "Thunderstorms", headline: "", areaDesc: "Valencia",
+    sent: "2026-12-05 10:00:00", expires: future, s: 3, capURL: "es-aemet-es/2026/12/05/x.xml", ...over,
+  });
+  const cap = (body) => `<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><info><event>Tormentas</event><area>${body}</area></info></alert>`;
+
+  it("reads CAP polygons and circles, one area each", () => {
+    const [polygon] = capAreas(cap("<polygon>39.0,-0.5 39.5,-0.5 39.5,0.0 39.0,-0.5</polygon>"));
+    expect(polygon.center.lat).toBeCloseTo(39.25);
+    expect(capAreas(cap("<cap:circle>40,-3 50</cap:circle>"))[0].radiusKm).toBeGreaterThanOrEqual(50);
+    expect(capAreas(cap("<geocode><value>ES523</value></geocode>"))).toEqual([]);
+    // Two districts far apart stay two areas, not one circle between them.
+    const two = capAreas(cap("<polygon>1,-77 1.1,-77 1.1,-76.9 1,-77</polygon><polygon>10,-75 10.1,-75 10.1,-74.9 10,-75</polygon>"));
+    expect(two).toHaveLength(2);
+  });
+
+  it("scopes by wording across languages", () => {
+    expect(classify("Inundaciones").kind).toBe("flood");
+    expect(classify("Coastal waves").modes).toEqual(["sea"]);
+    expect(classify("Snow and Ice red").modes).toEqual(["truck", "rail"]);
+  });
+
+  it("keeps Severe/Extreme outside the US and skips warnings with no geometry", async () => {
+    fetchJson.mockResolvedValueOnce({
+      items: [
+        item({}),
+        item({ id: "minor", s: 2 }),
+        item({ id: "us", capURL: "us-noaa-nws-en/x.xml" }),
+        item({ id: "codes-only", capURL: "pl-imgw-xx/y.xml" }),
+      ],
+    });
+    fetchText
+      .mockResolvedValueOnce(cap("<polygon>39.0,-0.5 39.5,-0.5 39.5,0.0 39.0,-0.5</polygon>"))
+      .mockResolvedValueOnce(cap("<geocode><value>PL1234</value></geocode>"));
+    const zones = await fetchWorldWeatherZones();
+    expect(zones).toHaveLength(1);
+    expect(zones[0]).toMatchObject({ hazardKind: "weather", modes: ["truck", "rail"] });
+    expect(fetchText).toHaveBeenCalledTimes(2);
+  });
+
+  it("treats an empty worldwide list as an outage", async () => {
+    fetchJson.mockResolvedValueOnce({ items: [] });
+    await expect(fetchWorldWeatherZones()).rejects.toThrow("no warnings anywhere");
+  });
+});

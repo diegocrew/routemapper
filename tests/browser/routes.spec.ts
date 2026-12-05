@@ -13,7 +13,8 @@ test("plans, selects and edits routes without losing the map", async ({ page }, 
   });
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Route Mapper", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Hide active hazards (excluding wildfires)", exact: true })).toBeVisible();
+  // The terrain control is only added once the map's style has loaded.
+  await expect(page.locator(".maplibregl-ctrl-terrain")).toBeVisible();
   const startup = await page.evaluate(() => ({
     readyMs: performance.now(),
     navigation: performance.getEntriesByType("navigation").map((entry) => entry.toJSON()),

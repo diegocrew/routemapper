@@ -37,9 +37,12 @@ function App() {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [preferSafety, setPreferSafety] = useState(false);
-  const [showHazards, setShowHazards] = useState(true);
-  // Wildfires outnumber the other hazards by orders of magnitude, so they start hidden and get their own switch.
-  const [showWildfires, setShowWildfires] = useState(false);
+  // Hazard kinds switched off from the legend. Display only — routing still
+  // sees every hazard. Wildfires outnumber the rest by orders of magnitude, so
+  // they start hidden.
+  const [hiddenHazardKinds, setHiddenHazardKinds] = useState<string[]>(["wildfire"]);
+  const toggleHazardKind = (kind: string) =>
+    setHiddenHazardKinds((prev) => (prev.includes(kind) ? prev.filter((k) => k !== kind) : [...prev, kind]));
   // Civilian cargo can't be routed to a military site at all, so for the
   // default load the installations are a thousand-odd red dots over the trunk
   // network that nothing can use. Switching cargo class resets this to what
@@ -182,15 +185,16 @@ function App() {
         destinationId={destinationId}
         waypointIds={waypointIds}
         route={selectedRoute}
-        showHazards={showHazards}
-        showWildfires={showWildfires}
+        hiddenHazardKinds={hiddenHazardKinds}
         showMilitary={showMilitary}
-        onToggleHazards={() => setShowHazards((prev) => !prev)}
-        onToggleWildfires={() => setShowWildfires((prev) => !prev)}
-        onToggleMilitary={() => setShowMilitary((prev) => !prev)}
         onSelectNode={setSelectedNodeId}
       />
-      <MapLegend showMilitary={showMilitary} />
+      <MapLegend
+        showMilitary={showMilitary}
+        onToggleMilitary={() => setShowMilitary((prev) => !prev)}
+        hiddenHazardKinds={hiddenHazardKinds}
+        onToggleHazardKind={toggleHazardKind}
+      />
       <ControlPanel
         nodes={nodes}
         pickerNodes={pickerNodes}

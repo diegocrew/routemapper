@@ -33,16 +33,35 @@ const HAZARD_ROWS: { kind: string; label: string; effect: string }[] = [
   { kind: "gnss", label: "GPS jamming", effect: "sea legs caution" },
   { kind: "conflict", label: "Armed conflict", effect: "all legs avoid" },
   { kind: "flood", label: "Flooding", effect: "road/rail legs avoid" },
-  { kind: "weather", label: "Severe weather (US)", effect: "legs avoid" },
+  { kind: "weather", label: "Severe weather", effect: "legs avoid" },
   { kind: "wildfire", label: "Wildfire", effect: "legs avoid" },
 ];
 
 interface MapLegendProps {
-  /** Military installations are hidden for civilian cargo, and a key for dots that aren't drawn only invites the question of where they are. */
+  /** Military installations start hidden for civilian cargo; their legend dot is the switch. */
   showMilitary: boolean;
+  onToggleMilitary: () => void;
+  /** Hazard kinds currently off the map; each hazard row's dot switches its kind. */
+  hiddenHazardKinds: string[];
+  onToggleHazardKind: (kind: string) => void;
 }
 
-export function MapLegend({ showMilitary }: MapLegendProps) {
+/** A legend colour dot that doubles as a show/hide switch: filled when shown, a hollow ring when hidden. */
+function DotSwitch({ color, on, label, onToggle }: { color: string; on: boolean; label: string; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`map-legend-dot map-legend-dot-switch ${on ? "" : "map-legend-dot-off"}`}
+      style={on ? { background: color, borderColor: color } : { borderColor: color }}
+      aria-pressed={on}
+      aria-label={`${on ? "Hide" : "Show"} ${label} on the map`}
+      title={`${on ? "Hide" : "Show"} ${label} on the map`}
+      onClick={onToggle}
+    />
+  );
+}
+
+export function MapLegend({ showMilitary, onToggleMilitary, hiddenHazardKinds, onToggleHazardKind }: MapLegendProps) {
   const [open, setOpen] = useState(() => !window.matchMedia("(max-width: 760px)").matches);
   // A hazard kind with nothing live right now is still worth listing, so the map reading "all wildfire" is visibly the feed's doing rather than a missing layer.
   const hazardCounts = useMemo(() => {
@@ -66,9 +85,13 @@ export function MapLegend({ showMilitary }: MapLegendProps) {
       </button>
       {open && (
         <div className="map-legend-body">
-          {ORDER.filter((kind) => kind !== "military" || showMilitary).map((kind) => (
-            <div key={kind} className="map-legend-row">
-              <span className="map-legend-dot" style={{ background: KIND_COLORS[kind] }} />
+          {ORDER.map((kind) => (
+            <div key={kind} className={`map-legend-row ${kind === "military" && !showMilitary ? "map-legend-row-hidden" : ""}`}>
+              {kind === "military" ? (
+                <DotSwitch color={KIND_COLORS[kind]} on={showMilitary} label="military installations" onToggle={onToggleMilitary} />
+              ) : (
+                <span className="map-legend-dot" style={{ background: KIND_COLORS[kind] }} />
+              )}
               {KIND_LABELS[kind]}
             </div>
           ))}
@@ -90,16 +113,23 @@ export function MapLegend({ showMilitary }: MapLegendProps) {
             const title = failed
               ? `${r.label} — no data: ${failing.map((f) => `${f.label}: ${f.reason}`).join("; ")}`
               : `${r.label} — ${r.effect}`;
+            const shown = !hiddenHazardKinds.includes(r.kind);
             return (
               <div
                 key={r.kind}
-                className={
-                  failed ? "map-legend-row map-legend-row-failed"
-                    : count === 0 ? "map-legend-row map-legend-row-empty" : "map-legend-row"
-                }
+                className={[
+                  "map-legend-row",
+                  failed ? "map-legend-row-failed" : count === 0 ? "map-legend-row-empty" : "",
+                  shown ? "" : "map-legend-row-hidden",
+                ].join(" ")}
                 title={title}
               >
-                <span className="map-legend-dot" style={{ background: HAZARD_KIND_COLORS[r.kind] }} />
+                <DotSwitch
+                  color={HAZARD_KIND_COLORS[r.kind]}
+                  on={shown}
+                  label={r.label.toLowerCase()}
+                  onToggle={() => onToggleHazardKind(r.kind)}
+                />
                 <span className="map-legend-label">{r.label}</span>
                 <span className="map-legend-effect">{r.effect}</span>
                 {failed ? (

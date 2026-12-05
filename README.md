@@ -256,6 +256,7 @@ road crossing both a wildfire and a front keeps both tags.
 | NOAA AWC | Volcanic-ash SIGMETs (the VAACs' advisories, as polygons) — air legs | none |
 | GPSJam | GNSS jamming/spoofing from ADS-B, previous day, clustered — sea legs | none |
 | NOAA NWS | US severe-weather (blizzard, ice, wind, tornado) and flood warnings | none |
+| WMO SWIC | Severe/Extreme official warnings from ~150 national weather services outside the US, one circle per warned area (warnings with only area codes are skipped) | none |
 
 Every source carries a sanity check that tells "nothing happening" apart from
 "nothing arriving": a whole-planet satellite window with zero fire detections,
@@ -289,7 +290,7 @@ border, country-risk or corridor-condition freshness.
 
 Sources looked at and **not** added, so nobody re-investigates from scratch:
 UKMTO and US MARAD maritime-security advisories refuse automated clients
-(a block page and a 403); MeteoAlarm's feed identifies warning areas only by
+(a block page and a 403); MeteoAlarm (and so most EU services inside WMO SWIC) identifies warning areas only by
 EMMA code, with the geometry in a separate ~22 MB file; and there is no
 structured feed of port strikes. The Joint War Committee publishes its listed
 areas only as circulars, so they are transcribed by hand into `zones.json`.
@@ -343,7 +344,7 @@ What a hazard does depends on what it actually stops:
 | Armed conflict | truck, rail, sea | Surcharge + low security score — the air side is airspace.json, not a circle |
 | Volcanic ash | air | Heavy surcharge — flights route round the cloud |
 | GPS jamming | sea | Small surcharge + lower security score; aircraft fly through it on inertial backup |
-| Severe weather (US) | truck, rail (sea for storm-force marine warnings) | Surcharge + low security score |
+| Severe weather | truck, rail (sea for marine warnings) | Surcharge + low security score |
 
 The closure/deterrent split matters: hard-blocking everything severed the
 civilian network, because the global fire feed alone covers thousands of zones
@@ -533,6 +534,7 @@ both places.
 | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) | Wildfire hotspots | Free use with attribution |
 | [NOAA AWC](https://aviationweather.gov/) | International SIGMETs — volcanic ash clouds | Public domain |
 | [NOAA NWS](https://www.weather.gov/) | US severe-weather and flood warnings | Public domain |
+| [WMO SWIC](https://severeweather.wmo.int/) | Official CAP warnings from ~150 national weather services | Free use with attribution |
 | [GPSJam](https://gpsjam.org/) | Daily GNSS interference map from ADS-B | Free use with attribution |
 | [EASA](https://www.easa.europa.eu/en/domains/air-operations/czibs) | Conflict Zone Information Bulletins, checked against `airspace.json` | Free use with attribution |
 | [NSIDC / US NIC MASIE](https://nsidc.org/data/g02186) | Daily Arctic sea-ice extent by region | Free use with attribution |
