@@ -140,6 +140,20 @@ describe("routing engine (real dataset smoke test)", () => {
     expect(fastest!.legs[0].mode).toBe("air");
   });
 
+  it("drives civilian cargo out of a city ringed by military bases", () => {
+    // Ankara's six nearest truck neighbours were all installations, which
+    // civilian cargo can't enter, so it could only be left by air. Civilian
+    // nodes now rank civilian neighbours separately (tools/generateTruckEdges.mjs).
+    const engine = createRouteEngine(nodes, edges, costs);
+    const options = engine.computeRoutes({
+      originId: "ankara",
+      destinationId: "istanbul",
+      allowedModes: ["truck"],
+    });
+    expect(options.length).toBeGreaterThan(0);
+    expect(options[0].legs.every((leg) => leg.mode === "truck")).toBe(true);
+  });
+
   it("finds an inland route using rail/truck when sea and air are excluded", () => {
     const engine = createRouteEngine(nodes, edges, costs);
     const options = engine.computeRoutes({

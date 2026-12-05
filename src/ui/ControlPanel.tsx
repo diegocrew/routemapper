@@ -260,6 +260,7 @@ export function ControlPanel({
         <span className="field-label">Route options</span>
         <RouteResults
           options={routeOptions}
+          nodeName={(id) => byId.get(id)?.name ?? id}
           selectedKey={selectedKey}
           onSelect={onSelectOption}
           noRouteReason={noRouteReason}

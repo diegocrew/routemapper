@@ -1,9 +1,13 @@
+import { useState } from "react";
 import type { RouteOption } from "../engine/types";
 import { SECURITY_ALERT_THRESHOLD } from "../engine/indices";
-import { MODE_COLORS } from "../map/modeStyle";
+import { MODE_COLORS, MODE_LABELS } from "../map/modeStyle";
+import { roundedLegUsd } from "./legRounding";
 
 interface RouteResultsProps {
   options: RouteOption[];
+  /** Display name for a node id, for the per-leg breakdown. */
+  nodeName: (id: string) => string;
   selectedKey: string | null;
   onSelect: (key: string) => void;
   noRouteReason: string | null;
@@ -22,14 +26,47 @@ function formatHours(hours: number): string {
   return `${Math.round(hours)} h`;
 }
 
+function formatLegHours(hours: number): string {
+  if (hours >= 48) return `${(hours / 24).toFixed(1)} d`;
+  return `${hours < 10 ? hours.toFixed(1) : Math.round(hours)} h`;
+}
+
 function securityTone(score: number): string {
   if (score < SECURITY_ALERT_THRESHOLD) return "bad";
   if (score < 60) return "warn";
   return "good";
 }
 
+function LegDetail({ opt, index, nodeName }: { opt: RouteOption; index: number; nodeName: (id: string) => string }) {
+  const leg = opt.legs[index];
+  const usd = roundedLegUsd(opt.legs.map((l) => l.usd));
+  const runningUsd = usd.slice(0, index + 1).reduce((sum, v) => sum + v, 0);
+  const runningHours = opt.legs.slice(0, index + 1).reduce((sum, l) => sum + l.hours, 0);
+  const last = index === opt.legs.length - 1;
+  return (
+    <div className="leg-detail">
+      <div className="leg-detail-title">
+        <span className="leg-dot" style={{ background: MODE_COLORS[leg.mode] }} />
+        Leg {index + 1}/{opt.legs.length}: {nodeName(leg.from)} → {nodeName(leg.to)}
+      </div>
+      <div className="leg-detail-figures">
+        <span>{MODE_LABELS[leg.mode]}</span>
+        <span>{Math.round(leg.distanceKm).toLocaleString()} km</span>
+        <span>{formatLegHours(leg.hours)}</span>
+        <span className="leg-detail-usd">${usd[index].toLocaleString()}</span>
+      </div>
+      <div className="leg-detail-running">
+        {last ? "Route total" : "Running total"}: ${runningUsd.toLocaleString()} · {formatHours(runningHours)}
+        {leg.breakOfGauge && ` · gauge change ${leg.breakOfGauge[0]}→${leg.breakOfGauge[1]} mm`}
+        {leg.borderDelay && ` · ${leg.borderDelay}`}
+      </div>
+    </div>
+  );
+}
+
 export function RouteResults({
   options,
+  nodeName,
   selectedKey,
   onSelect,
   noRouteReason,
@@ -37,6 +74,7 @@ export function RouteResults({
   safetyRequested,
   onRequestSafer,
 }: RouteResultsProps) {
+  const [hovered, setHovered] = useState<{ key: string; index: number } | null>(null);
   if (options.length === 0) {
     return (
       <p className="hint">
@@ -72,14 +110,25 @@ export function RouteResults({
               security {opt.securityScore}
             </span>
           </div>
-          <div className="route-card-legs">
-            {opt.legs.map((leg, i) => (
-              <span key={i} className="leg-chip" style={{ borderColor: MODE_COLORS[leg.mode] }}>
-                <span className="leg-dot" style={{ background: MODE_COLORS[leg.mode] }} />
-                {leg.mode}
-              </span>
-            ))}
+          <div className="route-card-legs" onMouseLeave={() => setHovered(null)}>
+            {opt.legs.map((leg, i) => {
+              const active = hovered?.key === opt.key && hovered.index === i;
+              return (
+                <span
+                  key={i}
+                  className={`leg-chip ${active ? "leg-chip-active" : ""}`}
+                  style={{ borderColor: MODE_COLORS[leg.mode] }}
+                  onMouseEnter={() => setHovered({ key: opt.key, index: i })}
+                >
+                  <span className="leg-dot" style={{ background: MODE_COLORS[leg.mode] }} />
+                  {leg.mode}
+                </span>
+              );
+            })}
           </div>
+          {hovered?.key === opt.key && hovered.index < opt.legs.length && (
+            <LegDetail opt={opt} index={hovered.index} nodeName={nodeName} />
+          )}
           {opt.zoneLabels.length > 0 && (
             <div className="route-card-zones">crosses {opt.zoneLabels.join(" · ")}</div>
           )}

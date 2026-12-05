@@ -58,6 +58,14 @@ for (const node of nodes) {
 const stranded = nodes.filter((n) => !placed.has(n.id));
 if (stranded.length > 0) console.log(`no land cell within range for: ${stranded.map((n) => n.id).join(", ")}`);
 
+// Civilian cargo can't enter a military node, so a civilian node whose nearest
+// neighbours are all bases was left with no road it could use — Ankara, ringed
+// by six installations, could only be left by air. Civilian nodes therefore
+// rank civilian neighbours on their own; bases still attach to whatever is
+// nearest, so they stay reachable for military cargo.
+const isMilitary = (node) => node.kind === "military";
+const neighbourPool = (node, other) => !isMilitary(node) ? !isMilitary(other) : true;
+
 console.log("picking candidate pairs…");
 const candidates = new Set();
 for (const node of nodes) {
@@ -65,7 +73,7 @@ for (const node of nodes) {
   if (!a) continue;
   const nearby = [];
   for (const other of nodes) {
-    if (other.id === node.id) continue;
+    if (other.id === node.id || !neighbourPool(node, other)) continue;
     const b = placed.get(other.id);
     if (!b || a.landmass !== b.landmass) continue;
     const straightKm = haversineKm(a.node, b.node);
@@ -109,10 +117,13 @@ for (const entry of viable.values()) {
     byNode.get(id).push(entry);
   }
 }
+const nodeById = new Map(nodes.map((n) => [n.id, n]));
 const kept = new Set();
-for (const [, entries] of byNode) {
-  entries.sort((x, y) => x.roadKm - y.roadKm);
-  for (const entry of entries.slice(0, maxNeighbors)) kept.add(entry);
+for (const [id, entries] of byNode) {
+  const self = nodeById.get(id);
+  const usable = entries.filter((e) => neighbourPool(self, nodeById.get(e.from === id ? e.to : e.from)));
+  usable.sort((x, y) => x.roadKm - y.roadKm);
+  for (const entry of usable.slice(0, maxNeighbors)) kept.add(entry);
 }
 
 const edges = [...kept].sort((x, y) => `${x.from}|${x.to}`.localeCompare(`${y.from}|${y.to}`));
