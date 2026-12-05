@@ -1,36 +1,36 @@
 {
-  "updatedAt": "2026-12-05T21:29:36.973Z",
+  "updatedAt": "2026-12-05T22:10:44.567Z",
   "sources": [
     {
       "id": "usgs",
       "label": "USGS",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05T21:29:36.973Z",
-      "expiresAt": "2026-12-06T21:29:36.973Z",
+      "lastSuccessAt": "2026-12-05T22:10:44.567Z",
+      "expiresAt": "2026-12-06T22:10:44.567Z",
       "retainedZones": 0
     },
     {
       "id": "firms",
       "label": "NASA FIRMS",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05T21:29:36.973Z",
-      "expiresAt": "2026-12-06T21:29:36.973Z",
+      "lastSuccessAt": "2026-12-05T22:10:44.567Z",
+      "expiresAt": "2026-12-06T22:10:44.567Z",
       "retainedZones": 0
     },
     {
       "id": "gdacs",
       "label": "GDACS",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05T21:29:36.973Z",
-      "expiresAt": "2026-12-06T21:29:36.973Z",
+      "lastSuccessAt": "2026-12-05T22:10:44.567Z",
+      "expiresAt": "2026-12-06T22:10:44.567Z",
       "retainedZones": 0
     },
     {
       "id": "nhc",
       "label": "NOAA NHC",
       "status": "ok",
-      "lastSuccessAt": "2026-12-05T21:29:36.973Z",
-      "expiresAt": "2026-12-06T21:29:36.973Z",
+      "lastSuccessAt": "2026-12-05T22:10:44.567Z",
+      "expiresAt": "2026-12-06T22:10:44.567Z",
       "retainedZones": 0
     },
     {
@@ -39,7 +39,41 @@
       "status": "unavailable",
       "lastSuccessAt": "2026-11-03T18:11:50.144Z",
       "expiresAt": null,
+      "retainedZones": 0,
+      "error": "503 Service Unavailable — You need to enable JavaScript to run this app. This application does not support this version of Internet Explorer, please update to IE 9 or later. Maritime Safety Information MSI IS CURRENTLY UNDER MAINTENANCE Ann"
+    },
+    {
+      "id": "awc",
+      "label": "Aviation SIGMETs (ash)",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-05T22:10:44.567Z",
+      "expiresAt": "2026-12-06T22:10:44.567Z",
       "retainedZones": 0
+    },
+    {
+      "id": "gpsjam",
+      "label": "GPSJam",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-05T22:10:44.567Z",
+      "expiresAt": "2026-12-06T22:10:44.567Z",
+      "retainedZones": 0
+    },
+    {
+      "id": "nws",
+      "label": "NOAA NWS",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-05T22:10:44.567Z",
+      "expiresAt": "2026-12-06T22:10:44.567Z",
+      "retainedZones": 0
+    }
+  ],
+  "checks": [
+    {
+      "id": "czib",
+      "label": "EASA conflict-zone bulletins vs airspace.json",
+      "status": "ok",
+      "checkedAt": "2026-12-05T22:10:44.567Z",
+      "detail": "15 active bulletins, all modelled"
     }
   ]
 }
