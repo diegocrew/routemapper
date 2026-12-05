@@ -1,10 +1,17 @@
 /**
- * Wildfire hotspots from NASA FIRMS.
+ * Wildfire hotspots from NASA FIRMS (VIIRS on NOAA-20/NOAA-21).
  *
  * Needs FIRMS_API_KEY (a free MAP_KEY). Confirmed against the live API: unlike
  * some NASA APIs, FIRMS's Area endpoint has no working keyless/demo tier, it
  * just 400s without a real key. A missing key reports an unavailable source;
  * the orchestrator applies bounded retention without failing other sources.
+ *
+ * The satellite is a fallback chain, not a constant. Suomi-NPP was the only
+ * source here until early Nov 2026, when its NRT stream went dark: FIRMS kept
+ * answering 200 with a header-only CSV, which parsed to zero fires and reported
+ * "ok" for a month. A whole-planet, multi-day window with no detections is not
+ * a quiet week, it is a dead instrument, so an empty answer moves on to the
+ * next satellite and an empty answer from all of them is an error.
  *
  * Wildfires are scoped to `truck` and `rail`: aircraft overfly them, ships are
  * unaffected, and the forest a fire is burning through has no road or track
@@ -15,7 +22,12 @@ import { fetchText } from "../lib/http.mjs";
 import { round3 } from "../lib/sphere.mjs";
 import { clusterPoints, clusterSpreadKm } from "../lib/cluster.mjs";
 
-const SOURCE = "VIIRS_SNPP_NRT";
+// Tried in order; the first with any detections wins. Both are VIIRS 375 m
+// with the same CSV columns, so clustering thresholds carry over. Suomi-NPP is
+// deliberately absent: FIRMS retired it (Nov 2026 notice, "Suomi NPP VIIRS is
+// no longer available"), and Terra MODIS stopped on 2026-12-01, leaving
+// NOAA-20/21 as the supported NRT fire sources.
+const SOURCES = ["VIIRS_NOAA21_NRT", "VIIRS_NOAA20_NRT"];
 const DAY_RANGE = 4;
 const MIN_CONFIDENCE = 50; // 0-100 scale; VIIRS "l/n/h" is mapped onto this below
 // A global VIIRS window is hundreds of thousands of detections. Linking and
@@ -47,15 +59,30 @@ function parseCsv(csv) {
   if ([latIdx, lonIdx, confIdx].some((index) => index < 0)) throw new Error("Invalid FIRMS response");
 
   const points = [];
+  let rows = 0;
   for (const line of lines.slice(1)) {
     const cols = line.split(",");
     const lat = Number(cols[latIdx]);
     const lon = Number(cols[lonIdx]);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    rows++;
     if (normalizeConfidence(cols[confIdx]?.trim()) < MIN_CONFIDENCE) continue;
     points.push({ lat, lon, frp: Number(cols[frpIdx]) || 0 });
   }
-  return points;
+  return { points, rows };
+}
+
+/** Detections from the first satellite in SOURCES whose global window has any. */
+async function fetchDetections(mapKey) {
+  const empty = [];
+  for (const source of SOURCES) {
+    const { points, rows } = parseCsv(
+      await fetchText(`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${mapKey}/${source}/world/${DAY_RANGE}`),
+    );
+    if (rows > 0) return points;
+    empty.push(source);
+  }
+  throw new Error(`FIRMS returned no detections worldwide from ${empty.join(", ")}; treating as a feed outage.`);
 }
 
 export async function fetchWildfireZones() {
@@ -64,10 +91,7 @@ export async function fetchWildfireZones() {
     throw new Error("FIRMS_API_KEY not set; wildfire feed unavailable.");
   }
 
-  const csv = await fetchText(
-    `https://firms.modaps.eosdis.nasa.gov/api/area/csv/${mapKey}/${SOURCE}/world/${DAY_RANGE}`,
-  );
-  const clusters = clusterPoints(parseCsv(csv), CLUSTER_LINK_KM).filter((c) => c.points.length >= MIN_CLUSTER_POINTS);
+  const clusters = clusterPoints(await fetchDetections(mapKey), CLUSTER_LINK_KM).filter((c) => c.points.length >= MIN_CLUSTER_POINTS);
   const now = new Date().toISOString();
 
   return clusters.map((cluster, i) => {

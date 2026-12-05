@@ -27,10 +27,22 @@ describe("hazard feed response contracts", () => {
     expect(fetchText).not.toHaveBeenCalled();
   });
 
-  it("accepts header-only FIRMS data but rejects an error body", async () => {
+  it("falls back to the next satellite when one returns header-only data", async () => {
     vi.stubEnv("FIRMS_API_KEY", "test-placeholder");
-    fetchText.mockResolvedValueOnce("latitude,longitude,confidence,frp\n").mockResolvedValueOnce("Invalid request");
-    await expect(fetchWildfireZones()).resolves.toEqual([]);
+    const header = "latitude,longitude,confidence,frp\n";
+    const rows = Array.from({ length: 10 }, (_, i) => `10.0${i},20.0${i},h,5`).join("\n");
+    fetchText.mockResolvedValueOnce(header).mockResolvedValueOnce(header + rows);
+    await expect(fetchWildfireZones()).resolves.toHaveLength(1);
+    expect(fetchText).toHaveBeenCalledTimes(2);
+    expect(fetchText.mock.calls[1][0]).toContain("VIIRS_NOAA20_NRT");
+  });
+
+  it("treats header-only data from every satellite as an outage, and rejects an error body", async () => {
+    vi.stubEnv("FIRMS_API_KEY", "test-placeholder");
+    fetchText.mockResolvedValue("latitude,longitude,confidence,frp\n");
+    await expect(fetchWildfireZones()).rejects.toThrow("no detections worldwide");
+    fetchText.mockReset();
+    fetchText.mockResolvedValueOnce("Invalid request");
     await expect(fetchWildfireZones()).rejects.toThrow("Invalid FIRMS response");
   });
 });
