@@ -118,6 +118,14 @@ export interface CostModeConfig {
   detourFactor: number;
   hubUsd: number;
   hubHours: number;
+  /**
+   * Fixed cost of every leg on top of its distance — for air, the taxi, climb,
+   * approach and landing/handling fees each flight pays however short it is.
+   * Without it a stop staying on the same mode was free, and the router chained
+   * flights hop by hop wherever that shaved a few km.
+   */
+  legUsd?: number;
+  legHours?: number;
   /** Largest single consignment the mode can carry; the mode is dropped above it. */
   maxTonnes?: number;
 }

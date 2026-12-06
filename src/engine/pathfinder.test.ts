@@ -140,6 +140,18 @@ describe("routing engine (real dataset smoke test)", () => {
     expect(fastest!.legs[0].mode).toBe("air");
   });
 
+  it("flies one leg rather than hopping through a block of restricted airspace", () => {
+    // Astana–Maseru clips Iran, the Gulf, Saudi Arabia, Yemen and Somalia.
+    // With a free stopover and multiplied detours the fastest option was five
+    // flights landing inside the block; one flight round it is both faster
+    // and, counting each flight's fixed overhead, more direct.
+    const engine = createRouteEngine(nodes, edges, costs);
+    const options = engine.computeRoutes({ originId: "astana", destinationId: "maseru", allowedModes: ["air"] });
+    // Identical options are merged, so with one sensible answer there may be a single card.
+    expect(options.length).toBeGreaterThan(0);
+    for (const option of options) expect(option.legs).toHaveLength(1);
+  });
+
   it("drives civilian cargo out of a city ringed by military bases", () => {
     // Ankara's six nearest truck neighbours were all installations, which
     // civilian cargo can't enter, so it could only be left by air. Civilian

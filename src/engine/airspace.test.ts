@@ -45,7 +45,9 @@ describe("overflight bans in the graph", () => {
     const banned = legHours([helsinki, tokyo], { from: "helsinki", to: "tokyo", mode: "air", ...overRussia });
     const clear = legHours([helsinki, tokyo], { from: "helsinki", to: "tokyo", mode: "air" });
     expect(banned).toBeGreaterThan(clear);
-    expect(banned / clear).toBeCloseTo(1.18, 2);
+    // The detour stretches the flying, not the fixed per-flight overhead.
+    const fixed = costs.modes.air.legHours ?? 0;
+    expect((banned - fixed) / (clear - fixed)).toBeCloseTo(1.18, 2);
   });
 
   it("leaves an operator the ban doesn't name flying straight through", () => {

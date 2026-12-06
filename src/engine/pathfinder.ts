@@ -313,7 +313,18 @@ export function createRouteEngine(nodes: GeoNode[], curatedEdges: BaseEdge[], co
       const runs: { key: RouteOptionKey; label: string; weight: Weight }[] = [
         { key: "cheapest", label: "Cheapest", weight: (e) => e.usd },
         { key: "fastest", label: "Fastest", weight: (e) => e.hours },
-        { key: "most-direct", label: "Most Direct", weight: (e) => e.leg?.distanceKm ?? 0 },
+        // A flight's fixed overhead (taxi, climb, approach) counts as the
+        // distance it would have covered in that time, so a chain of short
+        // hops doesn't read as "more direct" than one flight.
+        {
+          key: "most-direct",
+          label: "Most Direct",
+          weight: (e) => {
+            if (!e.leg) return 0;
+            const cfg = costs.modes[e.leg.mode];
+            return e.leg.distanceKm + (cfg.legHours ?? 0) * cfg.kmPerHour;
+          },
+        },
       ];
       if (request.preferSafety) {
         runs.push({ key: "safest", label: "Safest", weight: (e) => e.usd * riskFactor(e.leg?.to, e.leg?.zones) });

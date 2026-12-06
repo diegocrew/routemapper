@@ -131,15 +131,26 @@ export function buildGraph(
     // Russia by the Indian operator even though the German one must divert,
     // while Helsinki–Tokyo has no such option because both ends are banned.
     // Defense cargo ignores the lot, as it does closed borders.
+    //
+    // Several restricted airspaces on one leg are usually one contiguous block
+    // (Iran, the Gulf, Saudi Arabia, Yemen), and a diversion goes round the
+    // block once. Multiplying their factors charged Astana–Maseru 21% extra
+    // distance, enough that hopping through the block (landing *inside* it
+    // pays its factor on only a short leg) looked shorter than flying round
+    // it. So the largest detour counts in full and each further one adds a
+    // quarter of its own.
     let airspaceDetour = 1;
     if (access.respectOverflightBans !== false) {
+      const extras: number[] = [];
       for (const [id] of zoneEntries) {
         const zone = getZone(id);
         if (!zone?.detourFactor) continue;
         const closedTo = zone.closedToCountries;
         if (closedTo && !(closedTo.includes(a.country) && closedTo.includes(b.country))) continue;
-        airspaceDetour *= zone.detourFactor;
+        extras.push(zone.detourFactor - 1);
       }
+      extras.sort((x, y) => y - x);
+      airspaceDetour = 1 + (extras[0] ?? 0) + extras.slice(1).reduce((sum, extra) => sum + extra * 0.25, 0);
     }
 
     const modeCfg = costs.modes[e.mode];
@@ -168,9 +179,9 @@ export function buildGraph(
     const crossedZones = zoneEntries.map(([id]) => id);
     const conditions = seasonalDelay(crossedZones, access.month) * liveDelay(crossedZones);
 
-    const usd = taperedUsd(distanceKm, modeCfg.usdPerKm, costs.distanceTiers) + zoneUsd + gaugeUsd;
+    const usd = taperedUsd(distanceKm, modeCfg.usdPerKm, costs.distanceTiers) + zoneUsd + gaugeUsd + (modeCfg.legUsd ?? 0);
     const hours =
-      (distanceKm / modeCfg.kmPerHour) * conditions + gaugeHours + (congestion?.delayHours ?? 0);
+      (distanceKm / modeCfg.kmPerHour) * conditions + gaugeHours + (congestion?.delayHours ?? 0) + (modeCfg.legHours ?? 0);
 
     registerMode(a.id, e.mode);
     registerMode(b.id, e.mode);
