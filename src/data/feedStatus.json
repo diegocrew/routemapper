@@ -1,36 +1,37 @@
 {
-  "updatedAt": "2026-12-15T06:19:58.465Z",
+  "updatedAt": "2026-12-15T12:17:03.493Z",
   "sources": [
     {
       "id": "usgs",
       "label": "USGS",
       "status": "ok",
-      "lastSuccessAt": "2026-12-15T06:19:58.465Z",
-      "expiresAt": "2026-12-16T06:19:58.465Z",
+      "lastSuccessAt": "2026-12-15T12:17:03.493Z",
+      "expiresAt": "2026-12-16T12:17:03.493Z",
       "retainedZones": 0
     },
     {
       "id": "firms",
       "label": "NASA FIRMS",
       "status": "ok",
-      "lastSuccessAt": "2026-12-15T06:19:58.465Z",
-      "expiresAt": "2026-12-16T06:19:58.465Z",
+      "lastSuccessAt": "2026-12-15T12:17:03.493Z",
+      "expiresAt": "2026-12-16T12:17:03.493Z",
       "retainedZones": 0
     },
     {
       "id": "gdacs",
       "label": "GDACS",
-      "status": "ok",
+      "status": "unavailable",
       "lastSuccessAt": "2026-12-15T06:19:58.465Z",
-      "expiresAt": "2026-12-16T06:19:58.465Z",
-      "retainedZones": 0
+      "expiresAt": null,
+      "retainedZones": 0,
+      "error": "The operation was aborted due to timeout"
     },
     {
       "id": "nhc",
       "label": "NOAA NHC",
       "status": "ok",
-      "lastSuccessAt": "2026-12-15T06:19:58.465Z",
-      "expiresAt": "2026-12-16T06:19:58.465Z",
+      "lastSuccessAt": "2026-12-15T12:17:03.493Z",
+      "expiresAt": "2026-12-16T12:17:03.493Z",
       "retainedZones": 0
     },
     {
@@ -46,32 +47,32 @@
       "id": "awc",
       "label": "Aviation SIGMETs (ash)",
       "status": "ok",
-      "lastSuccessAt": "2026-12-15T06:19:58.465Z",
-      "expiresAt": "2026-12-16T06:19:58.465Z",
+      "lastSuccessAt": "2026-12-15T12:17:03.493Z",
+      "expiresAt": "2026-12-16T12:17:03.493Z",
       "retainedZones": 0
     },
     {
       "id": "gpsjam",
       "label": "GPSJam",
       "status": "ok",
-      "lastSuccessAt": "2026-12-15T06:19:58.465Z",
-      "expiresAt": "2026-12-16T06:19:58.465Z",
+      "lastSuccessAt": "2026-12-15T12:17:03.493Z",
+      "expiresAt": "2026-12-16T12:17:03.493Z",
       "retainedZones": 0
     },
     {
       "id": "nws",
       "label": "NOAA NWS",
       "status": "ok",
-      "lastSuccessAt": "2026-12-15T06:19:58.465Z",
-      "expiresAt": "2026-12-16T06:19:58.465Z",
+      "lastSuccessAt": "2026-12-15T12:17:03.493Z",
+      "expiresAt": "2026-12-16T12:17:03.493Z",
       "retainedZones": 0
     },
     {
       "id": "wmo",
       "label": "WMO severe weather",
       "status": "ok",
-      "lastSuccessAt": "2026-12-15T06:19:58.465Z",
-      "expiresAt": "2026-12-16T06:19:58.465Z",
+      "lastSuccessAt": "2026-12-15T12:17:03.493Z",
+      "expiresAt": "2026-12-16T12:17:03.493Z",
       "retainedZones": 0
     }
   ],
@@ -80,8 +81,8 @@
       "id": "czib",
       "label": "EASA conflict-zone bulletins vs airspace.json",
       "status": "unavailable",
-      "checkedAt": "2026-12-15T06:19:58.465Z",
-      "detail": "503 Service Unavailable — Skip to main content EASA European Union Aviation Safety Agency Site under maintenance EASA is currently under maintenance. We should be back shortly. Thank you for your patience."
+      "checkedAt": "2026-12-15T12:17:03.493Z",
+      "detail": "No active CZIBs parsed from EASA's page; its layout may have changed."
     }
   ]
 }
