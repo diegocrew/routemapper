@@ -43,7 +43,7 @@ const warnings = [];
 const fail = (message) => errors.push(message);
 const warn = (message) => warnings.push(message);
 
-const expectedFeeds = new Set(["usgs", "firms", "gdacs", "nhc", "nga", "awc", "gpsjam", "nws", "wmo", "ukmto"]);
+const expectedFeeds = new Set(["usgs", "firms", "gdacs", "nhc", "nga", "awc", "gpsjam", "nws", "wmo", "ukmto", "jtwc", "tsunami"]);
 const seenFeeds = new Set();
 if (feedStatus.updatedAt !== null && !Number.isFinite(Date.parse(feedStatus.updatedAt))) {
   fail("feedStatus.updatedAt must be null or a valid timestamp");
@@ -148,6 +148,7 @@ const zoneIds = new Set();
 for (const zone of zones) {
   if (zoneIds.has(zone.id)) fail(`duplicate zone id: ${zone.id}`);
   zoneIds.add(zone.id);
+  if (zone.closedBy && !restrictions.some((r) => r.id === zone.closedBy)) fail(`zone ${zone.id} is closedBy unknown restriction ${zone.closedBy}`);
   if (zone.polygon.length < 3) fail(`zone ${zone.id} has fewer than 3 polygon points`);
   for (const month of [...(zone.closedMonths ?? []), ...(zone.delayMonths ?? [])]) {
     if (month < 1 || month > 12) fail(`zone ${zone.id} has an out-of-range month: ${month}`);
@@ -286,7 +287,7 @@ for (const [mode, rule] of Object.entries(costs.market.modes)) {
 // tools/fetchHazards.mjs run rather than hand-curated, but still need to stay
 // internally consistent and in sync with the current edges.
 const HAZARD_KINDS = new Set([
-  "earthquake", "wildfire", "cyclone", "flood", "volcano", "navwarning", "conflict", "ash", "gnss", "weather", "shipattack",
+  "earthquake", "wildfire", "cyclone", "flood", "volcano", "navwarning", "conflict", "ash", "gnss", "weather", "shipattack", "tsunami",
 ]);
 const hazardZoneIds = new Set();
 for (const zone of hazardZones) {

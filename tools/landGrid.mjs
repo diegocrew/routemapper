@@ -403,8 +403,10 @@ function perpendicular(p, a, b) {
 export function mercatorPoint(a, b, f) {
   const y = (lat) => Math.log(Math.tan(Math.PI / 4 + rad(lat) / 2));
   const merc = y(a.lat) + (y(b.lat) - y(a.lat)) * f;
+  // The short way round: 175 to -175 is ten degrees across the date line, not 350 across Eurasia.
+  const dLon = ((((b.lon - a.lon + 180) % 360) + 360) % 360) - 180;
   return {
-    lon: a.lon + (b.lon - a.lon) * f,
+    lon: a.lon + dLon * f,
     lat: ((2 * Math.atan(Math.exp(merc)) - Math.PI / 2) * 180) / Math.PI,
   };
 }

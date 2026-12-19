@@ -31,6 +31,11 @@ const REGIONS = [
     label: "Northern Sea Route (Kara–Laptev–East Siberian–Chukchi)",
     columns: ["Kara_Sea", "Laptev_Sea", "East_Siberian_Sea", "Chukchi_Sea"],
   },
+  { zoneId: "okhotsk_ice", label: "Sea of Okhotsk", columns: ["Sea_of_Okhotsk"] },
+  { zoneId: "bering_ice", label: "Bering Sea", columns: ["Bering_Sea"] },
+  { zoneId: "hudson_bay_ice", label: "Hudson Bay", columns: ["Hudson_Bay"] },
+  { zoneId: "bohai_ice", label: "Bohai & northern Yellow Sea", columns: ["Yellow_Sea"] },
+  // St. Lawrence is left out: MASIE only reports it lumped in with Baffin Bay, whose ice is many times larger.
 ];
 
 const median = (values) => {

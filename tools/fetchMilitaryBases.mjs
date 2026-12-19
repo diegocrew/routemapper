@@ -18,12 +18,16 @@
  * runway (an ICAO/IATA code or a mapped runway), which is what separates a
  * working air base from a non-flying station that kept the name.
  *
+ * Finally each survivor is checked against its Wikipedia article, since Wikidata
+ * seldom records that a base has closed: see lib/baseStatus.mjs.
+ *
  * Usage: node tools/fetchMilitaryBases.mjs
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { fetchArticles, notABase } from "./lib/baseStatus.mjs";
 import { readCuratedNodes } from "./lib/nodes.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -71,6 +75,7 @@ const NON_TRANSIT_CLASSES = new Set([
   "Q7708182", // Texas Tower
   "Q1321241", // outpost
   "Q21193688", // missile base
+  "Q15893266", // former entity
 ]);
 
 // Airfield classes, which only count as transit points with evidence of a runway.
@@ -195,17 +200,29 @@ function isTransitPoint({ classes, hasRunway }, name) {
   return nonAirfield.length > 0 || hasRunway;
 }
 
+const titleOf = (entry) => decodeURIComponent(entry.row.article.value.split("/wiki/").pop()).replace(/_/g, " ");
+const articles = await fetchArticles([...byItem.values()].filter((e) => isTransitPoint(e, titleOf(e))).map(titleOf));
+console.log(`read ${articles.size} articles`);
+const closed = [];
+
 for (const entry of byItem.values()) {
   const row = entry.row;
   const point = parsePoint(row.coord.value);
   if (!point || Math.abs(point.lat) > 90 || Math.abs(point.lon) > 180) continue;
 
   // The Wikipedia article title is the name those lists use; the raw label is often a bare QID for sparse items.
-  const name = decodeURIComponent(row.article.value.split("/wiki/").pop()).replace(/_/g, " ");
+  const name = titleOf(entry);
   if (/^Q\d+$/.test(name)) continue;
 
   if (!isTransitPoint(entry, name)) {
     notTransit++;
+    continue;
+  }
+
+  const article = articles.get(name);
+  const reason = article ? notABase(article) : "no article text";
+  if (reason) {
+    closed.push(`${name} [${row.countryLabel?.value ?? "?"}] — ${reason}`);
     continue;
   }
 
@@ -253,5 +270,6 @@ const top = Object.entries(byCountry)
   .map(([c, n]) => `${c} ${n}`)
   .join(", ");
 console.log(
-  `Wrote ${bases.length} bases (${notTransit} dropped as non-transit sites, ${duplicates} as duplicates of curated nodes). Top: ${top}`,
+  `Wrote ${bases.length} bases (${notTransit} dropped as non-transit sites, ${closed.length} as closed or not military, ${duplicates} as duplicates of curated nodes). Top: ${top}`,
 );
+if (process.argv.includes("--verbose")) console.log(closed.sort().join("\n"));

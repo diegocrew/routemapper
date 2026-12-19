@@ -38,6 +38,9 @@ import { fetchGnssZones } from "./feeds/gpsjam.mjs";
 import { fetchWeatherZones } from "./feeds/nws.mjs";
 import { fetchWorldWeatherZones } from "./feeds/wmo.mjs";
 import { fetchShipAttackZones } from "./feeds/ukmto.mjs";
+import { dropDuplicateCyclones, fetchJtwcZones } from "./feeds/jtwc.mjs";
+import { fetchTsunamiZones } from "./feeds/tsunami.mjs";
+import { haversineKm } from "./lib/sphere.mjs";
 import { checkCzibCoverage } from "./feeds/czib.mjs";
 import { refreshSource } from "./lib/refreshSource.mjs";
 import { tagAirLegsWithZones } from "./lib/tagAirLegs.mjs";
@@ -64,6 +67,8 @@ const SOURCES = [
   ["firms", "NASA FIRMS", "fire_", fetchWildfireZones],
   ["gdacs", "GDACS", "gdacs_", fetchGdacsZones],
   ["nhc", "NOAA NHC", "storm_", fetchStormZones],
+  ["jtwc", "JTWC", "jtwc_", fetchJtwcZones],
+  ["tsunami", "US tsunami warning centres", "tsunami_", fetchTsunamiZones],
   ["nga", "NGA", "navwarn_", fetchNavWarningZones],
   ["awc", "Aviation SIGMETs (ash)", "ash_", fetchAshZones],
   ["gpsjam", "GPSJam", "gnss_", fetchGnssZones],
@@ -135,7 +140,7 @@ if (retagOnly) {
       }),
     ),
   );
-  hazardZones = results.flatMap((result) => result.zones).sort((a, b) => a.id.localeCompare(b.id));
+  hazardZones = dropDuplicateCyclones(results.flatMap((result) => result.zones), haversineKm).sort((a, b) => a.id.localeCompare(b.id));
   writeCompactList("hazardZones.json", hazardZones);
   const checks = await runChecks(now);
   write("feedStatus.json", { updatedAt: now, sources: results.map((result) => result.status), checks });

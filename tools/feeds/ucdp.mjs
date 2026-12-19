@@ -150,7 +150,7 @@ export async function fetchUcdpConflictZones() {
       id: `conflict_${cluster.centroid.lat.toFixed(2)}_${cluster.centroid.lon.toFixed(2)}_${i}`,
       label:
         `Armed conflict in ${country} (${cluster.points.length} events` +
-        `${deaths > 0 ? `, ${deaths} deaths` : ""}, ${WINDOW_DAYS}d to ${since})`,
+        `${deaths > 0 ? `, ${deaths} deaths` : ""}, since ${since})`,
       security: securityScore(deaths),
       access: "hazard",
       surchargeEurPerKm: SURCHARGE_EUR_PER_KM,

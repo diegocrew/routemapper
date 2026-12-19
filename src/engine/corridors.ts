@@ -1,5 +1,6 @@
 import chokepointsData from "../data/chokepoints.json";
-import { getZone, hazardZones, zoneActiveAt, zoneContains } from "./zones";
+import { getZone, hazardZones, zoneActiveAt, zoneContains, zones } from "./zones";
+import { haversineKm } from "./geo";
 import type { Zone } from "./types";
 
 export interface ChokepointReading {
@@ -80,6 +81,51 @@ export function corridorsAt(readings: ChokepointReading[], now: number): Corrido
     })
     .sort((a, b) => b.disruption - a.disruption);
 }
+
+export interface LandCorridor {
+  zoneId: string;
+  name: string;
+  warRisk: WarRiskTier;
+  /** Conflicts, floods, storms, quakes and fires reaching the crossing. */
+  incidents: number;
+  /** Shut by a curated border closure. */
+  closed: boolean;
+  disruption: number;
+  status: CorridorStatus;
+}
+
+/** A hazard this close to a crossing affects the roads and lines that feed it. */
+const APPROACH_KM = 50;
+
+/** Road and rail bottlenecks, most disrupted first. With no traffic counts to go on, only a border closure can put one at 100. */
+export function landCorridorsAt(now: number): LandCorridor[] {
+  const live = hazardZones.filter(
+    (z) => zoneActiveAt(z, now) && (z.modes === undefined || z.modes.includes("truck") || z.modes.includes("rail")),
+  );
+  return zones
+    .filter((z) => z.landChokepoint && z.polygon)
+    .map((zone) => {
+      const ring = zone.polygon!;
+      const center = {
+        lon: ring.reduce((sum, [lon]) => sum + lon, 0) / ring.length,
+        lat: ring.reduce((sum, [, lat]) => sum + lat, 0) / ring.length,
+      };
+      const incidents = live.filter(
+        (z) =>
+          z.center &&
+          haversineKm(center, { lon: z.center[0], lat: z.center[1] }) <= (z.radiusKm ?? 0) + APPROACH_KM,
+      ).length;
+      const closed = zone.closedBy !== undefined;
+      const disruption = closed ? 100 : disruptionScore(1, 1, zone.security, incidents);
+      return {
+        zoneId: zone.id, name: zone.label, warRisk: warRiskTier(zone.security), incidents, closed, disruption,
+        status: corridorStatus(disruption),
+      };
+    })
+    .sort((a, b) => b.disruption - a.disruption);
+}
+
+export const landCorridors = landCorridorsAt(Date.now());
 
 export const corridors = corridorsAt(chokepointsData as ChokepointReading[], Date.now());
 const byZone = new Map(corridors.map((c) => [c.zoneId, c]));

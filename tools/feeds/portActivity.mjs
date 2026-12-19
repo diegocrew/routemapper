@@ -117,15 +117,22 @@ export async function fetchPortActivity(seaports, now = new Date()) {
     if (row.date >= recentFrom) recentById.set(row.portid, (recentById.get(row.portid) ?? 0) + row.portcalls);
   }
 
-  const baselines = await queryPortWatch(DAILY, {
-    where:
-      `date >= DATE '${isoDay(Date.parse(recentFrom) - BASELINE_DAYS * DAY_MS)}' AND date < DATE '${recentFrom}' ` +
-      `AND portid IN (${idList(ids)})`,
-    groupByFieldsForStatistics: "portid",
-    outStatistics: JSON.stringify([
-      { statisticType: "avg", onStatisticField: "portcalls", outStatisticFieldName: "mean_calls" },
-    ]),
-  });
+  // In the same chunks: with every port in one query the URL grows past what the server accepts, and it answers 404.
+  const baselines = (
+    await Promise.all(
+      chunks.map((part) =>
+        queryPortWatch(DAILY, {
+          where:
+            `date >= DATE '${isoDay(Date.parse(recentFrom) - BASELINE_DAYS * DAY_MS)}' AND date < DATE '${recentFrom}' ` +
+            `AND portid IN (${idList(part)})`,
+          groupByFieldsForStatistics: "portid",
+          outStatistics: JSON.stringify([
+            { statisticType: "avg", onStatisticField: "portcalls", outStatisticFieldName: "mean_calls" },
+          ]),
+        }),
+      ),
+    )
+  ).flat();
   const baselineById = new Map(baselines.map((r) => [r.portid, r.mean_calls]));
 
   const disrupted = await fetchDisruptions(nowMs).catch((error) => {

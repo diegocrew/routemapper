@@ -1,6 +1,6 @@
 import type { AdjEdge, Graph } from "./graph";
 import { HUB, stateKey, computeAvailableModes } from "./graph";
-import type { BaseEdge, CostsConfig, GeoNode, Mode, RouteLeg, RouteOption, RouteOptionKey, RouteRequest } from "./types";
+import type { BaseEdge, CostsConfig, GeoNode, Mode, RouteLeg, RouteOption, RouteOptionKey, RouteRequest, Zone } from "./types";
 import { buildGraph } from "./graph";
 import { buildTruckEdges } from "./truckEdges";
 import { buildSeaEdges } from "./seaEdges";
@@ -27,8 +27,20 @@ const HAZARD_NOTES: Record<string, string> = {
   flood: "flooding on this leg, expect road and rail disruption",
   navwarning: "navigational warning in force on this leg",
   conflict: "armed conflict on this leg, expect closures and war-risk premiums",
+  tsunami: "tsunami alert on this leg, ports may close and ships hold offshore",
   shipattack: "merchant ships attacked here recently, expect war-risk premiums",
 };
+
+/** Whether crossing a zone costs, delays or endangers anything. */
+const isNoteworthy = (zone: Zone | undefined): boolean =>
+  !zone ||
+  zone.access !== "open" ||
+  zone.security < 75 ||
+  zone.surchargeEurPerKm > 0 ||
+  zone.tollEur > 0 ||
+  zone.detourFactor !== undefined ||
+  zone.closedMonths !== undefined ||
+  zone.delayMonths !== undefined;
 
 type Weight = (edge: AdjEdge) => number;
 
@@ -364,7 +376,10 @@ export function createRouteEngine(nodes: GeoNode[], curatedEdges: BaseEdge[], co
           ...visited.map((id) => securityIndex(nodeById.get(id)?.country ?? "", id)),
           ...crossed.map((id) => getZone(id)?.security ?? 100),
         ]);
-        const zoneLabels = crossed.map((id) => getZone(id)?.label ?? id);
+        // The search weighs risk leg by leg while the score is set mostly by the worst stop, so it can come back less safe than a route already found. That is not an option to offer.
+        if (run.key === "safest" && options.some((o) => o.securityScore > score)) continue;
+        // A calm strait with no toll is geography, not news: naming every one buries the zones that matter.
+        const zoneLabels = crossed.filter((id) => isNoteworthy(getZone(id))).map((id) => getZone(id)?.label ?? id);
         // Named by where the cargo comes off the train, which is the arriving end of the leg.
         const transshipments = legs
           .filter((leg) => leg.breakOfGauge)

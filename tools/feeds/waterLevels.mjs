@@ -33,6 +33,12 @@ const REACHES = [
     label: "Danube",
     stations: ["HOFKIRCHEN", "KORNEUBURG", "WILDUNGSMAUER", "THEBNERSTRASSL"],
   },
+  // Kaub is the shallowest stretch between Basel and the sea, and the gauge Rhine freight contracts are written on.
+  {
+    zoneId: "rhine",
+    label: "Rhine",
+    stations: ["KAUB", "MAXAU", "DUISBURG-RUHRORT", "EMMERICH"],
+  },
 ];
 
 /**

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { corridors, type Corridor } from "../engine/corridors";
+import { corridors, landCorridors, type Corridor } from "../engine/corridors";
 
 const WIDTH = 280;
 const HEIGHT = 56;
@@ -54,13 +54,14 @@ function TransitChart({ corridor }: { corridor: Corridor }) {
 
 export function CorridorPanel() {
   const [openId, setOpenId] = useState<string | null>(null);
-  const disrupted = corridors.filter((c) => c.status === "disrupted").length;
+  const disrupted = [...corridors, ...landCorridors].filter((c) => c.status === "disrupted").length;
 
   return (
     <details className="info-section">
       <summary>
         Chokepoints: {corridors.length === 0 ? "no data" : disrupted > 0 ? `${disrupted} disrupted` : "none disrupted"}
       </summary>
+      <div className="corridor-heading">Sea straits and canals</div>
       <ul>
         {corridors.map((c) => (
           <li key={c.zoneId}>
@@ -87,6 +88,18 @@ export function CorridorPanel() {
           </li>
         ))}
       </ul>
+      <div className="corridor-heading">Road and rail crossings</div>
+      <ul>
+        {landCorridors.map((c) => (
+          <li key={c.zoneId} className="corridor-land">
+            <span>{c.name}</span>
+            <span className={`corridor-status corridor-${c.status}`}>
+              {STATUS_ICON[c.status]} {c.closed ? "closed" : `${c.status} ${c.disruption}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="settings-note">Crossings have no public traffic counts: their score uses threat and live hazards only.</p>
     </details>
   );
 }

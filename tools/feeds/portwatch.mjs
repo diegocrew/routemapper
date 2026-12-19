@@ -36,6 +36,21 @@ export const CHOKEPOINTS = {
   "Lombok Strait": "lombok_strait",
   "Cape of Good Hope": "cape_of_good_hope",
   "Kerch Strait": "azov_sea",
+  "Oresund Strait": "oresund",
+  "Magellan Strait": "magellan_strait",
+  "Sunda Strait": "sunda_strait",
+  "Makassar Strait": "makassar_strait",
+  "Luzon Strait": "luzon_strait",
+  "Balabac Strait": "balabac_strait",
+  "Mindoro Strait": "mindoro_strait",
+  "Ombai Strait": "ombai_strait",
+  "Torres Strait": "torres_strait",
+  "Bohai Strait": "bohai_strait",
+  "Tsugaru Strait": "tsugaru_strait",
+  "Bering Strait": "bering_strait",
+  "Windward Passage": "windward_passage",
+  "Mona Passage": "mona_passage",
+  "Yucatan Channel": "yucatan_channel",
 };
 
 const RECENT_DAYS = 7;

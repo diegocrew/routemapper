@@ -113,11 +113,14 @@
   "abidjan|lagos|sea": {
     "conflict_6.46_3.43_165": 33
   },
+  "acajutla|cartagena|sea": {
+    "conflict_10.40_-75.49_144": 38
+  },
+  "acajutla|guayaquil|sea": {
+    "conflict_-2.18_-79.89_51": 39
+  },
   "accra|lagos|sea": {
     "conflict_6.46_3.43_165": 33
-  },
-  "basseterre|cartagena|sea": {
-    "conflict_10.40_-75.49_144": 70
   },
   "basseterre|port_au_prince|sea": {
     "conflict_18.57_-72.33_40": 39
@@ -134,9 +137,6 @@
   "camp_pendleton|tijuana|sea": {
     "conflict_32.50_-117.00_216": 16
   },
-  "cape_town|libreville|sea": {
-    "conflict_-33.93_18.44_96": 44
-  },
   "cape_town|luanda|sea": {
     "conflict_-33.93_18.44_96": 44
   },
@@ -152,8 +152,14 @@
   "cape_town|toamasina|sea": {
     "conflict_-33.93_18.44_96": 62
   },
+  "cape_town|walvis_bay|sea": {
+    "conflict_-33.93_18.44_96": 44
+  },
   "caracas|cartagena|sea": {
     "conflict_10.40_-75.49_144": 70
+  },
+  "cartagena|corinto|sea": {
+    "conflict_10.40_-75.49_144": 38
   },
   "cartagena|guantanamo|sea": {
     "conflict_10.40_-75.49_144": 38
@@ -168,11 +174,20 @@
   "cartagena|lima|sea": {
     "conflict_10.40_-75.49_144": 38
   },
+  "cartagena|puerto_limon|sea": {
+    "conflict_10.40_-75.49_144": 38
+  },
+  "cartagena|puerto_quetzal|sea": {
+    "conflict_10.40_-75.49_144": 38
+  },
   "cartagena|saint_georges|sea": {
     "conflict_10.40_-75.49_144": 70
   },
   "cartagena|santo_domingo|sea": {
     "conflict_10.40_-75.49_144": 70
+  },
+  "corinto|guayaquil|sea": {
+    "conflict_-2.18_-79.89_51": 39
   },
   "dar_es_salaam|mogadishu|sea": {
     "conflict_2.10_45.21_90": 9
@@ -189,14 +204,8 @@
   "easter_island_site|guayaquil|sea": {
     "conflict_-2.18_-79.89_51": 39
   },
-  "guantanamo|guayaquil|sea": {
-    "conflict_-2.18_-79.89_51": 39
-  },
   "guantanamo|port_au_prince|sea": {
     "conflict_18.57_-72.33_40": 47
-  },
-  "guayaquil|kingston|sea": {
-    "conflict_-2.18_-79.89_51": 39
   },
   "guayaquil|lima|sea": {
     "conflict_-2.18_-79.89_51": 39
@@ -204,9 +213,11 @@
   "guayaquil|panama_city|sea": {
     "conflict_-2.18_-79.89_51": 39
   },
-  "guayaquil|port_au_prince|sea": {
-    "conflict_-2.18_-79.89_51": 39,
-    "conflict_18.57_-72.33_40": 47
+  "guayaquil|puerto_limon|sea": {
+    "conflict_-2.18_-79.89_51": 39
+  },
+  "guayaquil|puerto_quetzal|sea": {
+    "conflict_-2.18_-79.89_51": 39
   },
   "guayaquil|valparaiso|sea": {
     "conflict_-2.18_-79.89_51": 39
@@ -322,9 +333,6 @@
   "abu_al_duhur_air_base|menagh_air_base|truck": {
     "conflict_36.21_37.22_179": 70
   },
-  "abu_al_duhur_air_base|tartus_naval_base|truck": {
-    "conflict_34.87_36.25_194": 54
-  },
   "abuja|lagos|truck": {
     "conflict_6.46_3.43_165": 20
   },
@@ -333,9 +341,6 @@
   },
   "addis_ababa|neghelle_airport|truck": {
     "conflict_8.75_38.98_8": 39
-  },
-  "afonsos_air_force_base|bartolomeu_de_gusmao_airport|truck": {
-    "conflict_-22.88_-43.08_196": 17
   },
   "afonsos_air_force_base|belo_horizonte|truck": {
     "conflict_-22.88_-43.08_196": 20
@@ -437,10 +442,6 @@
     "conflict_13.81_44.58_149": 77,
     "conflict_15.39_44.18_139": 39
   },
-  "al_asad_airbase|mission_support_site_conoco|truck": {
-    "conflict_34.75_40.61_193": 40,
-    "conflict_35.23_40.17_178": 40
-  },
   "al_dumayr_air_base|al_tha_lah_military_airbase|truck": {
     "conflict_32.71_36.31_180": 35,
     "conflict_33.52_36.35_152": 53
@@ -459,9 +460,6 @@
   },
   "al_tanf|mezzeh_air_base|truck": {
     "conflict_33.52_36.35_152": 56
-  },
-  "al_tanf|mission_support_site_conoco|truck": {
-    "conflict_35.23_40.17_178": 58
   },
   "al_tha_lah_military_airbase|amman|truck": {
     "conflict_32.71_36.31_180": 57
@@ -504,9 +502,6 @@
   "amazon_site|manaus_air_force_base|truck": {
     "conflict_-3.10_-60.02_200": 19
   },
-  "amazon_site|ponta_pelada_airport|truck": {
-    "conflict_-3.10_-60.02_200": 19
-  },
   "amman|beirut|truck": {
     "conflict_33.19_35.39_176": 20
   },
@@ -517,48 +512,41 @@
     "conflict_32.71_36.31_180": 98,
     "conflict_33.52_36.35_152": 39
   },
+  "amman|latakia|truck": {
+    "conflict_32.71_36.31_180": 60,
+    "conflict_33.52_36.35_152": 40,
+    "conflict_34.87_36.25_194": 60
+  },
+  "aqaba|beirut|truck": {
+    "conflict_33.19_35.39_176": 59
+  },
+  "aqaba|damascus|truck": {
+    "conflict_32.71_36.31_180": 77,
+    "conflict_33.52_36.35_152": 38
+  },
   "ashdod_naval_base|camp_ariel_sharon|truck": {
     "conflict_31.45_34.39_29": 35
   },
   "ashdod_naval_base|hatzerim_airbase|truck": {
     "conflict_31.45_34.39_29": 49
   },
-  "ashdod_naval_base|sde_teiman_detention_camp|truck": {
+  "ashdod_naval_base|sde_teiman|truck": {
     "conflict_31.45_34.39_29": 39
   },
   "asmara|khartoum|truck": {
     "conflict_15.60_32.50_84": 20
   },
-  "attock_fort|forward_operating_base_bostick|truck": {
-    "conflict_34.78_71.47_95": 53
-  },
-  "attock_fort|peshawar|truck": {
-    "conflict_33.96_71.54_15": 47
-  },
-  "bamarni_air_base|mission_support_site_conoco|truck": {
-    "conflict_35.23_40.17_178": 19
-  },
   "bangkok|yangon|truck": {
     "conflict_17.34_97.13_175": 58
-  },
-  "bardawil_international_airport|hatzerim_airbase|truck": {
-    "conflict_31.45_34.39_29": 19
-  },
-  "bartolomeu_de_gusmao_airport|galeao_air_force_base|truck": {
-    "conflict_-22.88_-43.08_196": 34
-  },
-  "bartolomeu_de_gusmao_airport|rio_de_janeiro|truck": {
-    "conflict_-22.88_-43.08_196": 38
   },
   "basra|riyadh|truck": {
     "conflict_24.96_46.70_146": 59
   },
-  "beirut|cairo|truck": {
-    "conflict_31.45_34.39_29": 84,
-    "conflict_33.19_35.39_176": 52
-  },
   "beirut|damascus|truck": {
     "conflict_33.52_36.35_152": 34
+  },
+  "beirut|latakia|truck": {
+    "conflict_34.87_36.25_194": 71
   },
   "beirut|mezzeh_air_base|truck": {
     "conflict_33.52_36.35_152": 32
@@ -578,11 +566,11 @@
   "belo_horizonte|rio_de_janeiro|truck": {
     "conflict_-22.88_-43.08_196": 38
   },
+  "biggs_army_airfield|cannon_air_force_base|truck": {
+    "conflict_31.72_-106.47_61": 19
+  },
   "biggs_army_airfield|fort_bliss|truck": {
     "conflict_31.72_-106.47_61": 2
-  },
-  "biggs_army_airfield|fort_naco|truck": {
-    "conflict_31.72_-106.47_61": 38
   },
   "biggs_army_airfield|holloman_air_force_base|truck": {
     "conflict_31.72_-106.47_61": 19
@@ -590,17 +578,14 @@
   "biggs_army_airfield|kirtland_air_force_base|truck": {
     "conflict_31.72_-106.47_61": 20
   },
-  "biggs_army_airfield|presidio_de_san_bernardino|truck": {
-    "conflict_31.72_-106.47_61": 40
-  },
   "biggs_army_airfield|santa_gertrudis_air_force_base|truck": {
     "conflict_31.72_-106.47_61": 60
   },
+  "biggs_army_airfield|sierra_vista_municipal_airport|truck": {
+    "conflict_31.72_-106.47_61": 40
+  },
   "biggs_army_airfield|uss_desert_ship_lls_1|truck": {
     "conflict_31.72_-106.47_61": 15
-  },
-  "biggs_army_airfield|west_mesa_air_force_station|truck": {
-    "conflict_31.72_-106.47_61": 19
   },
   "bila_tserkva_air_base|kyiv|truck": {
     "conflict_50.44_30.48_64": 48
@@ -615,11 +600,9 @@
     "conflict_10.40_-75.49_144": 40,
     "conflict_4.63_-74.11_163": 20
   },
-  "bogota|colonel_luis_arturo_rodriguez_meneses_air_base|truck": {
-    "conflict_4.63_-74.11_163": 19
-  },
-  "bogota|la_macarena_airport|truck": {
-    "conflict_4.63_-74.11_163": 38
+  "bogota|covenas_airport|truck": {
+    "conflict_4.63_-74.11_163": 20,
+    "conflict_8.68_-75.77_189": 39
   },
   "bogota|lieutenant_colonel_luis_f_pinto_parra_air_base|truck": {
     "conflict_4.63_-74.11_163": 33
@@ -627,37 +610,17 @@
   "bogota|major_justino_marino_cuesto_air_base|truck": {
     "conflict_4.63_-74.11_163": 23
   },
+  "bogota|marco_fidel_suarez_air_base|truck": {
+    "conflict_3.37_-76.45_164": 38,
+    "conflict_4.06_-74.85_191": 57,
+    "conflict_4.63_-74.11_163": 38
+  },
   "bogota|medellin|truck": {
     "conflict_4.63_-74.11_163": 20,
     "conflict_6.18_-75.44_147": 59
   },
   "bogota|tolemaida_air_base|truck": {
     "conflict_4.63_-74.11_163": 32
-  },
-  "bogota|velasquez_airport|truck": {
-    "conflict_4.63_-74.11_163": 18
-  },
-  "buenavista_air_base|captain_german_olano_moreno_air_base|truck": {
-    "conflict_10.46_-73.25_27": 20,
-    "conflict_8.28_-73.53_197": 39
-  },
-  "buenavista_air_base|cartagena|truck": {
-    "conflict_10.40_-75.49_144": 39,
-    "conflict_10.56_-74.21_129": 58,
-    "conflict_10.91_-74.80_145": 58
-  },
-  "buenavista_air_base|covenas_airport|truck": {
-    "conflict_10.09_-73.84_140": 58,
-    "conflict_10.46_-73.25_27": 19
-  },
-  "buenavista_air_base|medellin|truck": {
-    "conflict_10.46_-73.25_27": 40,
-    "conflict_6.18_-75.44_147": 40,
-    "conflict_9.01_-73.94_131": 79
-  },
-  "buenavista_air_base|velasquez_airport|truck": {
-    "conflict_10.46_-73.25_27": 20,
-    "conflict_8.28_-73.53_197": 40
   },
   "bujumbura|rumangabo|truck": {
     "conflict_-1.16_29.22_36": 19
@@ -678,50 +641,6 @@
   "camp_ariel_sharon|hatzor_airbase|truck": {
     "conflict_31.45_34.39_29": 20
   },
-  "camp_callan|camp_lawrence_j_hearn|truck": {
-    "conflict_32.50_-117.00_216": 18
-  },
-  "camp_castor|ouagadougou|truck": {
-    "conflict_13.14_-1.31_203": 96,
-    "conflict_14.74_-0.34_59": 38
-  },
-  "camp_julien|forward_operating_base_chapman|truck": {
-    "conflict_33.78_70.18_42": 55
-  },
-  "camp_julien|forward_operating_base_salerno|truck": {
-    "conflict_33.78_70.18_42": 55
-  },
-  "camp_lawrence_j_hearn|ensenada_airport|truck": {
-    "conflict_31.87_-116.60_236": 40,
-    "conflict_32.50_-117.00_216": 40
-  },
-  "camp_lawrence_j_hearn|marine_corps_air_station_yuma|truck": {
-    "conflict_32.50_-117.00_216": 39,
-    "conflict_32.52_-116.50_232": 58,
-    "conflict_32.57_-115.30_217": 58
-  },
-  "camp_lawrence_j_hearn|naval_base_coronado|truck": {
-    "conflict_32.50_-117.00_216": 12
-  },
-  "camp_lawrence_j_hearn|naval_base_point_loma|truck": {
-    "conflict_32.50_-117.00_216": 18
-  },
-  "camp_lawrence_j_hearn|naval_base_san_diego|truck": {
-    "conflict_32.50_-117.00_216": 12
-  },
-  "camp_lawrence_j_hearn|naval_outlying_landing_field_imperial_beach|truck": {
-    "conflict_32.50_-117.00_216": 3
-  },
-  "camp_lawrence_j_hearn|san_diego|truck": {
-    "conflict_32.50_-117.00_216": 16
-  },
-  "camp_lawrence_j_hearn|san_quintin_military_airstrip|truck": {
-    "conflict_31.87_-116.60_236": 39,
-    "conflict_32.50_-117.00_216": 39
-  },
-  "camp_lawrence_j_hearn|tijuana|truck": {
-    "conflict_32.50_-117.00_216": 10
-  },
   "camp_mindef|cha_ian_airport|truck": {
     "conflict_6.40_101.57_198": 77
   },
@@ -730,6 +649,9 @@
   },
   "camp_turksom|mogadishu|truck": {
     "conflict_2.10_45.21_90": 9
+  },
+  "cannon_air_force_base|fort_bliss|truck": {
+    "conflict_31.72_-106.47_61": 19
   },
   "cape_town|naval_base_simon_s_town|truck": {
     "conflict_-33.93_18.44_96": 29,
@@ -753,18 +675,26 @@
   "captain_ernesto_esguerra_cubides_air_base|taura_air_base|truck": {
     "conflict_-2.18_-79.89_51": 20
   },
+  "captain_ernesto_esguerra_cubides_air_base|tolemaida_air_base|truck": {
+    "conflict_2.85_-75.26_128": 20,
+    "conflict_4.06_-74.85_191": 59
+  },
   "captain_german_olano_moreno_air_base|captain_luis_f_gomez_nino_air_base|truck": {
     "conflict_4.63_-74.11_163": 59
   },
   "captain_german_olano_moreno_air_base|covenas_airport|truck": {
     "conflict_8.68_-75.77_189": 59
   },
-  "captain_german_olano_moreno_air_base|heriberto_gil_martinez_airport|truck": {
-    "conflict_4.72_-76.00_142": 77,
-    "conflict_4.80_-75.69_138": 77
+  "captain_german_olano_moreno_air_base|general_in_chief_rafael_urdaneta_air_base|truck": {
+    "conflict_8.57_-72.70_157": 59,
+    "conflict_8.94_-72.87_158": 39
   },
   "captain_german_olano_moreno_air_base|lieutenant_colonel_luis_f_pinto_parra_air_base|truck": {
     "conflict_4.06_-74.85_191": 18
+  },
+  "captain_german_olano_moreno_air_base|marco_fidel_suarez_air_base|truck": {
+    "conflict_3.37_-76.45_164": 38,
+    "conflict_4.80_-75.69_138": 76
   },
   "captain_german_olano_moreno_air_base|medellin|truck": {
     "conflict_6.18_-75.44_147": 56
@@ -772,8 +702,17 @@
   "captain_luis_f_gomez_nino_air_base|major_justino_marino_cuesto_air_base|truck": {
     "conflict_4.63_-74.11_163": 54
   },
+  "captain_luis_f_gomez_nino_air_base|medellin|truck": {
+    "conflict_4.63_-74.11_163": 58,
+    "conflict_6.18_-75.44_147": 58
+  },
   "cartagena|covenas_airport|truck": {
     "conflict_10.40_-75.49_144": 35
+  },
+  "cartagena|general_in_chief_rafael_urdaneta_air_base|truck": {
+    "conflict_10.40_-75.49_144": 39,
+    "conflict_10.46_-73.25_27": 59,
+    "conflict_10.56_-74.21_129": 39
   },
   "cartagena|medellin|truck": {
     "conflict_10.40_-75.49_144": 38,
@@ -792,11 +731,9 @@
   "chisinau|kyiv|truck": {
     "conflict_50.44_30.48_64": 57
   },
-  "coco_solo|medellin|truck": {
-    "conflict_6.18_-75.44_147": 19
-  },
-  "colonel_luis_arturo_rodriguez_meneses_air_base|major_justino_marino_cuesto_air_base|truck": {
-    "conflict_4.63_-74.11_163": 39
+  "covenas_airport|general_in_chief_rafael_urdaneta_air_base|truck": {
+    "conflict_10.09_-73.84_140": 79,
+    "conflict_9.67_-74.13_132": 79
   },
   "covenas_airport|major_justino_marino_cuesto_air_base|truck": {
     "conflict_8.68_-75.77_189": 39
@@ -805,11 +742,12 @@
     "conflict_6.18_-75.44_147": 39,
     "conflict_8.68_-75.77_189": 78
   },
-  "covenas_airport|velasquez_airport|truck": {
-    "conflict_8.68_-75.77_189": 39
-  },
   "damascus|golan_site|truck": {
     "conflict_33.52_36.35_152": 38
+  },
+  "damascus|latakia|truck": {
+    "conflict_33.52_36.35_152": 36,
+    "conflict_34.87_36.25_194": 88
   },
   "damascus|mezzeh_air_base|truck": {
     "conflict_33.52_36.35_152": 8
@@ -819,9 +757,6 @@
   },
   "damascus|rayak_air_base|truck": {
     "conflict_33.52_36.35_152": 32
-  },
-  "damascus|rene_mouawad_airport|truck": {
-    "conflict_33.52_36.35_152": 35
   },
   "damascus|shayrat_airbase|truck": {
     "conflict_33.52_36.35_152": 53,
@@ -860,6 +795,10 @@
     "conflict_31.87_-116.60_236": 37,
     "conflict_32.50_-117.00_216": 56
   },
+  "ensenada_airport|naval_base_point_loma|truck": {
+    "conflict_31.87_-116.60_236": 38,
+    "conflict_32.50_-117.00_216": 58
+  },
   "ensenada_airport|naval_base_san_diego|truck": {
     "conflict_31.87_-116.60_236": 37,
     "conflict_32.50_-117.00_216": 55
@@ -879,14 +818,15 @@
     "conflict_31.87_-116.60_236": 36,
     "conflict_32.50_-117.00_216": 36
   },
+  "ensenada_airport|yuma_proving_ground|truck": {
+    "conflict_31.87_-116.60_236": 20,
+    "conflict_32.57_-115.30_217": 60
+  },
   "entebbe|rumangabo|truck": {
     "conflict_-1.16_29.22_36": 39
   },
   "eskan_village|king_khalid_military_city|truck": {
     "conflict_24.96_46.70_146": 57
-  },
-  "fort_bliss|fort_naco|truck": {
-    "conflict_31.72_-106.47_61": 57
   },
   "fort_bliss|holloman_air_force_base|truck": {
     "conflict_31.72_-106.47_61": 19
@@ -894,60 +834,20 @@
   "fort_bliss|kirtland_air_force_base|truck": {
     "conflict_31.72_-106.47_61": 20
   },
-  "fort_bliss|presidio_de_san_bernardino|truck": {
-    "conflict_31.72_-106.47_61": 40
-  },
   "fort_bliss|santa_gertrudis_air_force_base|truck": {
     "conflict_31.72_-106.47_61": 39
+  },
+  "fort_bliss|sierra_vista_municipal_airport|truck": {
+    "conflict_31.72_-106.47_61": 40
   },
   "fort_bliss|uss_desert_ship_lls_1|truck": {
     "conflict_31.72_-106.47_61": 32
   },
-  "fort_bliss|west_mesa_air_force_station|truck": {
-    "conflict_31.72_-106.47_61": 19
-  },
-  "fort_gulick|medellin|truck": {
-    "conflict_6.18_-75.44_147": 19
-  },
-  "fort_sherman|medellin|truck": {
-    "conflict_6.18_-75.44_147": 19
-  },
-  "forward_operating_base_bostick|forward_operating_base_fenty|truck": {
-    "conflict_34.78_71.47_95": 37
-  },
-  "forward_operating_base_bostick|islamabad|truck": {
-    "conflict_34.78_71.47_95": 37
-  },
-  "forward_operating_base_bostick|paf_base_minhas|truck": {
-    "conflict_34.78_71.47_95": 56
-  },
-  "forward_operating_base_bostick|peshawar|truck": {
-    "conflict_33.96_71.54_15": 38,
-    "conflict_34.78_71.47_95": 57
-  },
-  "forward_operating_base_chapman|forward_operating_base_fenty|truck": {
-    "conflict_33.78_70.18_42": 110
-  },
-  "forward_operating_base_chapman|forward_operating_base_salerno|truck": {
-    "conflict_32.97_70.05_10": 1
-  },
-  "forward_operating_base_chapman|paf_base_m_m_alam|truck": {
-    "conflict_32.96_70.63_12": 77,
-    "conflict_32.97_70.05_10": 58
-  },
-  "forward_operating_base_fenty|forward_operating_base_salerno|truck": {
-    "conflict_33.78_70.18_42": 109
-  },
-  "forward_operating_base_fenty|peshawar|truck": {
-    "conflict_33.96_71.54_15": 36
-  },
-  "forward_operating_base_salerno|paf_base_m_m_alam|truck": {
-    "conflict_32.96_70.63_12": 78,
-    "conflict_32.97_70.05_10": 58
-  },
-  "fuerte_militar_larandia|juanchaco_airport|truck": {
-    "conflict_1.94_-76.11_167": 57,
-    "conflict_2.95_-76.60_170": 57
+  "forward_operating_base_wishtan|paf_base_m_m_alam|truck": {
+    "conflict_32.25_69.57_11": 59,
+    "conflict_32.26_70.30_9": 59,
+    "conflict_32.53_69.34_126": 59,
+    "conflict_32.54_70.85_109": 59
   },
   "fuerte_militar_larandia|lieutenant_colonel_luis_f_pinto_parra_air_base|truck": {
     "conflict_2.85_-75.26_128": 80,
@@ -955,6 +855,9 @@
   },
   "fuerte_militar_larandia|marco_fidel_suarez_air_base|truck": {
     "conflict_3.37_-76.45_164": 57
+  },
+  "fuerte_militar_larandia|quito|truck": {
+    "conflict_-0.23_-78.52_121": 19
   },
   "fuerte_militar_larandia|taura_air_base|truck": {
     "conflict_-1.87_-79.70_124": 20,
@@ -975,6 +878,14 @@
   },
   "galeao_air_force_base|santa_cruz_air_force_base|truck": {
     "conflict_-22.88_-43.08_196": 34
+  },
+  "galeao_air_force_base|santos_air_force_base|truck": {
+    "conflict_-22.88_-43.08_196": 18
+  },
+  "general_in_chief_rafael_urdaneta_air_base|medellin|truck": {
+    "conflict_6.18_-75.44_147": 40,
+    "conflict_8.28_-73.53_197": 60,
+    "conflict_8.94_-72.87_158": 40
   },
   "gitega|rumangabo|truck": {
     "conflict_-1.16_29.22_36": 20
@@ -1000,42 +911,29 @@
   "halwara_air_force_station|lahore|truck": {
     "conflict_31.40_74.83_156": 95
   },
-  "halwara_air_force_station|sheikhupura_fort|truck": {
-    "conflict_31.40_74.83_156": 57
-  },
   "hatzerim_airbase|hatzor_airbase|truck": {
     "conflict_31.45_34.39_29": 39
   },
-  "hatzerim_airbase|sde_teiman_detention_camp|truck": {
-    "conflict_31.45_34.39_29": 9
+  "hatzerim_airbase|sde_teiman|truck": {
+    "conflict_31.45_34.39_29": 8
   },
   "hatzor_airbase|ramon_airbase|truck": {
     "conflict_31.45_34.39_29": 37
   },
-  "hatzor_airbase|sde_teiman_detention_camp|truck": {
-    "conflict_31.45_34.39_29": 34
-  },
-  "heriberto_gil_martinez_airport|lieutenant_colonel_luis_f_pinto_parra_air_base|truck": {
-    "conflict_4.06_-74.85_191": 59
-  },
-  "heriberto_gil_martinez_airport|major_justino_marino_cuesto_air_base|truck": {
-    "conflict_4.44_-75.19_192": 57
-  },
-  "heriberto_gil_martinez_airport|marco_fidel_suarez_air_base|truck": {
-    "conflict_3.37_-76.45_164": 39
-  },
-  "heriberto_gil_martinez_airport|tolemaida_air_base|truck": {
-    "conflict_4.06_-74.85_191": 59,
-    "conflict_4.44_-75.19_192": 39
+  "hatzor_airbase|sde_teiman|truck": {
+    "conflict_31.45_34.39_29": 35
   },
   "hindan_air_force_station|lahore|truck": {
     "conflict_31.40_74.83_156": 59
   },
+  "hmawbi_air_base|sa_pran_nak_army_airport|truck": {
+    "conflict_17.34_97.13_175": 39
+  },
+  "hmawbi_air_base|takhli_royal_thai_air_force_base|truck": {
+    "conflict_17.34_97.13_175": 37
+  },
   "horn_site|mogadishu|truck": {
     "conflict_2.10_45.21_90": 19
-  },
-  "howard_air_force_base|medellin|truck": {
-    "conflict_6.18_-75.44_147": 20
   },
   "ibadan|lagos|truck": {
     "conflict_6.46_3.43_165": 19
@@ -1093,11 +991,11 @@
   "jinnah_naval_base|pns_akram|truck": {
     "conflict_25.36_63.28_94": 75
   },
+  "jirah_air_base|kharab_al_jir_base|truck": {
+    "conflict_36.54_40.88_181": 59
+  },
   "jirah_air_base|menagh_air_base|truck": {
     "conflict_36.21_37.22_179": 56
-  },
-  "jirah_air_base|mission_support_site_conoco|truck": {
-    "conflict_35.23_40.17_178": 58
   },
   "jirah_air_base|shayrat_airbase|truck": {
     "conflict_34.68_36.68_182": 37
@@ -1117,19 +1015,8 @@
   "johannesburg|thaba_tshwane|truck": {
     "conflict_-26.31_28.16_218": 15
   },
-  "juanchaco_airport|lieutenant_colonel_luis_f_pinto_parra_air_base|truck": {
-    "conflict_4.06_-74.85_191": 57
-  },
-  "juanchaco_airport|marco_fidel_suarez_air_base|truck": {
-    "conflict_3.37_-76.45_164": 37
-  },
-  "juanchaco_airport|medellin|truck": {
-    "conflict_5.37_-75.84_141": 38,
-    "conflict_6.18_-75.44_147": 38
-  },
-  "juanchaco_airport|tolemaida_air_base|truck": {
-    "conflict_4.06_-74.85_191": 57,
-    "conflict_4.44_-75.19_192": 19
+  "joint_staff_headquarters_pakistan|peshawar|truck": {
+    "conflict_33.96_71.54_15": 37
   },
   "kabul|lahore|truck": {
     "conflict_33.29_71.05_106": 58,
@@ -1144,9 +1031,6 @@
   },
   "karachi|pns_akram|truck": {
     "conflict_25.36_63.28_94": 20
-  },
-  "kharab_al_jir_base|mission_support_site_conoco|truck": {
-    "conflict_35.23_40.17_178": 19
   },
   "khartoum|port_sudan|truck": {
     "conflict_15.60_32.50_84": 20
@@ -1193,20 +1077,21 @@
   "king_khalid_military_city|king_salman_air_base|truck": {
     "conflict_24.96_46.70_146": 57
   },
+  "king_khalid_military_city|riyadh|truck": {
+    "conflict_24.96_46.70_146": 57
+  },
   "kursk_vostochny_airport|myrhorod_air_base|truck": {
     "conflict_50.95_34.80_69": 79
   },
   "kuwait_city|riyadh|truck": {
     "conflict_24.96_46.70_146": 59
   },
+  "kuweires_military_aviation_institute|latakia|truck": {
+    "conflict_36.07_36.58_177": 40,
+    "conflict_36.21_37.22_179": 60
+  },
   "kuweires_military_aviation_institute|menagh_air_base|truck": {
     "conflict_36.21_37.22_179": 61
-  },
-  "kuweires_military_aviation_institute|mission_support_site_conoco|truck": {
-    "conflict_35.23_40.17_178": 57
-  },
-  "kuweires_military_aviation_institute|tiyas_air_base|truck": {
-    "conflict_36.21_37.22_179": 19
   },
   "kyiv|minsk|truck": {
     "conflict_50.44_30.48_64": 39
@@ -1219,12 +1104,6 @@
   },
   "kyiv|vilnius|truck": {
     "conflict_50.44_30.48_64": 39
-  },
-  "la_macarena_airport|lieutenant_colonel_luis_f_pinto_parra_air_base|truck": {
-    "conflict_4.06_-74.85_191": 38
-  },
-  "la_macarena_airport|tolemaida_air_base|truck": {
-    "conflict_4.06_-74.85_191": 38
   },
   "lagos|lome|truck": {
     "conflict_6.46_3.43_165": 19
@@ -1241,17 +1120,28 @@
   "lahore|new_delhi|truck": {
     "conflict_31.40_74.83_156": 58
   },
-  "lahore|pathankot_air_force_station|truck": {
-    "conflict_31.40_74.83_156": 36
-  },
   "lahore|peshawar|truck": {
     "conflict_33.96_71.54_15": 40
   },
   "lahore|sri_guru_ravidas_airport|truck": {
     "conflict_31.40_74.83_156": 97
   },
-  "lideta_army_airport|neghelle_airport|truck": {
-    "conflict_8.75_38.98_8": 39
+  "latakia|menagh_air_base|truck": {
+    "conflict_36.07_36.58_177": 60
+  },
+  "latakia|ramallah|truck": {
+    "conflict_33.19_35.39_176": 50,
+    "conflict_34.87_36.25_194": 71
+  },
+  "latakia|rene_mouawad_airport|truck": {
+    "conflict_34.87_36.25_194": 68
+  },
+  "latakia|tartus_naval_base|truck": {
+    "conflict_34.87_36.25_194": 20
+  },
+  "latakia|tel_aviv|truck": {
+    "conflict_33.19_35.39_176": 38,
+    "conflict_34.87_36.25_194": 71
   },
   "lieutenant_colonel_luis_f_pinto_parra_air_base|major_justino_marino_cuesto_air_base|truck": {
     "conflict_4.63_-74.11_163": 17
@@ -1279,16 +1169,13 @@
     "conflict_4.44_-75.19_192": 57,
     "conflict_4.63_-74.11_163": 19
   },
+  "major_justino_marino_cuesto_air_base|medellin|truck": {
+    "conflict_6.18_-75.44_147": 55
+  },
   "major_justino_marino_cuesto_air_base|tolemaida_air_base|truck": {
     "conflict_4.63_-74.11_163": 17
   },
-  "manaus_air_force_base|ponta_pelada_airport|truck": {
-    "conflict_-3.10_-60.02_200": 0
-  },
   "manaus|manaus_air_force_base|truck": {
-    "conflict_-3.10_-60.02_200": 5
-  },
-  "manaus|ponta_pelada_airport|truck": {
     "conflict_-3.10_-60.02_200": 5
   },
   "manzanillo|mexico_city|truck": {
@@ -1301,6 +1188,19 @@
   "marine_corps_air_station_miramar|naval_outlying_landing_field_imperial_beach|truck": {
     "conflict_32.50_-117.00_216": 17
   },
+  "marine_corps_air_station_miramar|tijuana|truck": {
+    "conflict_32.50_-117.00_216": 28
+  },
+  "marine_corps_air_station_yuma|naval_base_san_diego|truck": {
+    "conflict_32.50_-117.00_216": 20,
+    "conflict_32.52_-116.50_232": 39,
+    "conflict_32.57_-115.30_217": 59
+  },
+  "marine_corps_air_station_yuma|naval_outlying_landing_field_imperial_beach|truck": {
+    "conflict_32.50_-117.00_216": 39,
+    "conflict_32.52_-116.50_232": 78,
+    "conflict_32.57_-115.30_217": 59
+  },
   "marine_corps_air_station_yuma|tijuana|truck": {
     "conflict_32.50_-117.00_216": 19,
     "conflict_32.52_-116.50_232": 57,
@@ -1311,9 +1211,6 @@
   },
   "medellin|panama_city|truck": {
     "conflict_6.18_-75.44_147": 20
-  },
-  "medellin|velasquez_airport|truck": {
-    "conflict_6.18_-75.44_147": 54
   },
   "mexico_city|pie_de_la_cuesta_air_force_base|truck": {
     "conflict_16.86_-99.90_206": 20,
@@ -1338,9 +1235,6 @@
   "mezzeh_air_base|rayak_air_base|truck": {
     "conflict_33.52_36.35_152": 31
   },
-  "mission_support_site_conoco|tiyas_air_base|truck": {
-    "conflict_35.23_40.17_178": 56
-  },
   "naval_base_coronado|naval_base_san_diego|truck": {
     "conflict_32.50_-117.00_216": 3
   },
@@ -1356,6 +1250,9 @@
   },
   "naval_base_point_loma|naval_outlying_landing_field_imperial_beach|truck": {
     "conflict_32.50_-117.00_216": 18
+  },
+  "naval_base_point_loma|tijuana|truck": {
+    "conflict_32.50_-117.00_216": 27
   },
   "naval_base_san_diego|naval_outlying_landing_field_imperial_beach|truck": {
     "conflict_32.50_-117.00_216": 14
@@ -1387,8 +1284,14 @@
   "paf_base_masroor|pns_akram|truck": {
     "conflict_25.36_63.28_94": 20
   },
-  "palmachim_airbase|sde_teiman_detention_camp|truck": {
-    "conflict_31.45_34.39_29": 33
+  "paf_base_minhas|peshawar|truck": {
+    "conflict_33.96_71.54_15": 39
+  },
+  "palmachim_airbase|sde_teiman|truck": {
+    "conflict_31.45_34.39_29": 34
+  },
+  "peshawar|qasim_army_aviation_base|truck": {
+    "conflict_33.96_71.54_15": 36
   },
   "phang_nga_naval_base|rmaf_gong_kedak_air_base|truck": {
     "conflict_6.40_101.57_198": 97
@@ -1418,7 +1321,7 @@
   "pns_akram|pns_himalaya|truck": {
     "conflict_25.36_63.28_94": 20
   },
-  "pns_akram|pns_mehran|truck": {
+  "pns_akram|pns_iqbal|truck": {
     "conflict_25.36_63.28_94": 20
   },
   "port_au_prince|san_isidro_air_base|truck": {
@@ -1478,15 +1381,12 @@
   "santa_gertrudis_air_force_base|uss_desert_ship_lls_1|truck": {
     "conflict_31.72_-106.47_61": 60
   },
-  "sde_teiman_detention_camp|tel_nof_airbase|truck": {
-    "conflict_31.45_34.39_29": 30
+  "sde_teiman|tel_nof_airbase|truck": {
+    "conflict_31.45_34.39_29": 31
   },
   "shayrat_airbase|tartus_naval_base|truck": {
     "conflict_34.68_36.68_182": 53,
     "conflict_34.87_36.25_194": 70
-  },
-  "sheikhupura_fort|sri_guru_ravidas_airport|truck": {
-    "conflict_31.40_74.83_156": 57
   },
   "tartus_naval_base|tiyas_air_base|truck": {
     "conflict_34.68_36.68_182": 74,

@@ -102,6 +102,14 @@ def write_list(path: Path, edges: list, keys: tuple) -> None:
     path.write_text("[\n  " + body + "\n]\n", encoding="utf-8")
 
 
+# Ports on water searoute does not have. It would snap them to the nearest sea it
+# does know, across land; their lanes in edges.json are drawn by hand.
+CURATED_ONLY = {
+    "aktau", "turkmenbashi", "bandar_anzali", "baku",
+    "sabetta", "pevek", "churchill", "magadan", "petropavlovsk",
+    "duisburg", "cologne", "basel",
+}
+
 edges = json.loads(EDGES_PATH.read_text(encoding="utf-8"))
 # Only the curated nodes: the ~1,500 installations imported from Wikidata into
 # militaryBases.json reach the network by road and air spokes, never by sea.
@@ -128,7 +136,11 @@ curated_ports = {port for pair in curated_pairs for port in pair}
 # (coastal capitals, naval bases). Growing the network's *reach* past that is a
 # curation decision, not something to infer from proximity.
 ports = sorted(
-    (n for n in nodes if n["kind"] == "seaport" or n["id"] in curated_ports),
+    (
+        n
+        for n in nodes
+        if (n["kind"] == "seaport" or n["id"] in curated_ports) and n["id"] not in CURATED_ONLY
+    ),
     key=lambda n: n["id"],
 )
 print(f"{len(ports)} ports, {len(curated_pairs)} curated lanes.")

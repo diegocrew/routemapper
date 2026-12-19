@@ -39,7 +39,11 @@ function securityTone(score: number): string {
 /** The monitored chokepoints a route passes through, with their current status. */
 function RouteCorridors({ route }: { route: RouteOption }) {
   const ids = new Set(route.legs.flatMap((leg) => Object.keys(leg.zones ?? {})));
-  const crossed = [...ids].map(corridorFor).filter((c) => c !== undefined);
+  // A strait running normally with no threat is left out: a long voyage crosses a dozen.
+  const crossed = [...ids]
+    .map(corridorFor)
+    .filter((c) => c !== undefined)
+    .filter((c) => c.status !== "normal" || c.warRisk !== "low");
   if (crossed.length === 0) return null;
   return (
     <div className="route-corridors">

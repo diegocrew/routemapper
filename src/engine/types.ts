@@ -55,6 +55,10 @@ export interface Zone {
   /** Months when transit is slowed rather than stopped, and by how much. */
   delayMonths?: number[];
   delayFactor?: number;
+  /** A road and rail bottleneck, listed beside the sea straits. Nobody publishes traffic counts for these, so their status rests on threat and live hazards alone. */
+  landChokepoint?: boolean;
+  /** Id of the border closure in restrictions.json that shuts this crossing. */
+  closedBy?: string;
   /** Set only on generated hazard zones. Earthquakes and volcanoes close a site outright; the rest only make it expensive to cross. */
   hazardKind?:
     | "earthquake"
@@ -67,7 +71,8 @@ export interface Zone {
     | "ash"
     | "gnss"
     | "weather"
-    | "shipattack";
+    | "shipattack"
+    | "tsunami";
   /** ISO timestamp the hazard was detected/generated, set only on generated hazard zones. */
   detectedAt?: string;
   /**

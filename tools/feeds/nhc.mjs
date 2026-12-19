@@ -22,7 +22,7 @@ const RADIUS_KM = [
   { minKt: 96, km: 300 }, // major
 ];
 
-const radiusFor = (intensityKt) =>
+export const radiusFor = (intensityKt) =>
   [...RADIUS_KM].reverse().find((b) => intensityKt >= b.minKt)?.km ?? RADIUS_KM[0].km;
 
 export async function fetchStormZones() {

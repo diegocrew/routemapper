@@ -22,7 +22,7 @@ import { haversineKm, round3 } from "../lib/sphere.mjs";
 const FEED = "https://aviationweather.gov/api/data/isigmet?format=json";
 const BUFFER_KM = 30;
 const RADIUS_RANGE_KM = [30, 400];
-const SURCHARGE_EUR_PER_KM = 5.2; // ~13x the air rate per km: route round it whenever there is a way
+const SURCHARGE_EUR_PER_KM = 45; // ~6x the air rate per km: route round it whenever there is a way
 // VA SIGMETs run six hours and are reissued for as long as the cloud persists,
 // and this pipeline also looks every six hours — without the grace period a
 // cloud would drop off the map in the gap between a SIGMET expiring and the

@@ -98,6 +98,8 @@ const hazardColorByKind: maplibregl.ExpressionSpecification = [
   HAZARD_KIND_COLORS.weather,
   "shipattack",
   HAZARD_KIND_COLORS.shipattack,
+  "tsunami",
+  HAZARD_KIND_COLORS.tsunami,
   HAZARD_COLOR,
 ];
 

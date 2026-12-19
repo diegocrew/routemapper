@@ -89,6 +89,8 @@ export function zonesOnEdge(edge, mode, zones, nodeById, { stepKm = STEP_KM, gri
     const stepKmActual = segKm / steps;
     for (let s = 0; s < steps; s++) {
       const p = mercatorPoint(points[i], points[i + 1], (s + 0.5) / steps);
+      // Lanes over the date line run on past 180; zones are drawn within it.
+      p.lon = ((((p.lon + 180) % 360) + 360) % 360) - 180;
       for (const zone of zoneGrid.at(p.lon, p.lat)) {
         if (zone.modes && !zone.modes.includes(mode)) continue;
         if (contains(zone, p.lon, p.lat)) km[zone.id] = (km[zone.id] ?? 0) + stepKmActual;

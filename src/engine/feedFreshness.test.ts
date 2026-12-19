@@ -23,7 +23,7 @@ it("names the feeds that cannot vouch for a hazard kind's count", () => {
     updatedAt: "2026-09-10T00:00:00Z",
     sources: [
       source,
-      { ...source, id: "gdacs", label: "GDACS" },
+      { ...source, id: "jtwc", label: "JTWC" },
       { ...source, id: "nhc", label: "NOAA NHC", status: "unavailable" as const, error: "503 Service Unavailable" },
     ],
   };

@@ -1,9 +1,9 @@
 {
   "modes": {
     "sea": { "label": "Cargo Ship", "eurPerKm": 0.0463, "kmPerHour": 33, "detourFactor": 1.15, "hubEur": 261, "hubHours": 24 },
-    "air": { "label": "Cargo Plane", "eurPerKm": 0.495, "kmPerHour": 800, "detourFactor": 1.05, "hubEur": 192, "hubHours": 5, "legEur": 305, "legHours": 1.5, "maxTonnes": 120 },
-    "rail": { "label": "Freight Train", "eurPerKm": 0.0577, "kmPerHour": 55, "detourFactor": 1.3, "hubEur": 95.8, "hubHours": 8 },
-    "truck": { "label": "Truck", "eurPerKm": 0.126, "kmPerHour": 65, "detourFactor": 1.3, "hubEur": 52.3, "hubHours": 1.5 }
+    "air": { "label": "Cargo Plane", "eurPerKm": 7.2, "kmPerHour": 800, "detourFactor": 1.05, "hubEur": 192, "hubHours": 5, "legEur": 305, "legHours": 1.5, "maxTonnes": 120 },
+    "rail": { "label": "Freight Train", "eurPerKm": 0.195, "kmPerHour": 55, "detourFactor": 1.3, "hubEur": 95.8, "hubHours": 8 },
+    "truck": { "label": "Truck", "eurPerKm": 0.92, "kmPerHour": 65, "detourFactor": 1.3, "hubEur": 52.3, "hubHours": 1.5 }
   },
   "truck": {
     "maxLegKm": 700,

@@ -8,7 +8,7 @@
     "tollEur": 0,
     "modes": ["sea"],
     "closedMonths": [12, 1, 2, 3, 4, 5, 6],
-    "polygon": [[25, 68], [180, 68], [180, 84], [25, 84]]
+    "polygon": [[55, 68], [180, 68], [180, 84], [55, 84]]
   },
   {
     "id": "st_lawrence_seaway",
@@ -253,6 +253,313 @@
     "tollEur": 0,
     "modes": ["sea"],
     "polygon": [[15, -38], [21, -38], [21, -34.3], [18.3, -34.3], [17.8, -33], [15, -33]]
+  },
+  {
+    "id": "oresund",
+    "label": "Øresund",
+    "security": 90,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[12.4, 55.3], [13.1, 55.3], [13.1, 56.2], [12.4, 56.2]]
+  },
+  {
+    "id": "magellan_strait",
+    "label": "Strait of Magellan",
+    "security": 85,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[-75, -54.2], [-68.2, -54.2], [-68.2, -52.2], [-75, -52.2]]
+  },
+  {
+    "id": "sunda_strait",
+    "label": "Sunda Strait",
+    "security": 80,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[104.6, -6.8], [106.2, -6.8], [106.2, -5.6], [104.6, -5.6]]
+  },
+  {
+    "id": "makassar_strait",
+    "label": "Makassar Strait",
+    "security": 80,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[116.5, -3], [120, -3], [120, 1.5], [116.5, 1.5]]
+  },
+  {
+    "id": "luzon_strait",
+    "label": "Luzon Strait",
+    "security": 78,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[119.8, 18.7], [122.3, 18.7], [122.3, 21.8], [119.8, 21.8]]
+  },
+  {
+    "id": "balabac_strait",
+    "label": "Balabac Strait",
+    "security": 75,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[116.7, 7.2], [117.7, 7.2], [117.7, 8.2], [116.7, 8.2]]
+  },
+  {
+    "id": "mindoro_strait",
+    "label": "Mindoro Strait",
+    "security": 78,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[119.8, 12.3], [121.2, 12.3], [121.2, 13.7], [119.8, 13.7]]
+  },
+  {
+    "id": "ombai_strait",
+    "label": "Ombai Strait",
+    "security": 80,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[124.2, -9], [125.8, -9], [125.8, -8.2], [124.2, -8.2]]
+  },
+  {
+    "id": "torres_strait",
+    "label": "Torres Strait",
+    "security": 85,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[141, -11.2], [143.5, -11.2], [143.5, -9.3], [141, -9.3]]
+  },
+  {
+    "id": "bohai_strait",
+    "label": "Bohai Strait",
+    "security": 80,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[120.6, 37.8], [121.6, 37.8], [121.6, 38.9], [120.6, 38.9]]
+  },
+  {
+    "id": "tsugaru_strait",
+    "label": "Tsugaru Strait",
+    "security": 88,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[139.9, 41], [141.5, 41], [141.5, 41.9], [139.9, 41.9]]
+  },
+  {
+    "id": "bering_strait",
+    "label": "Bering Strait",
+    "security": 78,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[-170.5, 65.2], [-167.5, 65.2], [-167.5, 66.5], [-170.5, 66.5]]
+  },
+  {
+    "id": "windward_passage",
+    "label": "Windward Passage",
+    "security": 75,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[-74.9, 19.6], [-73.2, 19.6], [-73.2, 20.5], [-74.9, 20.5]]
+  },
+  {
+    "id": "mona_passage",
+    "label": "Mona Passage",
+    "security": 80,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[-68.6, 17.9], [-67.2, 17.9], [-67.2, 18.9], [-68.6, 18.9]]
+  },
+  {
+    "id": "yucatan_channel",
+    "label": "Yucatán Channel",
+    "security": 80,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[-87, 20.8], [-84.7, 20.8], [-84.7, 22.4], [-87, 22.4]]
+  },
+  {
+    "id": "rhine",
+    "label": "Rhine",
+    "security": 92,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "polygon": [[4.6, 51.6], [6.3, 51.4], [6.5, 50.8], [7.2, 50.2], [7.6, 49.6], [7.4, 48.6], [7.2, 47.4], [8.1, 47.4], [8.3, 48.5], [8.9, 49.3], [8.6, 50.2], [7.4, 51], [7, 52], [4.6, 52]]
+  },
+  {
+    "id": "okhotsk_ice",
+    "label": "Sea of Okhotsk winter ice",
+    "security": 80,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "delayMonths": [1, 2, 3, 4],
+    "delayFactor": 1.4,
+    "polygon": [[137, 50], [156, 50], [163, 62], [137, 62]]
+  },
+  {
+    "id": "bering_ice",
+    "label": "Bering Sea winter ice",
+    "security": 78,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "delayMonths": [1, 2, 3, 4],
+    "delayFactor": 1.4,
+    "polygon": [[-179.9, 58], [-160, 58], [-160, 65.2], [-179.9, 65.2]]
+  },
+  {
+    "id": "hudson_bay_ice",
+    "label": "Hudson Bay & Strait (ice-free Jul–Nov)",
+    "security": 82,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "closedMonths": [12, 1, 2, 3, 4, 5, 6],
+    "polygon": [[-95, 51], [-76, 51], [-64.5, 60], [-64.5, 63], [-95, 64]]
+  },
+  {
+    "id": "bohai_ice",
+    "label": "Bohai Sea winter ice",
+    "security": 80,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["sea"],
+    "delayMonths": [1, 2],
+    "delayFactor": 1.1,
+    "polygon": [[117.4, 37], [122, 37], [122, 41], [117.4, 41]]
+  },
+  {
+    "id": "channel_tunnel",
+    "label": "Channel Tunnel",
+    "security": 88,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 250,
+    "modes": ["truck", "rail"],
+    "landChokepoint": true,
+    "polygon": [[0.8, 50.8], [1.95, 50.8], [1.95, 51.25], [0.8, 51.25]]
+  },
+  {
+    "id": "brenner_pass",
+    "label": "Brenner Pass",
+    "security": 92,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 90,
+    "modes": ["truck", "rail"],
+    "landChokepoint": true,
+    "polygon": [[11.2, 46.7], [11.8, 46.7], [11.8, 47.25], [11.2, 47.25]]
+  },
+  {
+    "id": "khyber_pass",
+    "label": "Khyber Pass (Torkham)",
+    "security": 18,
+    "access": "open",
+    "surchargeEurPerKm": 0.5,
+    "tollEur": 0,
+    "modes": ["truck", "rail"],
+    "landChokepoint": true,
+    "polygon": [[70.6, 33.8], [71.5, 33.8], [71.5, 34.35], [70.6, 34.35]]
+  },
+  {
+    "id": "khorgos_gateway",
+    "label": "Khorgos & Altynkol dry port",
+    "security": 72,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["truck", "rail"],
+    "landChokepoint": true,
+    "polygon": [[79.9, 43.8], [80.8, 43.8], [80.8, 44.6], [79.9, 44.6]]
+  },
+  {
+    "id": "brest_malaszewicze",
+    "label": "Brest–Małaszewicze crossing",
+    "security": 45,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["truck", "rail"],
+    "landChokepoint": true,
+    "polygon": [[23, 51.85], [24, 51.85], [24, 52.35], [23, 52.35]]
+  },
+  {
+    "id": "kapikule",
+    "label": "Kapıkule–Kapitan Andreevo crossing",
+    "security": 75,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["truck", "rail"],
+    "landChokepoint": true,
+    "polygon": [[26.1, 41.5], [26.8, 41.5], [26.8, 42], [26.1, 42]]
+  },
+  {
+    "id": "middle_corridor_caucasus",
+    "label": "Caucasus land bridge (Baku–Tbilisi–Kars)",
+    "security": 62,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["truck", "rail"],
+    "landChokepoint": true,
+    "polygon": [[42.5, 40.4], [49.2, 39.9], [49.2, 41.2], [44.5, 42.2], [42.5, 41.9]]
+  },
+  {
+    "id": "sarakhs",
+    "label": "Sarakhs crossing (Iran–Turkmenistan)",
+    "security": 42,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["truck", "rail"],
+    "landChokepoint": true,
+    "polygon": [[60.6, 36], [61.7, 36], [61.7, 37.1], [60.6, 37.1]]
+  },
+  {
+    "id": "wagah",
+    "label": "Wagah–Attari crossing",
+    "security": 30,
+    "access": "open",
+    "surchargeEurPerKm": 0,
+    "tollEur": 0,
+    "modes": ["truck", "rail"],
+    "landChokepoint": true,
+    "closedBy": "india_pakistan",
+    "polygon": [[74.4, 31.45], [74.8, 31.45], [74.8, 31.75], [74.4, 31.75]]
   },
   {
     "id": "sahel",

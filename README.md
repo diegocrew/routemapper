@@ -17,7 +17,7 @@ a safer option automatically when it improves on the base routes. Both classes
 receive security scores. On phones, the map stays above a scrollable control
 panel; the legend and attribution can be expanded when needed.
 
-Routing runs over ~2,000 real places on a real map (MapLibre GL JS, isometric
+Routing runs over ~1,600 real places on a real map (MapLibre GL JS, isometric
 tilt, not a hand-drawn game board), and the graph is shaped by conditions rather
 than distance alone: live natural hazards, armed conflict, restricted airspace,
 canal tolls, closed borders, seasonal ice, and the break of gauge where 1520 mm
@@ -56,6 +56,12 @@ npm run build     # data/sea-route validation + type-check + production build
 npx playwright install --with-deps chromium
 npm run test:e2e  # production browser tests; run build first
 ```
+
+The dev and preview servers only ever listen on this machine: `vite.config.ts`
+refuses to start them with `--host`. A dev server runs code with your own rights,
+and exposed ones were attacked through CVE-2026-140097 in December 2026. Keep
+Vite at 8.4.4 or later, and run `npm audit` after changing dependencies; pull
+requests fail on any high or critical advisory.
 
 Browser tests start and stop their own preview server on port 4174. They cover
 desktop and mobile map rendering, zoom, route selection, dates, waypoints,
@@ -116,11 +122,11 @@ src/
 
 ## Data & cost model
 
-- **Nodes** (`src/data/nodes.json`): ~450 real-world places — capitals,
+- **Nodes** (`src/data/nodes.json`): ~490 real-world places — capitals,
   major cities, seaports, airports, rail freight hubs and headline military
   sites — one node per physical place (a city that's also a major port carries
   both roles).
-- **Military installations** (`src/data/militaryBases.json`): ~1,500 more,
+- **Military installations** (`src/data/militaryBases.json`): ~1,100 more,
   imported from Wikidata by `npm run fetch:military-bases` and merged with
   `nodes.json` wherever nodes are read. Scope matches
   [Lists of military installations](https://en.wikipedia.org/wiki/Lists_of_military_installations):
@@ -134,6 +140,11 @@ src/
   airfields must show evidence of a real runway (an ICAO/IATA code or a mapped
   runway) rather than just having kept an air-station name. Without that
   filter the UK alone contributed 470 nodes, most of them drill halls.
+  Each survivor is then checked against its Wikipedia article
+  (`tools/lib/baseStatus.mjs`), because Wikidata rarely records that a base has
+  closed. One described as former, in the past tense or as a civil airfield is
+  dropped, which removed about 600: flying clubs on old RAF fields, Georgian
+  dockyards, and most US camps of the Vietnam war.
   All are `kind: "military"`, so civilian cargo cannot route to them.
   Re-running the import means re-running `generate:truck-edges`,
   `generate:edge-zones` and `retag:hazards`.
@@ -194,6 +205,9 @@ src/
   | Diesel | €1.20/L | EIA US retail, mean of 50 weeks to 14 December |
   | Jet fuel | €0.81/L | EIA US Gulf Coast spot, mean to 15 December |
   | Truck fuel share | 27% | ATRI 2025 operating cost (€1.00/km plus €0.26/km fuel), fuel scaled to 2026 diesel |
+  | Truck rate | €0.92/km base, €1.6–1.8 effective | Upply/Ti/IRU European benchmark, Q3 2026: €1.36–2.74 contract by lane |
+  | Rail rate | €0.195/km base, ~€0.32 effective | ERAI, $3,891 per FEU over Dostyk–Brest, halved to one 20 t unit |
+  | Air rate | €7.20/km base | Global average about $3.05/kg in 2026 (Xeneta, WorldACD: $2.58 in February to $3.50 in November) |
   | Rail fuel share | 24% | Union Pacific, Q3 2026: fuel against total operating expense |
   | Air fuel share | 32% | IATA, December 2026 outlook (31.9%) |
 - **Hub efficiency**: the flat per-mode hub overhead is scaled per node by its
@@ -279,7 +293,9 @@ road crossing both a wildfire and a front keeps both tags.
 | --- | --- | --- |
 | USGS | Earthquakes, magnitude ≥5.5, 7-day window | none |
 | GDACS | Tropical cyclones, floods, volcanic eruptions at Orange/Red alert | none |
-| NOAA NHC | Active named storms + a dead-reckoned +24/48/72 h track | none |
+| NOAA NHC | Active named storms in the Atlantic and eastern Pacific + a dead-reckoned +24/48/72 h track | none |
+| JTWC | Cyclones everywhere else, with the centre's own 24/48/72 h forecast positions; replaces GDACS's report of the same storm | none |
+| US tsunami warning centres | Tsunami warnings, watches and advisories for the Pacific, the American coasts and the Caribbean | none |
 | NGA | NAVAREA broadcast warnings (firing areas, exercises, wrecks, piracy) | none |
 | NASA FIRMS | Wildfire hotspots from NOAA-21/NOAA-20 VIIRS, last 4 days, clustered | `NASA` secret |
 | NOAA AWC | Volcanic-ash SIGMETs (the VAACs' advisories, as polygons) — air legs | none |
@@ -369,6 +385,7 @@ What a hazard does depends on what it actually stops:
 | --- | --- | --- |
 | Earthquake | all | Closed to civilian cargo; military transits with a warning |
 | Volcanic eruption | all | Closed to civilian cargo (ash and site damage) |
+| Tsunami | sea | Surcharge + low security score, for 24 h after the bulletin |
 | Tropical cyclone | sea | Surcharge + low security score — routed around when possible |
 | Navigational warning | sea | Surcharge + low security score |
 | Flood | truck, rail | Surcharge + low security score |
@@ -417,10 +434,10 @@ it exceeds half an hour, since queueing at a border is what borders do.
 
 | Source | Signal | Key |
 | --- | --- | --- |
-| [IMF PortWatch](https://portwatch.imf.org/) | Daily transits through 13 chokepoint zones, from the AIS signals of ~90,000 ships | none |
-| [IMF PortWatch](https://portwatch.imf.org/) | Daily port calls at ~100 seaports, and ports named in active disruption events | none |
-| [PEGELONLINE](https://pegelonline.wsv.de/) | Inland waterway gauge readings, classified against each gauge's own long-run statistics | none |
-| [NSIDC MASIE](https://nsidc.org/data/g02186) | Daily sea-ice extent for the Baltic and the Northern Sea Route seas, against the same date in past years — only *more ice than usual* slows a zone | none |
+| [IMF PortWatch](https://portwatch.imf.org/) | Daily transits through 28 chokepoint zones, from the AIS signals of ~90,000 ships | none |
+| [IMF PortWatch](https://portwatch.imf.org/) | Daily port calls at ~125 seaports, and ports named in active disruption events | none |
+| [PEGELONLINE](https://pegelonline.wsv.de/) | Danube and Rhine gauge readings (Kaub included), classified against each gauge's own long-run statistics | none |
+| [NSIDC MASIE](https://nsidc.org/data/g02186) | Daily sea-ice extent for the Baltic, the Northern Sea Route, Okhotsk, Bering, Hudson Bay and the Bohai, against the same date in past years — only *more ice than usual* slows a zone | none |
 | [Panama Canal Authority](https://pancanal.com/) | Gatun Lake level, the leading indicator of Panama draft and transit restrictions (below ~25 m) | none |
 
 When two sources describe one zone (PortWatch and Gatun Lake both speak to
@@ -459,6 +476,16 @@ a ship that only sails past.
 and standing threat, plus a war-risk tier read off the zone's security score and
 180 days of daily transits. It is a summary to read and does not feed routing:
 each of its inputs already prices a leg, and using it too would count them twice.
+
+**Land crossings** (`landChokepoint` in `zones.json`: the Channel Tunnel,
+Brenner, Khyber, Khorgos, Brest–Małaszewicze, Kapıkule, the Caucasus land bridge,
+Sarakhs and Wagah) are listed beside the straits. Nobody publishes open traffic
+counts for them, so their score rests on threat and live hazards within 50 km;
+`closedBy` ties one to a border closure in `restrictions.json`.
+
+**Not covered:** river ice, strikes, live airport closures, tsunamis in the
+Indian Ocean (its warning centres publish no readable feed), and St. Lawrence ice
+(MASIE only reports it merged with Baffin Bay).
 
 A chokepoint whose baseline is under ten transits a day is skipped as too quiet
 to read a ratio from — at three a day, one ship either way looks like a 33%
@@ -591,6 +618,9 @@ both places.
 | [USGS](https://earthquake.usgs.gov/) | Earthquakes | Public domain |
 | [GDACS](https://www.gdacs.org/) | Cyclones, floods, volcanic eruptions | Free use with attribution |
 | [NOAA NHC](https://www.nhc.noaa.gov/) | Named storms and forecast tracks | Public domain |
+| [JTWC](https://www.metoc.navy.mil/jtwc/jtwc.html) | Cyclone warnings outside NHC's area | Public domain |
+| [US tsunami warning centres](https://www.tsunami.gov/) | Tsunami bulletins | Public domain |
+| [Wikipedia](https://en.wikipedia.org/) | Read offline to tell working bases from closed ones; no text is stored | CC BY-SA 4.0 |
 | [NGA](https://msi.nga.mil/) | NAVAREA broadcast warnings | Public domain |
 | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) | Wildfire hotspots | Free use with attribution |
 | [NOAA AWC](https://aviationweather.gov/) | International SIGMETs — volcanic ash clouds | Public domain |

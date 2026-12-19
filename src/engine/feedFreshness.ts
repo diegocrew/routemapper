@@ -33,7 +33,9 @@ export const HAZARD_KIND_SOURCES: Record<string, string[]> = {
   earthquake: ["usgs"],
   volcano: ["gdacs"],
   ash: ["awc"],
-  cyclone: ["gdacs", "nhc"],
+  // NHC and JTWC cover every ocean between them, so a GDACS outage alone leaves the count good.
+  cyclone: ["nhc", "jtwc"],
+  tsunami: ["tsunami"],
   navwarning: ["nga"],
   flood: ["gdacs", "nws", "wmo"],
   weather: ["nws", "wmo"],

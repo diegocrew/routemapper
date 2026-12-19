@@ -17,6 +17,8 @@ export const DATA_ATTRIBUTION = [
   `| Hazards: ${source("USGS", "https://earthquake.usgs.gov/")}`,
   source("GDACS", "https://www.gdacs.org/"),
   source("NOAA NHC", "https://www.nhc.noaa.gov/"),
+  source("JTWC", "https://www.metoc.navy.mil/jtwc/jtwc.html"),
+  source("US tsunami warning centres", "https://www.tsunami.gov/"),
   source("NGA", "https://msi.nga.mil/"),
   source("NASA FIRMS", "https://firms.modaps.eosdis.nasa.gov/"),
   source("NOAA AWC", "https://aviationweather.gov/"),

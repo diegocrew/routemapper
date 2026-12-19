@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import costsData from "../data/costs.config.json";
-import { corridorStatus, corridorsAt, disruptionScore, warRiskTier } from "./corridors";
+import { corridorStatus, corridorsAt, disruptionScore, landCorridorsAt, warRiskTier } from "./corridors";
 import { applyMarketRates, marketFactors, type MarketSeries } from "./marketRates";
 import { createRouteEngine } from "./pathfinder";
 import type { BaseEdge, CostsConfig, GeoNode } from "./types";
@@ -92,5 +92,12 @@ describe("corridor status", () => {
     const list = corridorsAt([{ ...base, zoneId: "dover_strait", recent: 100 }, { ...base, zoneId: "hormuz", recent: 1 }], NOW);
     expect(list.map((c) => c.zoneId)).toEqual(["hormuz", "dover_strait"]);
     expect(list[0].status).toBe("disrupted");
+  });
+
+  it("lists land crossings, with a closed border at the top", () => {
+    const list = landCorridorsAt(NOW);
+    expect(list[0]).toMatchObject({ zoneId: "wagah", closed: true, disruption: 100, status: "disrupted" });
+    expect(list.map((c) => c.zoneId)).toEqual(expect.arrayContaining(["channel_tunnel", "khorgos_gateway", "middle_corridor_caucasus"]));
+    expect(list.slice(1).every((c) => c.disruption < 100)).toBe(true);
   });
 });

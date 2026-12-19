@@ -26,6 +26,7 @@ const ROLE_ROWS: { label: string; color: string }[] = [
 
 const HAZARD_ROWS: { kind: string; label: string; effect: string }[] = [
   { kind: "earthquake", label: "Earthquake", effect: "no civilian transit" },
+  { kind: "tsunami", label: "Tsunami", effect: "sea legs avoid" },
   { kind: "volcano", label: "Eruption", effect: "no civilian transit" },
   { kind: "ash", label: "Volcanic ash", effect: "flights avoid" },
   { kind: "cyclone", label: "Tropical cyclone", effect: "sea legs avoid" },
