@@ -301,7 +301,7 @@ road crossing both a wildfire and a front keeps both tags.
 | NOAA AWC | Volcanic-ash SIGMETs (the VAACs' advisories, as polygons) — air legs | none |
 | GPSJam | GNSS jamming/spoofing from ADS-B, previous day, clustered — sea legs | none |
 | NOAA NWS | US severe-weather (blizzard, ice, wind, tornado) and flood warnings | none |
-| WMO SWIC | Severe/Extreme official warnings from ~150 national weather services outside the US, one circle per warned area (warnings with only area codes are skipped) | none |
+| WMO SWIC | Severe/Extreme official warnings from ~150 national weather services outside the US, one circle per warned area (warnings with only area codes are skipped). Named in English from ~15 languages; unknown wording is shown in quotes | none |
 
 | UKMTO | Attacks on and boardings of merchant ships, last 30 days, clustered — sea legs | none |
 

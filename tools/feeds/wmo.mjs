@@ -34,19 +34,66 @@ const CONCURRENCY = 6;
 const BUFFER_KM = 10;
 const RADIUS_RANGE_KM = [15, 300];
 
-const MARINE = /\b(marine|gale|swell|surf|waves?|sea|coastal|tsunami|storm surge|oleaje|houle|mer)\b|أمواج|шторм на море/i;
-const FLOOD = /flood|inundaci|crue|inondation|паводок|наводн|فيضان|洪水|alluvion/i;
-
 const SPECS = {
   weather: { kind: "weather", modes: ["truck", "rail"], surchargeEurPerKm: 1.7, security: 35 },
   flood: { kind: "flood", modes: ["truck", "rail"], surchargeEurPerKm: 2.6, security: 30 },
   marine: { kind: "weather", modes: ["sea"], surchargeEurPerKm: 0.44, security: 35 },
 };
 
+/**
+ * Each service words its warnings in its own language: rain is "PLUIE" in
+ * Algeria and "Dež" in Slovenia. The wording is matched once, here, to give both
+ * an English name and what the warning affects. Matching in two places is how
+ * Slovenian floods and Spanish coastal storms once ended up as plain land weather.
+ *
+ * Matched against lower-cased text with accents removed, first match wins, so
+ * the specific comes before the general: a "lluvia y tormentas" is a thunderstorm.
+ */
+const EVENTS = [
+  [/flash flood|hudournisk|crecida/, "Flash flood", SPECS.flood],
+  [/flood|inundac|\bcrues?\b|inondation|poplav|паводок|павод|наводн|فيضان|سيول|洪水|alluvion|enchente|hochwasser|powod[zź]/, "Flood", SPECS.flood],
+  [/tsunami/, "Tsunami", SPECS.marine],
+  [/coster|oleaje|marejada|houle|vagues|submersion|\bwaves?\b|swell|\bsurf\b|coastal|\bseas?\b|marine|\bgale|storm surge|ressaca|\bmer\b|أمواج|шторм на море/, "High waves or coastal storm", SPECS.marine],
+  [/cyclone|typhoon|hurrican|huracan|ciclon/, "Tropical cyclone", SPECS.weather],
+  [/avalanch|snezni plaz|\balud|лавин/, "Avalanche", SPECS.weather],
+  [/landslide|mudslide|mudflow|deslizamiento|glissement|zemeljski plaz|оползн|селев/, "Landslide", SPECS.weather],
+  [/fire|incendi|пожар|pozar/, "Wildfire danger", SPECS.weather],
+  [/thunder|tormenta|\borages?\b|nevihta|neurje|trovoada|gewitter|temporali|гроза|грозы|عواصف رعدية/, "Thunderstorms", SPECS.weather],
+  [/dust|sand ?storm|calima|poussiere|пыльн|غبار/, "Dust or sand storm", SPECS.weather],
+  [/winter storm|snow|neva|nieve|neige|снег|метел|sneg|blizzard|schnee|\bneve\b/, "Snow or winter storm", SPECS.weather],
+  [/\bicing\b|\bising\b|\bice\b|\bicy\b|freezing rain|verglas|hielo|glatteis|гололед|poledic/, "Ice on roads", SPECS.weather],
+  [/fog|brouillard|niebla|neblina|туман|ضباب|megla|nebel|nebbia/, "Fog", SPECS.weather],
+  [/rain|pluie|lluvia|precipit|\bdez\b|дожд|chuva|\bregen|starkregen|pioggia|أمطار/, "Heavy rain", SPECS.weather],
+  [/wind|\bvents?\b|viento|ветер|veter|vento|رياح|\bsturm|monsoon|squall/, "Strong wind", SPECS.weather],
+  [/cold|low temp|frost|\bfrio|froid|мороз|\bmraz|helada|\bkalt/, "Extreme cold", SPECS.weather],
+  [/heat|high temp|\bcalor|canicule|chaleur|жара|vrocin|hitze/, "Extreme heat", SPECS.weather],
+  [/low water|estiaje/, "Low water", SPECS.weather],
+];
+
+const plain = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 export function classify(text) {
-  if (FLOOD.test(text)) return SPECS.flood;
-  if (MARINE.test(text)) return SPECS.marine;
-  return SPECS.weather;
+  const [, name, spec] = EVENTS.find(([pattern]) => pattern.test(plain(text))) ?? [null, null, SPECS.weather];
+  return { ...spec, name };
+}
+
+const REGIONS = new Intl.DisplayNames(["en"], { type: "region" });
+/** `dz-onm-fr` starts with the country. */
+function countryOf(source) {
+  const code = source.slice(0, 2).toUpperCase();
+  try {
+    return REGIONS.of(code === "UK" ? "GB" : code);
+  } catch {
+    return code;
+  }
+}
+
+/** "Heavy rain, severe warning — Bouira, Algeria". Wording nobody has mapped yet is quoted rather than guessed at. */
+export function warningLabel({ event, name, severity, area, source }) {
+  const what = name ?? `Weather ("${event}")`;
+  const level = severity >= 4 ? "extreme" : "severe";
+  const where = [String(area ?? "").trim().slice(0, 80), countryOf(source)].filter(Boolean).join(", ");
+  return `${what}, ${level} warning — ${where}`;
 }
 
 const MAX_AREAS_PER_WARNING = 25;
@@ -121,14 +168,16 @@ export async function fetchWorldWeatherZones() {
         continue;
       }
       const event = tag(xml, "event") ?? item.event ?? "Severe weather";
-      const spec = classify(`${event} ${item.headline ?? ""}`);
+      // The event says what it is; the headline is only a fallback, since it often mentions side effects.
+      const named = classify(event);
+      const spec = named.name ? named : classify(`${event} ${item.headline ?? ""}`);
       const source = path.split("/")[0];
       const expires = Date.parse(tag(xml, "expires") ?? `${item.expires}Z`);
       const baseId = `wmo_${source}_${String(item.id).split(/[.:]/).slice(-3).join("_")}`.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 76);
       areas.forEach((area, i) => {
         zones.push({
           id: areas.length > 1 ? `${baseId}_${i}` : baseId,
-          label: `${event} (${item.s >= 4 ? "Extreme" : "Severe"}) — ${String(item.areaDesc ?? "").slice(0, 80)} [${source}]`,
+          label: warningLabel({ event, name: spec.name, severity: item.s, area: item.areaDesc, source }),
           security: spec.security,
           access: "hazard",
           surchargeEurPerKm: spec.surchargeEurPerKm,

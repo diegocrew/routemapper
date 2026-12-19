@@ -158,7 +158,7 @@ describe("Gatun Lake", () => {
 });
 
 describe("WMO SWIC worldwide severe weather", async () => {
-  const { fetchWorldWeatherZones, capAreas, classify } = await import("./wmo.mjs");
+  const { fetchWorldWeatherZones, capAreas, classify, warningLabel } = await import("./wmo.mjs");
   const future = new Date(Date.now() + 6 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 19);
   const item = (over) => ({
     id: "urn:oid:2.49.0.1.724.0.2026.abc", event: "Thunderstorms", headline: "", areaDesc: "Valencia",
@@ -180,6 +180,28 @@ describe("WMO SWIC worldwide severe weather", async () => {
     expect(classify("Inundaciones").kind).toBe("flood");
     expect(classify("Coastal waves").modes).toEqual(["sea"]);
     expect(classify("Snow and Ice red").modes).toEqual(["truck", "rail"]);
+  });
+
+  it("names warnings in English whatever language they came in", () => {
+    const names = {
+      "PLUIE": "Heavy rain", "VENT VIOLENT": "Strong wind", "Dež - velika ogroženost": "Heavy rain",
+      "Obsežna poplava": "Flood", "Obsežna hudourniška poplava": "Flash flood", "Snežni plazovi - velika ogroženost": "Avalanche",
+      "Aviso de costeros de nivel naranja": "High waves or coastal storm", "Aviso de nevadas de nivel naranja": "Snow or winter storm",
+      "Aviso de vientos de nivel naranja": "Strong wind", "TORMENTAS FUERTES": "Thunderstorms", "Ising": "Ice on roads",
+      "Lluvia, granizo y tormentas electricas": "Thunderstorms", "Raised dust": "Dust or sand storm", "Aviso de Frente Frío": "Extreme cold",
+    };
+    for (const [event, name] of Object.entries(names)) expect([event, classify(event).name]).toEqual([event, name]);
+  });
+
+  it("sends floods and coastal storms to the transport they affect", () => {
+    expect(classify("Obsežna poplava").kind).toBe("flood");
+    expect(classify("Aviso de costeros de nivel rojo").modes).toEqual(["sea"]);
+  });
+
+  it("writes a label a reader can follow, quoting wording it does not know", () => {
+    const label = (over) => warningLabel({ event: "PLUIE", name: "Heavy rain", severity: 3, area: "Bouira", source: "dz-onm-fr", ...over });
+    expect(label({})).toBe("Heavy rain, severe warning — Bouira, Algeria");
+    expect(label({ event: "Xyz", name: null, severity: 4, area: "", source: "uk-metoffice-en" })).toBe('Weather ("Xyz"), extreme warning — United Kingdom');
   });
 
   it("keeps Severe/Extreme outside the US and skips warnings with no geometry", async () => {
