@@ -23,6 +23,8 @@
     "fetch:country-risk": "node tools/fetchCountryRisk.mjs",
     "fetch:border-status": "node tools/fetchBorderStatus.mjs",
     "fetch:conditions": "node tools/fetchConditions.mjs",
+    "fetch:market": "node tools/fetchMarketRates.mjs",
+    "fetch:cables": "node tools/fetchCables.mjs",
     "probe:ucdp": "node tools/probeUcdp.mjs",
     "fetch:military-bases": "node tools/fetchMilitaryBases.mjs",
     "check:sea-routes": "node tools/checkSeaRoutes.cjs",

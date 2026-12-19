@@ -29,9 +29,9 @@ export interface Zone {
   /** "hazard" zones are generated offline from live feeds and are blocked exactly like military-only ones, but flagged separately so military transit can carry a warning instead of being treated as a restricted site. */
   access: "open" | "military-only" | "hazard";
   /** War-risk insurance and escort costs, charged per km actually spent inside. */
-  surchargeUsdPerKm: number;
+  surchargeEurPerKm: number;
   /** Flat transit fee, per container, charged once per leg that passes through. */
-  tollUsd: number;
+  tollEur: number;
   /** Modes the zone applies to; all of them when omitted. */
   modes?: Mode[];
   /**
@@ -66,7 +66,8 @@ export interface Zone {
     | "conflict"
     | "ash"
     | "gnss"
-    | "weather";
+    | "weather"
+    | "shipattack";
   /** ISO timestamp the hazard was detected/generated, set only on generated hazard zones. */
   detectedAt?: string;
   /**
@@ -113,10 +114,10 @@ export interface Restriction {
 
 export interface CostModeConfig {
   label: string;
-  usdPerKm: number;
+  eurPerKm: number;
   kmPerHour: number;
   detourFactor: number;
-  hubUsd: number;
+  hubEur: number;
   hubHours: number;
   /**
    * Fixed cost of every leg on top of its distance — for air, the taxi, climb,
@@ -124,7 +125,7 @@ export interface CostModeConfig {
    * Without it a stop staying on the same mode was free, and the router chained
    * flights hop by hop wherever that shaved a few km.
    */
-  legUsd?: number;
+  legEur?: number;
   legHours?: number;
   /** Largest single consignment the mode can carry; the mode is dropped above it. */
   maxTonnes?: number;
@@ -183,9 +184,18 @@ export interface CostsConfig {
   /** Read by tools/generate_sea_routes.py, not by the engine: how many nearest-port hops each port gets in seaEdges.json. */
   sea: { maxNeighbors: number };
   /** What a break of gauge costs on top of the leg itself: craning every container across, or swapping bogies, before the train goes on. */
-  rail: { breakOfGaugeUsd: number; breakOfGaugeHours: number };
+  rail: { breakOfGaugeEur: number; breakOfGaugeHours: number };
   hub: HubEfficiencyConfig;
   cargo: CargoSizingConfig;
+  /** How the per-km rates follow live prices; applied by engine/marketRates.ts. */
+  market: {
+    maxAgeDays: number;
+    minFactor: number;
+    maxFactor: number;
+    /** Level of each series the flat rates are taken to represent, plus a `label` naming the period. */
+    reference: { label: string } & Record<string, number | string>;
+    modes: Partial<Record<Mode, { series: string; share: number; pricedInUsd?: boolean }>>;
+  };
   distanceTiers: DistanceTier[];
   cargoClasses: Record<CargoClass, CargoClassConfig>;
   cargoHandling: Record<string, CargoHandlingConfig>;
@@ -196,7 +206,7 @@ export interface RouteLeg {
   to: string;
   mode: Mode;
   distanceKm: number;
-  usd: number;
+  eur: number;
   hours: number;
   via?: [number, number][];
   zones?: Record<string, number>;
@@ -214,7 +224,7 @@ export interface RouteOption {
   key: RouteOptionKey;
   label: string;
   legs: RouteLeg[];
-  totalUsd: number;
+  totalEur: number;
   totalHours: number;
   transferCount: number;
   /** 0-100 across every stop and zone on the route. */

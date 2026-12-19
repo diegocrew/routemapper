@@ -17,9 +17,9 @@ const FEED =
   "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC;FL;VO&alertlevel=Orange;Red";
 
 export const TYPES = {
-  TC: { kind: "cyclone", modes: ["sea"], radiusKm: { Orange: 300, Red: 500 }, surchargeUsdPerKm: 4, security: 25 },
-  FL: { kind: "flood", modes: ["truck", "rail"], radiusKm: { Orange: 80, Red: 150 }, surchargeUsdPerKm: 3, security: 30 },
-  VO: { kind: "volcano", modes: undefined, radiusKm: { Orange: 50, Red: 100 }, surchargeUsdPerKm: 5, security: 20 },
+  TC: { kind: "cyclone", modes: ["sea"], radiusKm: { Orange: 300, Red: 500 }, surchargeEurPerKm: 3.5, security: 25 },
+  FL: { kind: "flood", modes: ["truck", "rail"], radiusKm: { Orange: 80, Red: 150 }, surchargeEurPerKm: 2.6, security: 30 },
+  VO: { kind: "volcano", modes: undefined, radiusKm: { Orange: 50, Red: 100 }, surchargeEurPerKm: 4.4, security: 20 },
 };
 
 export async function fetchGdacsZones() {
@@ -44,8 +44,8 @@ export async function fetchGdacsZones() {
       label: `${props.name || props.description || spec.kind} (${props.alertlevel} alert)`,
       security: spec.security,
       access: "hazard",
-      surchargeUsdPerKm: spec.surchargeUsdPerKm,
-      tollUsd: 0,
+      surchargeEurPerKm: spec.surchargeEurPerKm,
+      tollEur: 0,
       hazardKind: spec.kind,
       detectedAt: new Date(props.datemodified ?? props.fromdate ?? Date.now()).toISOString(),
       center: [round3(lon), round3(lat)],

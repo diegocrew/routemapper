@@ -37,7 +37,7 @@ const CLUSTER_LINK_KM = 30; // detections within this of a cluster's centroid jo
 const MIN_CLUSTER_POINTS = 8; // smaller clusters are treated as noise
 const BUFFER_KM = 10; // added on top of the cluster's own spread
 const RADIUS_RANGE_KM = [15, 75]; // clamp so one hotspot isn't a pinprick and a big fire isn't a continent
-const SURCHARGE_USD_PER_KM = 2;
+const SURCHARGE_EUR_PER_KM = 1.7;
 const MODES = ["truck", "rail"];
 
 /** FIRMS confidence is "l"/"n"/"h" for VIIRS, 0-100 for MODIS; normalize to 0-100. */
@@ -102,8 +102,8 @@ export async function fetchWildfireZones() {
       label: `Active wildfire (${cluster.points.length} detections) near ${cluster.centroid.lat.toFixed(1)}, ${cluster.centroid.lon.toFixed(1)}`,
       security: 20,
       access: "hazard",
-      surchargeUsdPerKm: SURCHARGE_USD_PER_KM,
-      tollUsd: 0,
+      surchargeEurPerKm: SURCHARGE_EUR_PER_KM,
+      tollEur: 0,
       hazardKind: "wildfire",
       modes: MODES,
       detectedAt: now,

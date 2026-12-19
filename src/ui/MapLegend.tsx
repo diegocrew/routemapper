@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import feedStatusData from "../data/feedStatus.json";
-import { HAZARD_KIND_COLORS, KIND_COLORS } from "../map/modeStyle";
+import { CABLE_COLOR, HAZARD_KIND_COLORS, KIND_COLORS } from "../map/modeStyle";
 import { hazardZones } from "../engine/zones";
 import { failingSourcesFor, type FeedStatusData } from "../engine/feedFreshness";
 import type { NodeKind } from "../engine/types";
@@ -30,6 +30,7 @@ const HAZARD_ROWS: { kind: string; label: string; effect: string }[] = [
   { kind: "ash", label: "Volcanic ash", effect: "flights avoid" },
   { kind: "cyclone", label: "Tropical cyclone", effect: "sea legs avoid" },
   { kind: "navwarning", label: "Nav warning", effect: "sea legs avoid" },
+  { kind: "shipattack", label: "Ship attack", effect: "sea legs avoid" },
   { kind: "gnss", label: "GPS jamming", effect: "sea legs caution" },
   { kind: "conflict", label: "Armed conflict", effect: "all legs avoid" },
   { kind: "flood", label: "Flooding", effect: "road/rail legs avoid" },
@@ -44,6 +45,8 @@ interface MapLegendProps {
   /** Hazard kinds currently off the map; each hazard row's dot switches its kind. */
   hiddenHazardKinds: string[];
   onToggleHazardKind: (kind: string) => void;
+  showCables: boolean;
+  onToggleCables: () => void;
 }
 
 /** A legend colour dot that doubles as a show/hide switch: filled when shown, a hollow ring when hidden. */
@@ -61,7 +64,7 @@ function DotSwitch({ color, on, label, onToggle }: { color: string; on: boolean;
   );
 }
 
-export function MapLegend({ showMilitary, onToggleMilitary, hiddenHazardKinds, onToggleHazardKind }: MapLegendProps) {
+export function MapLegend({ showMilitary, onToggleMilitary, hiddenHazardKinds, onToggleHazardKind, showCables, onToggleCables }: MapLegendProps) {
   const [open, setOpen] = useState(() => !window.matchMedia("(max-width: 760px)").matches);
   // A hazard kind with nothing live right now is still worth listing, so the map reading "all wildfire" is visibly the feed's doing rather than a missing layer.
   const hazardCounts = useMemo(() => {
@@ -102,6 +105,11 @@ export function MapLegend({ showMilitary, onToggleMilitary, hiddenHazardKinds, o
               {r.label}
             </div>
           ))}
+          <div className="map-legend-divider" />
+          <div className={`map-legend-row ${showCables ? "" : "map-legend-row-hidden"}`}>
+            <DotSwitch color={CABLE_COLOR} on={showCables} label="undersea cables" onToggle={onToggleCables} />
+            Undersea cables
+          </div>
           <div className="map-legend-divider" />
           <div className="map-legend-heading">Active hazards</div>
           {HAZARD_ROWS.map((r) => {

@@ -54,7 +54,7 @@ const MIN_CLUSTER_EVENTS = 3; // one incident is an incident; three in one place
 const BUFFER_KM = 15;
 const RADIUS_RANGE_KM = [25, 120];
 
-const SURCHARGE_USD_PER_KM = 4; // war-risk premium, above the wildfire rate
+const SURCHARGE_EUR_PER_KM = 3.5; // war-risk premium, above the wildfire rate
 /**
  * Surface modes only. Sea is in because the coastal cases that matter — Odesa,
  * Hodeidah, Port Sudan — are where fighting reaches the berth. Air is out
@@ -153,8 +153,8 @@ export async function fetchUcdpConflictZones() {
         `${deaths > 0 ? `, ${deaths} deaths` : ""}, ${WINDOW_DAYS}d to ${since})`,
       security: securityScore(deaths),
       access: "hazard",
-      surchargeUsdPerKm: SURCHARGE_USD_PER_KM,
-      tollUsd: 0,
+      surchargeEurPerKm: SURCHARGE_EUR_PER_KM,
+      tollEur: 0,
       hazardKind: "conflict",
       modes: MODES,
       detectedAt: now,

@@ -1,6 +1,8 @@
 /**
  * Refreshes src/data/zoneConditions.json: how the corridors in zones.json are
- * running right now, as opposed to how they usually run.
+ * running right now, as opposed to how they usually run. Also writes the
+ * chokepoint readings behind it (chokepoints.json, with 180 days of history)
+ * and how busy each seaport is (portActivity.json).
  *
  * The zones themselves are static — a chokepoint's toll, a river's usual
  * seasonal low. This is the measured overlay: Suez transits against Suez's own
@@ -21,7 +23,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { loadLocalEnv } from "./lib/env.mjs";
-import { fetchChokepointConditions } from "./feeds/portwatch.mjs";
+import { readCuratedNodes } from "./lib/nodes.mjs";
+import { chokepointConditions, fetchChokepointReadings } from "./feeds/portwatch.mjs";
+import { fetchPortActivity } from "./feeds/portActivity.mjs";
 import { fetchWaterLevelConditions } from "./feeds/waterLevels.mjs";
 import { fetchSeaIceConditions } from "./feeds/seaIce.mjs";
 import { fetchGatunConditions } from "./feeds/gatun.mjs";
@@ -31,11 +35,27 @@ loadLocalEnv();
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, "src/data", file), "utf8"));
 
+const readings = await fetchChokepointReadings(read("chokepoints.json"));
+fs.writeFileSync(
+  path.join(ROOT, "src/data/chokepoints.json"),
+  `[\n${readings.map((r) => JSON.stringify(r)).join(",\n")}\n]\n`,
+  "utf8",
+);
+
+// On failure the previous file stays: it is dated, and the engine ignores it
+// once that date is too old to describe the present.
+await fetchPortActivity(readCuratedNodes(ROOT).filter((n) => n.kind === "seaport"))
+  .then(({ asOf, ports }) =>
+    fs.writeFileSync(
+      path.join(ROOT, "src/data/portActivity.json"),
+      `{"asOf":${JSON.stringify(asOf)},"ports":[\n${ports.map((p) => JSON.stringify(p)).join(",\n")}\n]}\n`,
+      "utf8",
+    ),
+  )
+  .catch((error) => console.error(`port activity failed, keeping the previous file: ${error.message}`));
+
 const results = await Promise.all([
-  fetchChokepointConditions().catch((error) => {
-    console.error(`chokepoint conditions failed: ${error.message}`);
-    return [];
-  }),
+  chokepointConditions(readings),
   fetchWaterLevelConditions().catch((error) => {
     console.error(`water level conditions failed: ${error.message}`);
     return [];

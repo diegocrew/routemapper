@@ -20,7 +20,7 @@ describe("restricted airspace", () => {
   });
 
   it("charges no zone per km, since no distance is stored to charge against", () => {
-    for (const zone of airspaceZones) expect(zone.surchargeUsdPerKm).toBe(0);
+    for (const zone of airspaceZones) expect(zone.surchargeEurPerKm).toBe(0);
   });
 });
 

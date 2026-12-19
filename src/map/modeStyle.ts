@@ -45,4 +45,7 @@ export const HAZARD_KIND_COLORS: Record<string, string> = {
   ash: "#a8a29e",
   gnss: "#84cc16",
   weather: "#2dd4bf",
+  shipattack: "#ec4899",
 };
+
+export const CABLE_COLOR = "#818cf8";

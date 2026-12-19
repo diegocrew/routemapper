@@ -38,6 +38,7 @@ export const HAZARD_KIND_SOURCES: Record<string, string[]> = {
   flood: ["gdacs", "nws", "wmo"],
   weather: ["nws", "wmo"],
   gnss: ["gpsjam"],
+  shipattack: ["ukmto"],
   wildfire: ["firms"],
 };
 

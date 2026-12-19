@@ -1,5 +1,6 @@
 import type { GeoNode } from "../engine/types";
 import type { NodeInfo } from "../engine/pathfinder";
+import { portActivity } from "../engine/portActivity";
 import { MODE_COLORS, MODE_LABELS } from "../map/modeStyle";
 
 const KIND_LABELS: Record<string, string> = {
@@ -37,6 +38,7 @@ interface NodeInfoCardProps {
 }
 
 export function NodeInfoCard({ node, info }: NodeInfoCardProps) {
+  const port = portActivity(node.id);
   return (
     <>
       <div className="stop-row-header">
@@ -44,6 +46,12 @@ export function NodeInfoCard({ node, info }: NodeInfoCardProps) {
         <span className="stop-country">{node.country}</span>
       </div>
       <div className="stop-meta">{KIND_LABELS[node.kind] ?? node.kind}</div>
+      {port && (
+        <div className="stop-meta">
+          {port.recent} port calls/day, {port.baseline} normally
+          {port.dwellFactor > 1 && ` · port time ×${port.dwellFactor}`}
+        </div>
+      )}
       <div className="stop-modes">
         {info.modes.map((m) => (
           <span key={m} className="mode-pill" style={{ borderColor: MODE_COLORS[m] }}>

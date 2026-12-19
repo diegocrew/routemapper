@@ -6,6 +6,7 @@ import type { GeoNode, Zone } from "../engine/types";
 import type { RouteOption } from "../engine/types";
 import { HAZARD_COLOR, HAZARD_KIND_COLORS, KIND_COLORS, MODE_COLORS } from "./modeStyle";
 import { DATA_ATTRIBUTION } from "./attribution";
+import { useFormat } from "../ui/settings";
 import { hazardZones } from "../engine/zones";
 
 // MapLibre resolves its worker script relative to its own module's runtime
@@ -36,6 +37,13 @@ const HAZARDS_POINT_LAYER = "rm-hazards-point";
 const FIRES_FILL_LAYER = "rm-fires-fill";
 const FIRES_OUTLINE_LAYER = "rm-fires-outline";
 const FIRES_POINT_LAYER = "rm-fires-point";
+const CABLES_SOURCE = "rm-cables";
+const CABLES_LAYER = "rm-cables-line";
+const CABLES_HOVER_LAYER = "rm-cables-hover";
+const CABLES_HIT_LAYER = "rm-cables-hit";
+const LANDINGS_SOURCE = "rm-landings";
+const LANDINGS_LAYER = "rm-landings-circle";
+const CABLE_LAYERS = [CABLES_LAYER, CABLES_HOVER_LAYER, CABLES_HIT_LAYER, LANDINGS_LAYER];
 const NODE_LAYERS = [NODES_LAYER, NODES_LABEL_LAYER];
 
 const IS_WILDFIRE: maplibregl.ExpressionSpecification = ["==", ["get", "kind"], "wildfire"];
@@ -88,6 +96,8 @@ const hazardColorByKind: maplibregl.ExpressionSpecification = [
   HAZARD_KIND_COLORS.gnss,
   "weather",
   HAZARD_KIND_COLORS.weather,
+  "shipattack",
+  HAZARD_KIND_COLORS.shipattack,
   HAZARD_COLOR,
 ];
 
@@ -100,6 +110,7 @@ interface MapViewProps {
   /** Hazard kinds switched off in the legend; display only, routing still sees them. */
   hiddenHazardKinds: string[];
   showMilitary: boolean;
+  showCables: boolean;
   onSelectNode: (id: string) => void;
 }
 
@@ -324,7 +335,119 @@ function routeToGeoJSON(nodes: GeoNode[], route: RouteOption | null) {
   return { type: "FeatureCollection" as const, features };
 }
 
-export function MapView({ nodes, originId, destinationId, waypointIds, route, hiddenHazardKinds, showMilitary, onSelectNode }: MapViewProps) {
+/** A hub like Singapore or Marseille would otherwise fill the screen with names. */
+const MAX_LISTED = 14;
+const listed = (names: string[]) =>
+  names.length <= MAX_LISTED ? names.join(" · ") : `${names.slice(0, MAX_LISTED).join(" · ")} · and ${names.length - MAX_LISTED} more`;
+
+/**
+ * Shows or hides the undersea cables and their landing points, fetching them
+ * the first time they are wanted. They are their own bundle chunk, so a visitor
+ * who never asks for them never downloads them.
+ */
+async function setCablesVisible(map: MLMap, isWanted: () => boolean) {
+  if (!map.getSource(CABLES_SOURCE)) {
+    if (!isWanted()) return;
+    const { default: data } = await import("../data/submarineCables.json");
+    // The switch may have been flipped back, or the map removed, while that loaded.
+    if (!isWanted()) return;
+    if (!map.getSource(CABLES_SOURCE)) addCableLayers(map, data as CableData);
+  }
+  for (const layer of CABLE_LAYERS) map.setLayoutProperty(layer, "visibility", isWanted() ? "visible" : "none");
+}
+
+interface CableData {
+  landingPoints: { name: string; at: number[] }[];
+  cables: {
+    name: string;
+    color: string;
+    length: string | null;
+    ready: string | null;
+    /** Indexes into `landingPoints`. */
+    landings: number[];
+    paths: number[][][];
+  }[];
+}
+
+function addCableLayers(map: MLMap, { cables, landingPoints }: CableData) {
+  const cablesAt = landingPoints.map((): string[] => []);
+  for (const cable of cables) for (const i of cable.landings) cablesAt[i].push(cable.name);
+
+  map.addSource(CABLES_SOURCE, {
+    type: "geojson",
+    data: {
+      type: "FeatureCollection",
+      features: cables.map((cable) => ({
+        type: "Feature",
+        geometry: { type: "MultiLineString", coordinates: cable.paths.flatMap(splitAtAntimeridian) },
+        properties: {
+          name: cable.name,
+          color: cable.color,
+          label:
+            `${[cable.name, cable.length, cable.ready && `ready for service ${cable.ready}`].filter(Boolean).join(", ")}\n` +
+            `Lands at: ${listed(cable.landings.map((i) => landingPoints[i].name))}`,
+        },
+      })),
+    },
+  });
+  map.addSource(LANDINGS_SOURCE, {
+    type: "geojson",
+    data: {
+      type: "FeatureCollection",
+      features: landingPoints.map((point, i) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: point.at },
+        properties: { label: `${point.name}\nCables: ${listed(cablesAt[i])}` },
+      })),
+    },
+  });
+
+  // All under the hazards and the route: context, never in the way of either.
+  const layers: maplibregl.LayerSpecification[] = [
+    {
+      id: CABLES_LAYER,
+      type: "line",
+      source: CABLES_SOURCE,
+      paint: {
+        "line-color": ["get", "color"],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.9, 6, 2],
+        "line-opacity": 0.75,
+      },
+    },
+    {
+      id: CABLES_HOVER_LAYER,
+      type: "line",
+      source: CABLES_SOURCE,
+      filter: ["==", ["get", "name"], ""],
+      paint: { "line-color": "#f8fafc", "line-width": 3 },
+    },
+    // Invisible and wide: a one-pixel line is nearly impossible to point at.
+    {
+      id: CABLES_HIT_LAYER,
+      type: "line",
+      source: CABLES_SOURCE,
+      paint: { "line-color": "#000000", "line-opacity": 0, "line-width": 8 },
+    },
+    {
+      id: LANDINGS_LAYER,
+      type: "circle",
+      source: LANDINGS_SOURCE,
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 1.5, 1, 4, 2.5, 8, 5],
+        "circle-color": "#0f172a",
+        "circle-stroke-color": "#cbd5e1",
+        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.5, 4, 1.2],
+      },
+    },
+  ];
+  for (const layer of layers) map.addLayer(layer, HAZARDS_FILL_LAYER);
+
+  const highlight = (name: string) => map.setFilter(CABLES_HOVER_LAYER, ["==", ["get", "name"], name]);
+  map.on("mousemove", CABLES_HIT_LAYER, (e) => highlight(String(e.features?.[0]?.properties?.name ?? "")));
+  map.on("mouseleave", CABLES_HIT_LAYER, () => highlight(""));
+}
+
+export function MapView({ nodes, originId, destinationId, waypointIds, route, hiddenHazardKinds, showMilitary, showCables, onSelectNode }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MLMap | null>(null);
   const loadedRef = useRef(false);
@@ -335,6 +458,11 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
   hiddenHazardKindsRef.current = hiddenHazardKinds;
   const showMilitaryRef = useRef(showMilitary);
   showMilitaryRef.current = showMilitary;
+  const showCablesRef = useRef(showCables);
+  showCablesRef.current = showCables;
+  const format = useFormat();
+  const formatRef = useRef(format);
+  formatRef.current = format;
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -528,11 +656,11 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
 
       // A bare red blob says nothing about what the hazard is, so name it on hover.
       const hazardPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
-      for (const layer of [HAZARDS_POINT_LAYER, HAZARDS_FILL_LAYER, FIRES_POINT_LAYER, FIRES_FILL_LAYER]) {
+      for (const layer of [HAZARDS_POINT_LAYER, HAZARDS_FILL_LAYER, FIRES_POINT_LAYER, FIRES_FILL_LAYER, CABLES_HIT_LAYER, LANDINGS_LAYER]) {
         map.on("mousemove", layer, (e: MapLayerMouseEvent) => {
           const label = e.features?.[0]?.properties?.label;
           if (typeof label !== "string") return;
-          hazardPopup.setLngLat(e.lngLat).setText(label).addTo(map);
+          hazardPopup.setLngLat(e.lngLat).setText(formatRef.current.text(label)).addTo(map);
         });
         map.on("mouseleave", layer, () => {
           hazardPopup.remove();
@@ -540,6 +668,7 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
       }
 
       loadedRef.current = true;
+      void setCablesVisible(map, () => mapRef.current === map && showCablesRef.current);
       if (window.matchMedia("(max-width: 760px)").matches) {
         containerRef.current?.querySelector<HTMLElement>(".maplibregl-compact-show .maplibregl-ctrl-attrib-button")?.click();
       }
@@ -597,6 +726,12 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
       map.setFilter(layer, showMilitary ? null : NOT_MILITARY);
     }
   }, [showMilitary]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    void setCablesVisible(map, () => mapRef.current === map && showCablesRef.current);
+  }, [showCables]);
 
   return <div ref={containerRef} className="map-view" />;
 }

@@ -19,8 +19,8 @@ const hazardZone: Zone = {
   label: "Test earthquake",
   security: 20,
   access: "hazard",
-  surchargeUsdPerKm: 0,
-  tollUsd: 0,
+  surchargeEurPerKm: 0,
+  tollEur: 0,
   hazardKind: "earthquake",
   detectedAt: "2026-08-20T00:00:00.000Z",
   center: [0, 0],
@@ -32,8 +32,8 @@ const wildfireZone: Zone = {
   label: "Test wildfire",
   security: 20,
   access: "hazard",
-  surchargeUsdPerKm: 2,
-  tollUsd: 0,
+  surchargeEurPerKm: 2,
+  tollEur: 0,
   hazardKind: "wildfire",
   detectedAt: "2026-08-20T00:00:00.000Z",
   center: [30, 30],
@@ -45,8 +45,8 @@ const militaryZone: Zone = {
   label: "Test restricted zone",
   security: 10,
   access: "military-only",
-  surchargeUsdPerKm: 0,
-  tollUsd: 0,
+  surchargeEurPerKm: 0,
+  tollEur: 0,
   polygon: square(50, 50),
 };
 
@@ -55,8 +55,8 @@ const openZone: Zone = {
   label: "Test open zone",
   security: 80,
   access: "open",
-  surchargeUsdPerKm: 0.5,
-  tollUsd: 10,
+  surchargeEurPerKm: 0.5,
+  tollEur: 10,
   polygon: square(100, 10),
 };
 

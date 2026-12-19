@@ -6,7 +6,8 @@
     "nws_02e76f9148a38455f4f02e5a08b80fe211e31bd5_027_1": 608,
     "nws_343f26e26c6f4a6b82a4bd91389b381a3c69c4c7_026_1": 452,
     "nws_5896e29c19770401dddea672ada6b9da9ddc858a_026_1": 452,
-    "nws_891c83e04535527daa8346b7ab7800cc59b7ffbb_026_1": 452
+    "nws_891c83e04535527daa8346b7ab7800cc59b7ffbb_026_1": 452,
+    "ukmto_250": 108
   },
   "busan|los_angeles|sea": {
     "quake_us7000u727": 434
@@ -15,16 +16,34 @@
     "nws_02e76f9148a38455f4f02e5a08b80fe211e31bd5_027_1": 608,
     "nws_343f26e26c6f4a6b82a4bd91389b381a3c69c4c7_026_1": 452,
     "nws_5896e29c19770401dddea672ada6b9da9ddc858a_026_1": 452,
-    "nws_891c83e04535527daa8346b7ab7800cc59b7ffbb_026_1": 452
+    "nws_891c83e04535527daa8346b7ab7800cc59b7ffbb_026_1": 452,
+    "ukmto_250": 108
   },
   "singapore|dubai|sea": {
-    "gnss_25.5_56.5_58": 485
+    "gnss_25.5_56.5_58": 485,
+    "ukmto_249": 56,
+    "ukmto_254": 133
+  },
+  "port_klang|jeddah|sea": {
+    "ukmto_250": 108
   },
   "mumbai|dubai|sea": {
-    "gnss_25.5_56.5_58": 485
+    "gnss_25.5_56.5_58": 485,
+    "ukmto_249": 56,
+    "ukmto_254": 133
   },
   "dubai|salalah|sea": {
-    "gnss_25.5_56.5_58": 445
+    "gnss_25.5_56.5_58": 445,
+    "ukmto_254": 125
+  },
+  "port_sudan|djibouti|sea": {
+    "ukmto_250": 67
+  },
+  "piraeus|shanghai|sea": {
+    "ukmto_250": 108
+  },
+  "piraeus|singapore|sea": {
+    "ukmto_250": 108
   },
   "piraeus|rotterdam|sea": {
     "nws_02e76f9148a38455f4f02e5a08b80fe211e31bd5_027_1": 608,
@@ -88,6 +107,12 @@
     "nws_343f26e26c6f4a6b82a4bd91389b381a3c69c4c7_026_1": 452,
     "nws_5896e29c19770401dddea672ada6b9da9ddc858a_026_1": 452,
     "nws_891c83e04535527daa8346b7ab7800cc59b7ffbb_026_1": 452
+  },
+  "mombasa|djibouti|sea": {
+    "ukmto_250": 135
+  },
+  "djibouti|jeddah|sea": {
+    "ukmto_250": 67
   },
   "los_angeles|seattle|sea": {
     "nws_5f9ce43c33d5cf9e204d7f4c01228c8a282ebf55_001_3": 313,
@@ -181,7 +206,9 @@
     "ash_skbo_sked_mt_volcan_purace": 59
   },
   "karachi|dubai|sea": {
-    "gnss_25.5_56.5_58": 487
+    "gnss_25.5_56.5_58": 487,
+    "ukmto_249": 36,
+    "ukmto_254": 133
   },
   "reykjavik|rotterdam|sea": {
     "nws_02e76f9148a38455f4f02e5a08b80fe211e31bd5_027_1": 163,
@@ -323,7 +350,8 @@
     "gnss_43.4_29.0_31": 264
   },
   "basra|dubai|sea": {
-    "gnss_25.5_56.5_58": 106
+    "gnss_25.5_56.5_58": 106,
+    "ukmto_253": 94
   },
   "paris|le_havre|sea": {
     "nws_02e76f9148a38455f4f02e5a08b80fe211e31bd5_027_1": 167
@@ -332,7 +360,10 @@
     "gnss_69.8_29.1_0": 406
   },
   "djibouti_base|bandar_abbas|sea": {
-    "gnss_25.5_56.5_58": 350
+    "gnss_25.5_56.5_58": 350,
+    "ukmto_249": 56,
+    "ukmto_250": 135,
+    "ukmto_254": 105
   },
   "severomorsk|nord_station|sea": {
     "gnss_69.8_29.1_0": 406
@@ -340,8 +371,24 @@
   "severomorsk|svalbard_site|sea": {
     "gnss_69.8_29.1_0": 387
   },
+  "djibouti_base|socotra_site|sea": {
+    "ukmto_250": 135
+  },
+  "djibouti_base|reunion_site|sea": {
+    "ukmto_250": 135
+  },
   "severomorsk|vladivostok_base|sea": {
-    "gnss_69.8_29.1_0": 406
+    "gnss_69.8_29.1_0": 406,
+    "ukmto_250": 108
+  },
+  "yulin|djibouti_base|sea": {
+    "ukmto_250": 135
+  },
+  "djibouti_base|karwar|sea": {
+    "ukmto_250": 135
+  },
+  "karwar|toulon|sea": {
+    "ukmto_250": 108
   },
   "kaliningrad_base|faslane|sea": {
     "gnss_54.4_18.9_32": 196,
@@ -379,6 +426,9 @@
   "beirut|piraeus|sea": {
     "gnss_34.0_36.2_49": 158
   },
+  "kuwait_city|basra|sea": {
+    "ukmto_253": 76
+  },
   "manama|dubai|sea": {
     "gnss_25.5_56.5_58": 106
   },
@@ -393,23 +443,41 @@
     "gnss_59.1_24.3_3": 264,
     "gnss_60.5_25.6_4": 100
   },
+  "socotra_site|salalah|sea": {
+    "ukmto_238": 58
+  },
   "abu_dhabi|bandar_abbas|sea": {
-    "gnss_25.5_56.5_58": 328
+    "gnss_25.5_56.5_58": 328,
+    "ukmto_254": 118
+  },
+  "abu_dhabi|basra|sea": {
+    "ukmto_253": 94
   },
   "abu_dhabi|djibouti|sea": {
-    "gnss_25.5_56.5_58": 515
+    "gnss_25.5_56.5_58": 515,
+    "ukmto_249": 56,
+    "ukmto_250": 135,
+    "ukmto_254": 133
   },
   "abu_dhabi|karachi|sea": {
-    "gnss_25.5_56.5_58": 517
+    "gnss_25.5_56.5_58": 517,
+    "ukmto_249": 36,
+    "ukmto_254": 133
   },
   "abu_dhabi|masirah_site|sea": {
-    "gnss_25.5_56.5_58": 515
+    "gnss_25.5_56.5_58": 515,
+    "ukmto_249": 56,
+    "ukmto_254": 133
   },
   "abu_dhabi|muscat|sea": {
-    "gnss_25.5_56.5_58": 515
+    "gnss_25.5_56.5_58": 515,
+    "ukmto_249": 56,
+    "ukmto_254": 133
   },
   "abu_dhabi|salalah|sea": {
-    "gnss_25.5_56.5_58": 515
+    "gnss_25.5_56.5_58": 515,
+    "ukmto_249": 56,
+    "ukmto_254": 133
   },
   "akrotiri|beirut|sea": {
     "gnss_34.0_36.2_49": 161
@@ -513,43 +581,74 @@
     "gnss_43.4_29.0_31": 306
   },
   "bandar_abbas|basra|sea": {
-    "gnss_25.5_56.5_58": 270
+    "gnss_25.5_56.5_58": 270,
+    "ukmto_253": 94,
+    "ukmto_254": 120
   },
   "bandar_abbas|doha|sea": {
-    "gnss_25.5_56.5_58": 308
+    "gnss_25.5_56.5_58": 308,
+    "ukmto_254": 118
   },
   "bandar_abbas|dubai|sea": {
-    "gnss_25.5_56.5_58": 298
+    "gnss_25.5_56.5_58": 298,
+    "ukmto_254": 118
   },
   "bandar_abbas|jeddah|sea": {
-    "gnss_25.5_56.5_58": 350
+    "gnss_25.5_56.5_58": 350,
+    "ukmto_249": 56,
+    "ukmto_250": 108,
+    "ukmto_254": 105
   },
   "bandar_abbas|karachi|sea": {
-    "gnss_25.5_56.5_58": 351
+    "gnss_25.5_56.5_58": 351,
+    "ukmto_249": 36,
+    "ukmto_254": 105
   },
   "bandar_abbas|kuwait_city|sea": {
-    "gnss_25.5_56.5_58": 270
+    "gnss_25.5_56.5_58": 270,
+    "ukmto_254": 120
   },
   "bandar_abbas|manama|sea": {
-    "gnss_25.5_56.5_58": 270
+    "gnss_25.5_56.5_58": 270,
+    "ukmto_254": 120
   },
   "bandar_abbas|masirah_site|sea": {
-    "gnss_25.5_56.5_58": 350
+    "gnss_25.5_56.5_58": 350,
+    "ukmto_249": 56,
+    "ukmto_254": 105
   },
   "bandar_abbas|mumbai|sea": {
-    "gnss_25.5_56.5_58": 350
+    "gnss_25.5_56.5_58": 350,
+    "ukmto_249": 56,
+    "ukmto_254": 105
   },
   "bandar_abbas|muscat|sea": {
-    "gnss_25.5_56.5_58": 350
+    "gnss_25.5_56.5_58": 350,
+    "ukmto_249": 56,
+    "ukmto_254": 105
   },
   "bandar_abbas|salalah|sea": {
-    "gnss_25.5_56.5_58": 350
+    "gnss_25.5_56.5_58": 350,
+    "ukmto_249": 56,
+    "ukmto_254": 105
+  },
+  "basra|doha|sea": {
+    "ukmto_253": 94
+  },
+  "basra|manama|sea": {
+    "ukmto_253": 94
   },
   "basra|masirah_site|sea": {
-    "gnss_25.5_56.5_58": 457
+    "gnss_25.5_56.5_58": 457,
+    "ukmto_249": 56,
+    "ukmto_253": 94,
+    "ukmto_254": 134
   },
   "basra|muscat|sea": {
-    "gnss_25.5_56.5_58": 457
+    "gnss_25.5_56.5_58": 457,
+    "ukmto_249": 56,
+    "ukmto_253": 94,
+    "ukmto_254": 134
   },
   "beirut|jeddah|sea": {
     "gnss_34.0_36.2_49": 179
@@ -664,34 +763,86 @@
     "gnss_60.5_25.6_4": 97
   },
   "djibouti|doha|sea": {
-    "gnss_25.5_56.5_58": 495
+    "gnss_25.5_56.5_58": 495,
+    "ukmto_249": 56,
+    "ukmto_250": 135,
+    "ukmto_254": 133
+  },
+  "djibouti|masirah_site|sea": {
+    "ukmto_250": 135
+  },
+  "djibouti|mogadishu|sea": {
+    "ukmto_250": 135
+  },
+  "djibouti|salalah|sea": {
+    "ukmto_250": 135
+  },
+  "djibouti|victoria_seychelles|sea": {
+    "ukmto_250": 135
+  },
+  "djibouti_base|jeddah|sea": {
+    "ukmto_250": 67
+  },
+  "djibouti_base|masirah_site|sea": {
+    "ukmto_250": 135
+  },
+  "djibouti_base|mogadishu|sea": {
+    "ukmto_250": 135
+  },
+  "djibouti_base|mombasa|sea": {
+    "ukmto_250": 135
+  },
+  "djibouti_base|port_sudan|sea": {
+    "ukmto_250": 67
+  },
+  "djibouti_base|salalah|sea": {
+    "ukmto_250": 135
+  },
+  "djibouti_base|victoria_seychelles|sea": {
+    "ukmto_250": 135
   },
   "doha|dubai|sea": {
     "gnss_25.5_56.5_58": 104
   },
   "doha|karachi|sea": {
-    "gnss_25.5_56.5_58": 497
+    "gnss_25.5_56.5_58": 497,
+    "ukmto_249": 36,
+    "ukmto_254": 133
   },
   "doha|masirah_site|sea": {
-    "gnss_25.5_56.5_58": 495
+    "gnss_25.5_56.5_58": 495,
+    "ukmto_249": 56,
+    "ukmto_254": 133
   },
   "doha|muscat|sea": {
-    "gnss_25.5_56.5_58": 495
+    "gnss_25.5_56.5_58": 495,
+    "ukmto_249": 56,
+    "ukmto_254": 133
   },
   "doha|port_sudan|sea": {
-    "gnss_25.5_56.5_58": 495
+    "gnss_25.5_56.5_58": 495,
+    "ukmto_249": 56,
+    "ukmto_250": 108,
+    "ukmto_254": 133
   },
   "dubai|jeddah|sea": {
-    "gnss_25.5_56.5_58": 485
+    "gnss_25.5_56.5_58": 485,
+    "ukmto_249": 56,
+    "ukmto_250": 108,
+    "ukmto_254": 133
   },
   "dubai|kuwait_city|sea": {
     "gnss_25.5_56.5_58": 106
   },
   "dubai|masirah_site|sea": {
-    "gnss_25.5_56.5_58": 485
+    "gnss_25.5_56.5_58": 485,
+    "ukmto_249": 56,
+    "ukmto_254": 133
   },
   "dubai|muscat|sea": {
-    "gnss_25.5_56.5_58": 485
+    "gnss_25.5_56.5_58": 485,
+    "ukmto_249": 56,
+    "ukmto_254": 133
   },
   "dublin|le_havre|sea": {
     "nws_02e76f9148a38455f4f02e5a08b80fe211e31bd5_027_1": 309
@@ -842,6 +993,9 @@
     "gnss_14.8_97.9_62": 238,
     "gnss_16.3_96.7_61": 211
   },
+  "jeddah|mogadishu|sea": {
+    "ukmto_250": 108
+  },
   "kaliningrad_base|oslo|sea": {
     "gnss_54.4_18.9_32": 196,
     "gnss_56.0_20.1_2": 118
@@ -877,7 +1031,9 @@
     "gnss_16.3_96.7_61": 211
   },
   "kuwait_city|muscat|sea": {
-    "gnss_25.5_56.5_58": 457
+    "gnss_25.5_56.5_58": 457,
+    "ukmto_249": 56,
+    "ukmto_254": 134
   },
   "los_angeles|portland_or|sea": {
     "nws_5f9ce43c33d5cf9e204d7f4c01228c8a282ebf55_001_3": 313,
@@ -890,15 +1046,25 @@
     "nws_94138e1d0f08d8e8d506c1b5ea6fc41854a48d2b_004_2": 214
   },
   "manama|masirah_site|sea": {
-    "gnss_25.5_56.5_58": 457
+    "gnss_25.5_56.5_58": 457,
+    "ukmto_249": 56,
+    "ukmto_254": 134
   },
   "manama|muscat|sea": {
-    "gnss_25.5_56.5_58": 457
+    "gnss_25.5_56.5_58": 457,
+    "ukmto_249": 56,
+    "ukmto_254": 134
   },
   "medan|yangon|sea": {
     "gnss_13.0_98.3_60": 218,
     "gnss_14.8_97.9_62": 238,
     "gnss_16.3_96.7_61": 211
+  },
+  "mogadishu|port_sudan|sea": {
+    "ukmto_250": 108
+  },
+  "mogadishu|salalah|sea": {
+    "ukmto_238": 58
   },
   "odesa|thessaloniki|sea": {
     "gnss_42.2_31.4_47": 176,

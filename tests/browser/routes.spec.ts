@@ -54,10 +54,48 @@ test("plans, selects and edits routes without losing the map", async ({ page }, 
   await page.getByRole("button", { name: "Zoom in", exact: true }).click();
   await expect.poll(async () => (await canvas.screenshot()).equals(mapPixels)).toBe(false);
 
+  if (testInfo.project.name !== "mobile") {
+    const cables = () => page.evaluate(() => performance.getEntriesByType("resource").filter((e) => e.name.includes("submarineCables")).length);
+    expect(await cables()).toBe(0);
+    await page.getByRole("button", { name: "Show undersea cables on the map", exact: true }).click();
+    await expect.poll(cables).toBe(1);
+    await page.waitForTimeout(1000);
+    await page.screenshot({ path: testInfo.outputPath("cables.png") });
+    await page.getByRole("button", { name: "Hide undersea cables on the map", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Show undersea cables on the map", exact: true })).toBeVisible();
+  }
+  await page.getByText(/^Market rates:/).click();
+  await expect(page.locator(".market-list li").first()).toBeVisible();
+  await page.getByText(/^Chokepoints:/).click();
+  await page.getByRole("button", { name: /^Strait of Hormuz/ }).click();
+  await expect(page.locator(".transit-chart svg")).toBeVisible();
+  await page.locator(".transit-chart svg").hover();
+  await expect(page.locator(".transit-chart figcaption")).toContainText("transits");
+  await page.screenshot({ path: testInfo.outputPath("corridors.png") });
+  await page.getByText(/^Chokepoints:/).click();
+
   await page.getByLabel("Departs", { exact: true }).fill("2030-01-15");
   await page.getByLabel("From", { exact: true }).selectOption("shanghai");
   await page.getByLabel("To", { exact: true }).selectOption("rotterdam");
   await expect(page.getByRole("button", { name: /^Cheapest/ })).toBeVisible();
+  const price = page.locator(".route-card-price").first();
+  await expect(price).toContainText("€");
+  await page.getByText(/^Settings: EUR, metric/).click();
+  await page.getByRole("button", { name: "USD $", exact: true }).click();
+  await page.getByRole("button", { name: "Imperial", exact: true }).click();
+  await expect(price).toContainText("$");
+  await expect(page.getByLabel("Weight (US tons)", { exact: true })).toHaveValue("22");
+  await expect(page.locator(".market-list")).toContainText("/gal");
+  if (testInfo.project.name !== "mobile") await page.locator(".leg-chip").first().hover();
+  if (testInfo.project.name !== "mobile") await expect(page.locator(".leg-detail-figures")).toContainText(" mi");
+  await page.screenshot({ path: testInfo.outputPath("imperial.png") });
+  expect(await page.evaluate(() => localStorage.getItem("routemapper.settings"))).toBe('{"currency":"USD","units":"imperial"}');
+  await page.getByRole("button", { name: "EUR €", exact: true }).click();
+  await page.getByRole("button", { name: "Metric", exact: true }).click();
+  await expect(price).toContainText("€");
+  await expect(page.getByLabel("Weight (t)", { exact: true })).toHaveValue("20");
+  await page.getByText(/^Settings:/).click();
+
   const fastest = page.getByRole("button", { name: /^Fastest/ });
   await fastest.click();
   await expect(fastest).toHaveAttribute("aria-pressed", "true");

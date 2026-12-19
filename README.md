@@ -21,7 +21,7 @@ Routing runs over ~2,000 real places on a real map (MapLibre GL JS, isometric
 tilt, not a hand-drawn game board), and the graph is shaped by conditions rather
 than distance alone: live natural hazards, armed conflict, restricted airspace,
 canal tolls, closed borders, seasonal ice, and the break of gauge where 1520 mm
-track meets 1435 mm. Three scheduled workflows refresh hazards, conflict and
+track meets 1435 mm. Four scheduled workflows refresh hazards, conflict, prices and
 corridor conditions at different cadences.
 
 What it is not is a freight quote. Real pricing and schedule data aren't
@@ -81,6 +81,9 @@ npm run generate:airspace        # re-tag air legs after changing airspace.json 
 npm run retag:hazards            # re-tag hazard crossings after nodes/edges change
 npm run retag:conflict           # the same, for the conflict zones
 npm run fetch:border-status      # live border waits and reported closures
+npm run fetch:conditions         # chokepoints, port activity, rivers, ice
+npm run fetch:market             # freight and fuel prices
+npm run fetch:cables             # undersea cable map layer (by hand, once a year)
 npm run check:sea-routes
 npm run audit:geography          # report any leg crossing the wrong medium
 ```
@@ -166,8 +169,33 @@ src/
   more honest model for a remote barracks anyway.
 - **Costs** (`src/data/costs.config.json`): since real freight pricing and
   schedules aren't freely available, routes are ranked using configurable
-  per-mode constants (`$/km`, `km/h`, per-hub loading overhead). Tune these
+  per-mode constants (`€/km`, `km/h`, per-hub loading overhead). Tune these
   to make the model more realistic without touching engine code.
+- **Market rates** (`src/data/marketRates.json`, `market` in
+  `costs.config.json`): the flat `€/km` rates describe the average 2026 market
+  and are moved to this week's. Sea follows the China Containerized Freight Index
+  in full; trucks, rail and aircraft follow diesel or jet fuel for the fuel share
+  of their cost only. Factors are capped at 0.6–2.5, handling fees and tolls are
+  untouched, and a price older than 45 days is ignored, which falls back to the
+  flat rate. It is still a model, not a quote.
+
+  The model works in euros, litres and metric units throughout. The panel's
+  Settings switch what is *shown* to US dollars (at the latest weekly ECB rate)
+  or to miles, US gallons and US tons (2,000 lb); the two are independent, the
+  default is EUR and metric, and the choice is remembered in the browser. Routes
+  are the same either way. Official navigational warnings are never converted. Container freight is sold in
+  dollars, so the sea rate also follows the ECB's euro reference rate. Fuel is
+  published in dollars per gallon and converted when fetched.
+
+  | 2026 assumption | Value | Basis |
+  | --- | --- | --- |
+  | CCFI | 1,564 points | Mean of Shanghai Shipping Exchange monthly averages; October interpolated, December to the 18th |
+  | Exchange rate | $1.148 per € | ECB daily reference rate, mean to 18 December |
+  | Diesel | €1.20/L | EIA US retail, mean of 50 weeks to 14 December |
+  | Jet fuel | €0.81/L | EIA US Gulf Coast spot, mean to 15 December |
+  | Truck fuel share | 27% | ATRI 2025 operating cost (€1.00/km plus €0.26/km fuel), fuel scaled to 2026 diesel |
+  | Rail fuel share | 24% | Union Pacific, Q3 2026: fuel against total operating expense |
+  | Air fuel share | 32% | IATA, December 2026 outlook (31.9%) |
 - **Hub efficiency**: the flat per-mode hub overhead is scaled per node by its
   economic score, so clearing cargo through a weak port costs noticeably more
   time (and somewhat more money) than through an efficient one.
@@ -181,8 +209,8 @@ src/
   they cross — and how far into each — by `npm run generate:edge-zones`, so no
   polygon tests run in the browser. Zones marked `military-only` are closed to
   civilian cargo entirely, both the legs crossing them and the nodes inside them.
-  Canal tolls are per container (Suez ~$45, Panama ~$85), scaled to match the
-  per-container basis of the `$/km` rates.
+  Canal tolls are per container (Suez ~€39, Panama ~€74), scaled to match the
+  per-container basis of the `€/km` rates.
 - **Restrictions** (`src/data/restrictions.json`): closed land borders, haulier
   bans and airspace closures, matched on the countries at each end of a leg for
   the listed modes. `pairsWith` makes a rule one-sided — the EU haulier ban
@@ -224,7 +252,7 @@ src/
 
 ## Live data pipelines
 
-Three scheduled workflows, split by how fast their data actually moves. Hazard
+Four scheduled workflows, split by how fast their data actually moves. Hazard
 and conflict zones use separate files so one pipeline cannot erase the other's
 data. Corridor conditions have their own measured overlay.
 
@@ -232,7 +260,8 @@ data. Corridor conditions have their own measured overlay.
 | --- | --- | --- | --- |
 | `hazards.yml` | every 6 h | `hazardZones.json`, `hazardEdgeZones.json`, `hazardHistory.json`, `feedStatus.json`, `borderStatus.json`, `countryRisk.json` | A cyclone track is stale within hours |
 | `conflict.yml` | daily, 03:30 UTC | `conflictZones.json`, `conflictEdgeZones.json` | UCDP publishes monthly, ~4 weeks in arrears — daily already outpaces it thirty-fold |
-| `conditions.yml` | daily, 05:15 UTC | `zoneConditions.json` | Sits between its sources: PortWatch republishes weekly, river gauges every 15 minutes |
+| `conditions.yml` | daily, 05:15 UTC | `zoneConditions.json`, `chokepoints.json`, `portActivity.json` | Sits between its sources: PortWatch republishes weekly, river gauges every 15 minutes |
+| `market.yml` | Saturdays, 07:15 UTC | `marketRates.json` | Freight and fuel prices are weekly; CCFI comes out on Fridays |
 
 The daily runs are offset from the six-hourly one (00/06/12/18 UTC). A shared
 `data-refresh` concurrency group serializes writers even for delayed or manual
@@ -257,6 +286,8 @@ road crossing both a wildfire and a front keeps both tags.
 | GPSJam | GNSS jamming/spoofing from ADS-B, previous day, clustered — sea legs | none |
 | NOAA NWS | US severe-weather (blizzard, ice, wind, tornado) and flood warnings | none |
 | WMO SWIC | Severe/Extreme official warnings from ~150 national weather services outside the US, one circle per warned area (warnings with only area codes are skipped) | none |
+
+| UKMTO | Attacks on and boardings of merchant ships, last 30 days, clustered — sea legs | none |
 
 Every source carries a sanity check that tells "nothing happening" apart from
 "nothing arriving": a whole-planet satellite window with zero fire detections,
@@ -285,12 +316,13 @@ their published windows. `feedStatus.json` records per-source last-success times
 and current/stale/unavailable status; the panel also checks expiry against the
 current clock. Missing coverage is unavailable, not evidence of safe conditions.
 Freshness starts as unverified until the first run of the updated pipeline.
-This status covers the eight natural/navigational hazard sources, not conflict,
+This status covers the hazard sources in the table above, not conflict,
 border, country-risk or corridor-condition freshness.
 
 Sources looked at and **not** added, so nobody re-investigates from scratch:
-UKMTO and US MARAD maritime-security advisories refuse automated clients
-(a block page and a 403); MeteoAlarm (and so most EU services inside WMO SWIC) identifies warning areas only by
+US MARAD maritime-security advisories refuse automated clients (a 403), and so
+does UKMTO's own site, whose reports are read instead from the documented API of
+the [Strait of Hormuz Ship Monitor](https://hormuz.data-tracking.net/api-docs); MeteoAlarm (and so most EU services inside WMO SWIC) identifies warning areas only by
 EMMA code, with the geometry in a separate ~22 MB file; and there is no
 structured feed of port strikes. The Joint War Committee publishes its listed
 areas only as circulars, so they are transcribed by hand into `zones.json`.
@@ -344,6 +376,7 @@ What a hazard does depends on what it actually stops:
 | Armed conflict | truck, rail, sea | Surcharge + low security score — the air side is airspace.json, not a circle |
 | Volcanic ash | air | Heavy surcharge — flights route round the cloud |
 | GPS jamming | sea | Small surcharge + lower security score; aircraft fly through it on inertial backup |
+| Ship attack | sea | Surcharge + low security score; nearby reports merge into one zone so they are not charged repeatedly |
 | Severe weather | truck, rail (sea for marine warnings) | Surcharge + low security score |
 
 The closure/deterrent split matters: hard-blocking everything severed the
@@ -384,10 +417,11 @@ it exceeds half an hour, since queueing at a border is what borders do.
 
 | Source | Signal | Key |
 | --- | --- | --- |
-| [IMF PortWatch](https://portwatch.imf.org/) | Daily transits through 7 of the chokepoint zones, from the AIS signals of ~90,000 ships | none |
+| [IMF PortWatch](https://portwatch.imf.org/) | Daily transits through 13 chokepoint zones, from the AIS signals of ~90,000 ships | none |
+| [IMF PortWatch](https://portwatch.imf.org/) | Daily port calls at ~100 seaports, and ports named in active disruption events | none |
 | [PEGELONLINE](https://pegelonline.wsv.de/) | Inland waterway gauge readings, classified against each gauge's own long-run statistics | none |
 | [NSIDC MASIE](https://nsidc.org/data/g02186) | Daily sea-ice extent for the Baltic and the Northern Sea Route seas, against the same date in past years — only *more ice than usual* slows a zone | none |
-| [Panama Canal Authority](https://pancanal.com/) | Gatun Lake level, the leading indicator of Panama draft and transit restrictions (below ~82 ft) | none |
+| [Panama Canal Authority](https://pancanal.com/) | Gatun Lake level, the leading indicator of Panama draft and transit restrictions (below ~25 m) | none |
 
 When two sources describe one zone (PortWatch and Gatun Lake both speak to
 Panama), the worse reading governs rather than multiplying — they measure the
@@ -403,14 +437,28 @@ factor, so a low reading in a normally-low month is worse than either alone.
 Two things worth knowing about how the chokepoint signal is read:
 
 - **It compares a chokepoint against its own history**, not against other
-  chokepoints — the last week's median transits against a 180-day baseline. No
+  chokepoints — the last week's median transits against a two-year median. No
   cross-chokepoint calibration is implied, and a months-long diversion doesn't
-  quietly become the new normal.
+  quietly become the new normal. (It was 180 days until December 2026, by which
+  time Hormuz had fallen from 85 transits a day to 1 and half a year of closure
+  *was* its baseline, so the strait read as merely quiet.)
 - **"Below normal" is ambiguous, deliberately.** Panama in the 2023–24 drought
   was a capacity restriction and ships queued; Suez after 2023 is avoidance and
   ships went round the Cape. Throughput alone cannot tell those apart. Both are
   reasons to prefer another routing, so the model treats a chokepoint well below
   its own baseline as friction without claiming to know which kind.
+
+**Ports** (`portActivity.json`) are compared with their own two-year mean. Below
+70% or above 130% of it, and by more than day-to-day chance explains, cargo takes
+longer to pass through: up to 2x when ships have stopped coming, up to 1.5x when
+they are queueing. The wait is charged both on loading and on landing, but not to
+a ship that only sails past.
+
+**Corridor status.** The panel's Chokepoints list and the route cards show a
+0–100 disruption score per chokepoint, combining missing traffic, live incidents
+and standing threat, plus a war-risk tier read off the zone's security score and
+180 days of daily transits. It is a summary to read and does not feed routing:
+each of its inputs already prices a leg, and using it too would count them twice.
 
 A chokepoint whose baseline is under ten transits a day is skipped as too quiet
 to read a ratio from — at three a day, one ship either way looks like a 33%
@@ -435,8 +483,9 @@ for that node and is never adjusted.
 | --- | --- | --- |
 | OpenSanctions (CC-BY) | Sanctions programmes aimed at a country, weighted by designations | −18 security, −12 economic |
 | GDELT 2.0 | Conflict-related coverage volume for a country, 7-day | −12 security |
+| US State Department, Global Affairs Canada | Travel advisories, averaged; only "reconsider" and "do not travel" count | −10 security |
 
-Both are proxies, not verified measures, and both fail soft.
+All are proxies, not verified measures, and all fail soft.
 
 One trap worth recording: OpenSanctions' per-country **target counts** say where
 sanctioned entities are *registered*, which ranks the United States, India and
@@ -487,6 +536,18 @@ bot pushes made with `GITHUB_TOKEN` do not themselves trigger push workflows.
 FIRMS has no working keyless tier. Without its secret, other sources still
 refresh, while wildfire coverage becomes stale or unavailable under the bounded
 retention policy above.
+
+## Undersea cables
+
+The legend's "Undersea cables" switch shows or hides every cable and landing point
+on TeleGeography's [Submarine Cable Map](https://www.submarinecablemap.com/), in
+that map's own colours. Pointing at a cable names it and lists where it lands;
+pointing at a landing point lists its cables. It is off by default and the data is
+only downloaded when first switched on. Display only — routing ignores it.
+
+`src/data/submarineCables.json` is a static snapshot. Refresh it about once a year
+with `npm run fetch:cables` and commit the result; no workflow touches it. Routes
+are drawn schematically by the source, not surveyed positions.
 
 ## Forecasting and history
 
@@ -544,6 +605,13 @@ both places.
 | [OpenSanctions](https://www.opensanctions.org/) | Sanctions programmes, folded into country risk | CC-BY 4.0 |
 | [GDELT](https://www.gdeltproject.org/) | Conflict coverage volume, folded into country risk | Free use |
 | [IMF PortWatch](https://portwatch.imf.org/) | Chokepoint and port transit volumes, AIS-derived | Free use with attribution |
+| [UKMTO](https://www.ukmto.org/) via [Hormuz Ship Monitor](https://hormuz.data-tracking.net/) | Ship attack and boarding reports | Open Government Licence v3.0 |
+| [US State Department](https://travel.state.gov/) | Travel advisories, folded into country risk | Public domain |
+| [Global Affairs Canada](https://travel.gc.ca/travelling/advisories) | Travel advisories, folded into country risk | Open Government Licence – Canada |
+| [US EIA](https://www.eia.gov/) | Diesel and jet fuel prices | Public domain |
+| [ECB](https://www.ecb.europa.eu/) | Euro reference exchange rate | Free use with attribution |
+| [Shanghai Shipping Exchange](https://en.sse.net.cn/) | CCFI composite freight index | © SSE, all rights reserved; one published figure, credited |
+| [TeleGeography](https://www.submarinecablemap.com/) | Undersea cables and landing points (`submarineCables.json`) | TeleGeography's own terms, separate from this repo's code |
 | [PEGELONLINE](https://pegelonline.wsv.de/) | German and upper-Danube waterway gauge levels | Free use (WSV open data) |
 | [US CBP](https://bwt.cbp.gov/) | Commercial border wait times | Public domain |
 | [ReliefWeb](https://reliefweb.int/) | Reported border disruption, with an approved appname | Per OCHA's terms |
@@ -557,7 +625,7 @@ data — see [Data & cost model](#data--cost-model).
 
 `.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push
 to `main`, on manual dispatch, and after successful completion of any of the
-three refresh workflows on `main`. It checks out the latest `main`, including
+four refresh workflows on `main`. It checks out the latest `main`, including
 the refresh commit, and runs lint, tests and the production build before publishing.
 Failed refresh workflows do not trigger a deployment. In the repo's Settings →
 Pages, set the source to **GitHub Actions** once, and pushes to `main` will

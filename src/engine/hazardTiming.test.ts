@@ -6,7 +6,7 @@ import costsData from "../data/costs.config.json";
 vi.mock("../data/hazardZones.json", () => ({
   default: [{
     id: "test-storm", label: "Test storm", access: "hazard", hazardKind: "cyclone",
-    center: [100, 50], radiusKm: 10, security: 10, surchargeUsdPerKm: 5, tollUsd: 0,
+    center: [100, 50], radiusKm: 10, security: 10, surchargeEurPerKm: 5, tollEur: 0,
     activeFrom: "2026-09-10T00:00:00Z", activeUntil: "2026-09-12T00:00:00Z",
   }],
 }));
@@ -26,8 +26,8 @@ describe("hazard timing in route results", () => {
       const request = { originId, destinationId, allowedModes: ["sea" as const], departureDate, preferSafety: true };
       const expected = plain.computeRoutes(request);
       const actual = tagged.computeRoutes(request);
-      expect(actual.map(({ totalUsd, securityScore }) => ({ totalUsd, securityScore })))
-        .toEqual(expected.map(({ totalUsd, securityScore }) => ({ totalUsd, securityScore })));
+      expect(actual.map(({ totalEur, securityScore }) => ({ totalEur, securityScore })))
+        .toEqual(expected.map(({ totalEur, securityScore }) => ({ totalEur, securityScore })));
       expect(actual[0].zoneLabels).toEqual([]);
       expect(actual[0].hazardWarnings).toEqual([]);
       expect(actual[0].clearedHazards).toEqual([]);
@@ -38,7 +38,7 @@ describe("hazard timing in route results", () => {
     const request = { originId: edge.from, destinationId: edge.to, allowedModes: ["sea" as const], departureDate: "2026-09-10" };
     const [plain] = createRouteEngine(nodes, [edge], costs).computeRoutes(request);
     const [tagged] = createRouteEngine(nodes, [{ ...edge, zones: { "test-storm": 10 } }], costs).computeRoutes(request);
-    expect(tagged.totalUsd).toBeGreaterThan(plain.totalUsd);
+    expect(tagged.totalEur).toBeGreaterThan(plain.totalEur);
     expect(tagged.securityScore).toBeLessThan(plain.securityScore);
     expect(tagged.hazardWarnings).toHaveLength(1);
   });

@@ -16,7 +16,7 @@ const HAZARD_TERMS =
 const RADIUS_RANGE_KM = [25, 300];
 /** A warning listing positions spread wider than this is a list of unrelated points, not one area. */
 const MAX_SPREAD_KM = 600;
-const SURCHARGE_USD_PER_KM = 3;
+const SURCHARGE_EUR_PER_KM = 2.6;
 
 const DTG_MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
@@ -64,8 +64,8 @@ export async function fetchNavWarningZones() {
       label: `NAVAREA ${warning.navArea} warning — ${text.replace(/\s+/g, " ").trim().slice(0, 90)}`,
       security: 35,
       access: "hazard",
-      surchargeUsdPerKm: SURCHARGE_USD_PER_KM,
-      tollUsd: 0,
+      surchargeEurPerKm: SURCHARGE_EUR_PER_KM,
+      tollEur: 0,
       hazardKind: "navwarning",
       modes: ["sea"],
       detectedAt: (parseDtg(warning.issueDate) ?? new Date()).toISOString(),

@@ -14,7 +14,7 @@
 /* Bottom-right, stacked just above MapLibre's attribution (ⓘ) button. */
 .map-legend {
   position: absolute;
-  bottom: 58px; /* clears the attribution text even when it is expanded and wraps */
+  bottom: 80px; /* clears the attribution text even when it is expanded and wraps */
   right: 10px;
   z-index: 10;
   background: rgba(15, 23, 42, 0.88);
@@ -165,6 +165,7 @@
   color: #e2e8f0;
   font-size: 12px;
   line-height: 1.35;
+  white-space: pre-line; /* cable labels put their landing points on a second line */
   max-width: 260px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
@@ -592,7 +593,7 @@ button {
   color: #cbd5e1;
 }
 
-.leg-detail-usd {
+.leg-detail-price {
   margin-left: auto;
   color: #4ade80;
   font-weight: 600;
@@ -792,3 +793,146 @@ button {
   }
 }
 
+/* Collapsible background readings at the top of the panel. */
+.info-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-section {
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.info-section summary {
+  cursor: pointer;
+}
+
+.info-section ul {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.settings-choice {
+  display: flex;
+  gap: 6px;
+}
+
+.settings-choice button {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #94a3b8;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.settings-choice button.on {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+  color: #f1f5f9;
+}
+
+.settings-note {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.market-list li {
+  margin-top: 6px;
+}
+
+.market-list span {
+  display: block;
+  color: #94a3b8;
+}
+
+.corridor-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+
+.corridor-row:hover {
+  color: #f1f5f9;
+}
+
+.corridor-status {
+  color: #4ade80;
+  white-space: nowrap;
+}
+
+.corridor-strained {
+  color: #fbbf24;
+}
+
+.corridor-disrupted {
+  color: #f87171;
+}
+
+.corridor-detail {
+  padding: 2px 0 8px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.route-corridors {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.route-corridors .corridor-status {
+  white-space: normal;
+}
+
+.transit-chart {
+  margin: 6px 0 0;
+}
+
+.transit-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+
+.transit-chart-line {
+  fill: none;
+  stroke: #38bdf8;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.transit-chart-median {
+  stroke: #94a3b8;
+  stroke-dasharray: 4 3;
+}
+
+.transit-chart-axis {
+  stroke: rgba(148, 163, 184, 0.35);
+}
+
+.transit-chart-dot {
+  fill: #38bdf8;
+  stroke: #0f172a;
+  stroke-width: 2;
+}

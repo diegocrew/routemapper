@@ -37,6 +37,7 @@ import { fetchAshZones } from "./feeds/awc.mjs";
 import { fetchGnssZones } from "./feeds/gpsjam.mjs";
 import { fetchWeatherZones } from "./feeds/nws.mjs";
 import { fetchWorldWeatherZones } from "./feeds/wmo.mjs";
+import { fetchShipAttackZones } from "./feeds/ukmto.mjs";
 import { checkCzibCoverage } from "./feeds/czib.mjs";
 import { refreshSource } from "./lib/refreshSource.mjs";
 import { tagAirLegsWithZones } from "./lib/tagAirLegs.mjs";
@@ -68,6 +69,7 @@ const SOURCES = [
   ["gpsjam", "GPSJam", "gnss_", fetchGnssZones],
   ["nws", "NOAA NWS", "nws_", fetchWeatherZones],
   ["wmo", "WMO severe weather", "wmo_", fetchWorldWeatherZones],
+  ["ukmto", "UKMTO ship attacks", "ukmto_", fetchShipAttackZones],
 ];
 
 /**

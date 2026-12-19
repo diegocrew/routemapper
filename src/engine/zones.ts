@@ -42,7 +42,7 @@ const CELL_DEG = 10;
 const cellKey = (lon: number, lat: number): number =>
   Math.floor(lon / CELL_DEG) * 1000 + Math.floor(lat / CELL_DEG);
 
-function contains(zone: Zone, lon: number, lat: number): boolean {
+export function zoneContains(zone: Zone, lon: number, lat: number): boolean {
   if (zone.center && zone.radiusKm !== undefined) {
     const [centerLon, centerLat] = zone.center;
     return haversineKm({ lon: centerLon, lat: centerLat }, { lon, lat }) <= zone.radiusKm;
@@ -123,7 +123,7 @@ export function createZoneIndex(zones: Zone[]) {
   const getZone = (id: string): Zone | undefined => zoneById.get(id);
 
   const zonesAt = (lon: number, lat: number): Zone[] =>
-    (grid.get(cellKey(lon, lat)) ?? []).filter((z) => contains(z, lon, lat));
+    (grid.get(cellKey(lon, lat)) ?? []).filter((z) => zoneContains(z, lon, lat));
 
   /** Zones a given shipment may not enter at all. Escorted cargo goes anywhere. */
   function blockedZoneIds(cargoRule: CargoRule): Set<string> {

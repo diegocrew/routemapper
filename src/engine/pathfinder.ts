@@ -12,6 +12,7 @@ import { blockedZoneIds, closedInMonth, edgeKey, getZone, hazardEdgeZones, hazar
 import { borderCheck } from "./restrictions";
 import { borderDelay } from "./borderStatus";
 import { conditionNotes } from "./zoneConditions";
+import { portActivity, portDwellFactor } from "./portActivity";
 import { resolveCargo } from "./cargo";
 
 /** How far ahead a departure looks for hazards. Beyond this a forecast is noise, and nothing in the feeds forecasts further. */
@@ -26,6 +27,7 @@ const HAZARD_NOTES: Record<string, string> = {
   flood: "flooding on this leg, expect road and rail disruption",
   navwarning: "navigational warning in force on this leg",
   conflict: "armed conflict on this leg, expect closures and war-risk premiums",
+  shipattack: "merchant ships attacked here recently, expect war-risk premiums",
 };
 
 type Weight = (edge: AdjEdge) => number;
@@ -112,7 +114,7 @@ function dijkstra(graph: Graph, source: string, target: string, weight: Weight):
 /** Walks a Dijkstra path back into the physical legs it represents, folding each hub's load overhead into the leg that follows it. */
 function reconstructLegs(graph: Graph, path: string[], units: number): RouteLeg[] {
   const legs: RouteLeg[] = [];
-  let pendingUsd = 0;
+  let pendingEur = 0;
   let pendingHours = 0;
 
   for (let i = 0; i < path.length - 1; i++) {
@@ -122,7 +124,7 @@ function reconstructLegs(graph: Graph, path: string[], units: number): RouteLeg[
     if (!edge) continue;
 
     if (edge.isLoad) {
-      pendingUsd += edge.usd;
+      pendingEur += edge.eur;
       pendingHours += edge.hours;
       continue;
     }
@@ -132,17 +134,19 @@ function reconstructLegs(graph: Graph, path: string[], units: number): RouteLeg[
         to: edge.leg.to,
         mode: edge.leg.mode,
         distanceKm: edge.leg.distanceKm,
-        usd: (edge.usd + pendingUsd) * units,
+        eur: (edge.eur + pendingEur) * units,
         hours: edge.hours + pendingHours,
         via: edge.leg.via,
         zones: edge.leg.zones,
         breakOfGauge: edge.leg.breakOfGauge,
         borderDelay: edge.leg.borderDelay,
       });
-      pendingUsd = 0;
+      pendingEur = 0;
       pendingHours = 0;
     }
-    // unload edges (mode -> HUB) carry no cost and are skipped
+    // Unload edges (mode -> HUB) carry no cost, only the wait at a disrupted port, which belongs to the leg that just arrived.
+    const arrived = legs.at(-1);
+    if (!edge.leg && arrived) arrived.hours += edge.hours;
   }
 
   return legs;
@@ -160,11 +164,11 @@ function combineLegs(
   hazardWarnings: string[],
   clearedHazards: string[],
 ): RouteOption {
-  const totalUsd = legs.reduce((sum, l) => sum + l.usd, 0);
+  const totalEur = legs.reduce((sum, l) => sum + l.eur, 0);
   const totalHours = legs.reduce((sum, l) => sum + l.hours, 0);
   const transferCount = legs.slice(1).filter((l, i) => l.mode !== legs[i].mode).length;
 
-  return { key, label, legs, totalUsd, totalHours, transferCount, securityScore, zoneLabels, transshipments, borderDelays, conditions, hazardWarnings, clearedHazards };
+  return { key, label, legs, totalEur, totalHours, transferCount, securityScore, zoneLabels, transshipments, borderDelays, conditions, hazardWarnings, clearedHazards };
 }
 
 function routesEqual(a: RouteOption, b: RouteOption): boolean {
@@ -289,6 +293,7 @@ export function createRouteEngine(nodes: GeoNode[], curatedEdges: BaseEdge[], co
           isBorderClosed: borderCheck(cargoRule),
           borderDelay: borderDelay(cargoRule),
           isZoneInEffect,
+          portDwell: portDwellFactor,
           respectOverflightBans: !cargoRule.allowMilitaryNodes,
           month: request.month,
         }),
@@ -311,7 +316,7 @@ export function createRouteEngine(nodes: GeoNode[], curatedEdges: BaseEdge[], co
       };
 
       const runs: { key: RouteOptionKey; label: string; weight: Weight }[] = [
-        { key: "cheapest", label: "Cheapest", weight: (e) => e.usd },
+        { key: "cheapest", label: "Cheapest", weight: (e) => e.eur },
         { key: "fastest", label: "Fastest", weight: (e) => e.hours },
         // A flight's fixed overhead (taxi, climb, approach) counts as the
         // distance it would have covered in that time, so a chain of short
@@ -327,7 +332,7 @@ export function createRouteEngine(nodes: GeoNode[], curatedEdges: BaseEdge[], co
         },
       ];
       if (request.preferSafety) {
-        runs.push({ key: "safest", label: "Safest", weight: (e) => e.usd * riskFactor(e.leg?.to, e.leg?.zones) });
+        runs.push({ key: "safest", label: "Safest", weight: (e) => e.eur * riskFactor(e.leg?.to, e.leg?.zones) });
       }
 
       const options: RouteOption[] = [];
@@ -365,7 +370,16 @@ export function createRouteEngine(nodes: GeoNode[], curatedEdges: BaseEdge[], co
           .filter((leg) => leg.breakOfGauge)
           .map((leg) => `${nodeById.get(leg.to)?.name ?? leg.to} · ${gaugeLabel(leg.breakOfGauge!)}`);
         const borderDelays = [...new Set(legs.map((leg) => leg.borderDelay).filter((l) => l !== undefined))];
-        const conditions = conditionNotes(crossed);
+        // Only ports where cargo changes hands: a ship sailing past one is not held up by it.
+        const portCalls = legs.flatMap((leg, i) => {
+          if (leg.mode !== "sea") return [];
+          const calls: string[] = [];
+          if (legs[i - 1]?.mode !== "sea" || stops.includes(leg.from)) calls.push(leg.from);
+          if (legs[i + 1]?.mode !== "sea" || stops.includes(leg.to)) calls.push(leg.to);
+          return calls;
+        });
+        const portNotes = [...new Set(portCalls)].map((id) => portActivity(id)?.label).filter((l) => l !== undefined);
+        const conditions = [...conditionNotes(crossed), ...portNotes];
 
         const hazardWarnings: string[] = [];
         const clearedHazards: string[] = [];

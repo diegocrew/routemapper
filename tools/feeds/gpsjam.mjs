@@ -34,7 +34,7 @@ const CLUSTER_LINK_KM = 200;
 const MIN_CLUSTER_HEXES = 4;
 const BUFFER_KM = 30;
 const RADIUS_RANGE_KM = [50, 450];
-const SURCHARGE_USD_PER_KM = 0.02; // on the order of the piracy zones in zones.json
+const SURCHARGE_EUR_PER_KM = 0.017; // on the order of the piracy zones in zones.json
 
 function parseCsv(text) {
   const lines = text.trim().split("\n");
@@ -83,8 +83,8 @@ export async function fetchGnssZones() {
       label: `GPS interference (${cluster.points.length} hexes, ${day}) near ${cluster.centroid.lat.toFixed(1)}, ${cluster.centroid.lon.toFixed(1)}`,
       security: 60,
       access: "hazard",
-      surchargeUsdPerKm: SURCHARGE_USD_PER_KM,
-      tollUsd: 0,
+      surchargeEurPerKm: SURCHARGE_EUR_PER_KM,
+      tollEur: 0,
       hazardKind: "gnss",
       modes: ["sea"],
       detectedAt,

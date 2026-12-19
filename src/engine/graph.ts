@@ -14,10 +14,10 @@ export const HUB = "HUB";
  * informal fees), while a strong one clears cargo faster than the baseline.
  */
 function hubFactors(node: GeoNode | undefined, cfg: CostsConfig["hub"]) {
-  if (!node) return { usd: 1, hours: 1 };
+  if (!node) return { eur: 1, hours: 1 };
   const efficiency = economicIndex(node.id, node.country) / 100;
   return {
-    usd: cfg.maxFeeFactor + (cfg.minFeeFactor - cfg.maxFeeFactor) * efficiency,
+    eur: cfg.maxFeeFactor + (cfg.minFeeFactor - cfg.maxFeeFactor) * efficiency,
     hours: cfg.maxDwellFactor + (cfg.minDwellFactor - cfg.maxDwellFactor) * efficiency,
   };
 }
@@ -37,7 +37,7 @@ export interface LegInfo {
 
 export interface AdjEdge {
   to: string;
-  usd: number;
+  eur: number;
   hours: number;
   isLoad: boolean;
   leg?: LegInfo;
@@ -70,23 +70,25 @@ export interface AccessRules {
   respectOverflightBans?: boolean;
   /** Live congestion at a border, which slows a leg down without ever closing it. */
   borderDelay?: (fromCountry: string, toCountry: string, mode: Mode) => { label: string; delayHours: number } | undefined;
+  /** How much longer than usual cargo takes to pass through a seaport right now; 1 = normal. */
+  portDwell?: (nodeId: string) => number;
 }
 
 const OPEN: AccessRules = { blockedZones: new Set(), isBorderClosed: () => undefined };
 
 /** Tariffs taper with distance, so each bracket of km is billed at its own multiplier. */
-function taperedUsd(distanceKm: number, usdPerKm: number, tiers: DistanceTier[]): number {
+function taperedEur(distanceKm: number, eurPerKm: number, tiers: DistanceTier[]): number {
   let remaining = distanceKm;
   let previous = 0;
-  let usd = 0;
+  let eur = 0;
   for (const tier of tiers) {
     if (remaining <= 0) break;
     const bracket = tier.km === null ? remaining : Math.min(remaining, tier.km - previous);
-    usd += bracket * usdPerKm * tier.multiplier;
+    eur += bracket * eurPerKm * tier.multiplier;
     remaining -= bracket;
     previous = tier.km ?? previous;
   }
-  return usd;
+  return eur;
 }
 
 export function buildGraph(
@@ -160,15 +162,15 @@ export function buildGraph(
       0,
     );
     const distanceKm = routeDistanceKm * modeCfg.detourFactor * airspaceDetour;
-    const zoneUsd = zoneEntries.reduce((sum, [id, km]) => {
+    const zoneEur = zoneEntries.reduce((sum, [id, km]) => {
       const zone = getZone(id);
-      return zone ? sum + km * zone.surchargeUsdPerKm + zone.tollUsd : sum;
+      return zone ? sum + km * zone.surchargeEurPerKm + zone.tollEur : sum;
     }, 0);
     // Track gauge is fixed infrastructure, so a rail leg between incompatible
     // networks isn't just a border crossing: every container comes off one
     // train and onto another before it goes on.
     const gauge = e.mode === "rail" ? breakOfGauge(a, b) : null;
-    const gaugeUsd = gauge ? costs.rail.breakOfGaugeUsd : 0;
+    const gaugeEur = gauge ? costs.rail.breakOfGaugeEur : 0;
     const gaugeHours = gauge ? costs.rail.breakOfGaugeHours : 0;
 
     // Queueing at a congested border costs time, not money: the driver waits.
@@ -179,7 +181,7 @@ export function buildGraph(
     const crossedZones = zoneEntries.map(([id]) => id);
     const conditions = seasonalDelay(crossedZones, access.month) * liveDelay(crossedZones);
 
-    const usd = taperedUsd(distanceKm, modeCfg.usdPerKm, costs.distanceTiers) + zoneUsd + gaugeUsd + (modeCfg.legUsd ?? 0);
+    const eur = taperedEur(distanceKm, modeCfg.eurPerKm, costs.distanceTiers) + zoneEur + gaugeEur + (modeCfg.legEur ?? 0);
     const hours =
       (distanceKm / modeCfg.kmPerHour) * conditions + gaugeHours + (congestion?.delayHours ?? 0) + (modeCfg.legHours ?? 0);
 
@@ -188,7 +190,7 @@ export function buildGraph(
 
     addEdge(stateKey(a.id, e.mode), {
       to: stateKey(b.id, e.mode),
-      usd,
+      eur,
       hours,
       isLoad: false,
       leg: {
@@ -204,7 +206,7 @@ export function buildGraph(
     });
     addEdge(stateKey(b.id, e.mode), {
       to: stateKey(a.id, e.mode),
-      usd,
+      eur,
       hours,
       isLoad: false,
       leg: {
@@ -224,16 +226,21 @@ export function buildGraph(
     const factors = hubFactors(nodeById.get(nodeId), costs.hub);
     for (const mode of modes) {
       const modeCfg = costs.modes[mode];
+      const hubHours = modeCfg.hubHours * factors.hours;
+      // A disrupted port holds cargo up whether it is being loaded or landed.
+      // Unloading is otherwise free here, so the extra wait is charged both ways
+      // or a blocked destination port would look like no problem at all.
+      const portWait = mode === "sea" ? hubHours * ((access.portDwell?.(nodeId) ?? 1) - 1) : 0;
       addEdge(stateKey(nodeId, HUB), {
         to: stateKey(nodeId, mode),
-        usd: modeCfg.hubUsd * factors.usd,
-        hours: modeCfg.hubHours * factors.hours,
+        eur: modeCfg.hubEur * factors.eur,
+        hours: hubHours + portWait,
         isLoad: true,
       });
       addEdge(stateKey(nodeId, mode), {
         to: stateKey(nodeId, HUB),
-        usd: 0,
-        hours: 0,
+        eur: 0,
+        hours: portWait,
         isLoad: false,
       });
     }

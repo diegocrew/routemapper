@@ -30,6 +30,10 @@ const airspace = read("airspace.json");
 const airEdgeZones = read("airEdgeZones.json");
 const borderStatus = read("borderStatus.json");
 const zoneConditions = read("zoneConditions.json");
+const chokepoints = read("chokepoints.json");
+const portActivity = read("portActivity.json");
+const marketRates = read("marketRates.json");
+const submarineCables = read("submarineCables.json");
 const feedStatus = read("feedStatus.json");
 const indices = read("indices.json");
 const costs = read("costs.config.json");
@@ -39,7 +43,7 @@ const warnings = [];
 const fail = (message) => errors.push(message);
 const warn = (message) => warnings.push(message);
 
-const expectedFeeds = new Set(["usgs", "firms", "gdacs", "nhc", "nga", "awc", "gpsjam", "nws", "wmo"]);
+const expectedFeeds = new Set(["usgs", "firms", "gdacs", "nhc", "nga", "awc", "gpsjam", "nws", "wmo", "ukmto"]);
 const seenFeeds = new Set();
 if (feedStatus.updatedAt !== null && !Number.isFinite(Date.parse(feedStatus.updatedAt))) {
   fail("feedStatus.updatedAt must be null or a valid timestamp");
@@ -135,6 +139,11 @@ if (untrucked.length > nodes.length / 2) {
   }
 }
 
+for (const zone of [...zones, ...hazardZones]) {
+  if (!Number.isFinite(zone.surchargeEurPerKm) || !Number.isFinite(zone.tollEur)) {
+    fail(`zone ${zone.id} needs numeric surchargeEurPerKm and tollEur`);
+  }
+}
 const zoneIds = new Set();
 for (const zone of zones) {
   if (zoneIds.has(zone.id)) fail(`duplicate zone id: ${zone.id}`);
@@ -177,7 +186,7 @@ for (const zone of zones) {
     if (zone.czib !== undefined && !/^CZIB-\d{4}-\d{2}$/.test(zone.czib)) {
       fail(`airspace zone ${zone.id} czib must look like CZIB-2026-04, got ${zone.czib}`);
     }
-    if (zone.surchargeUsdPerKm !== 0) {
+    if (zone.surchargeEurPerKm !== 0) {
       fail(`airspace zone ${zone.id} charges per km, but airEdgeZones.json stores no distance to charge it against`);
     }
     for (const country of zone.closedToCountries ?? []) {
@@ -213,6 +222,41 @@ for (const condition of zoneConditions) {
   }
 }
 
+for (const reading of chokepoints) {
+  if (!zoneIds.has(reading.zoneId)) fail(`chokepoints.json names unknown zone ${reading.zoneId}`);
+  if (!Number.isFinite(Date.parse(reading.asOf))) fail(`chokepoints.json has no valid asOf for ${reading.zoneId}`);
+  if (![reading.recent, reading.baseline, ...reading.daily].every((n) => Number.isFinite(n) && n >= 0)) {
+    fail(`chokepoints.json has an invalid transit count for ${reading.zoneId}`);
+  }
+}
+
+if (portActivity.asOf !== null && !Number.isFinite(Date.parse(portActivity.asOf))) fail("portActivity.json has an invalid asOf");
+for (const port of portActivity.ports) {
+  if (!nodeIds.has(port.nodeId)) fail(`portActivity.json is stale: unknown node ${port.nodeId}`);
+  if (!(port.dwellFactor >= 1 && port.dwellFactor <= 2)) fail(`portActivity.json gives ${port.nodeId} a dwellFactor of ${port.dwellFactor} — expected 1 to 2`);
+  if (port.dwellFactor > 1 && !port.label) fail(`portActivity.json slows ${port.nodeId} without saying why`);
+}
+
+for (const series of marketRates) {
+  if (!(series.value > 0) || !Number.isFinite(Date.parse(series.observedAt))) fail(`marketRates.json has an invalid reading for ${series.id}`);
+}
+for (const [mode, rule] of Object.entries(costs.market.modes)) {
+  if (!modes.has(mode)) fail(`costs.market names unknown mode ${mode}`);
+  if (!(costs.market.reference[rule.series] > 0)) fail(`costs.market has no reference level for ${rule.series}`);
+  if (!(rule.share >= 0 && rule.share <= 1)) fail(`costs.market share for ${mode} must be 0 to 1`);
+}
+
+{
+  const offMap = ([lon, lat]) => !(Math.abs(lon) <= 180 && Math.abs(lat) <= 90);
+  for (const point of submarineCables.landingPoints) {
+    if (offMap(point.at)) fail(`submarineCables.json has an invalid position for ${point.name}`);
+  }
+  for (const cable of submarineCables.cables) {
+    if (cable.paths.some((line) => line.length < 2 || line.some(offMap))) fail(`submarineCables.json has an invalid path for ${cable.name}`);
+    if (cable.landings.some((i) => submarineCables.landingPoints[i] === undefined)) fail(`submarineCables.json gives ${cable.name} an unknown landing point`);
+  }
+}
+
 // borderStatus.json is fetched, so it is checked for the mistakes a feed can
 // make rather than the ones a person can. The load-bearing one is the last: a
 // generated entry that could close a border would let a noisy news week delete
@@ -242,7 +286,7 @@ for (const condition of zoneConditions) {
 // tools/fetchHazards.mjs run rather than hand-curated, but still need to stay
 // internally consistent and in sync with the current edges.
 const HAZARD_KINDS = new Set([
-  "earthquake", "wildfire", "cyclone", "flood", "volcano", "navwarning", "conflict", "ash", "gnss", "weather",
+  "earthquake", "wildfire", "cyclone", "flood", "volcano", "navwarning", "conflict", "ash", "gnss", "weather", "shipattack",
 ]);
 const hazardZoneIds = new Set();
 for (const zone of hazardZones) {

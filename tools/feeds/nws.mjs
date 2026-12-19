@@ -24,9 +24,9 @@ const ZONE_FETCH_CONCURRENCY = 6;
 const BUFFER_KM = 10;
 const RADIUS_RANGE_KM = [15, 300];
 
-const LAND = { kind: "weather", modes: ["truck", "rail"], surchargeUsdPerKm: 2, security: 35 };
-const FLOOD = { kind: "flood", modes: ["truck", "rail"], surchargeUsdPerKm: 3, security: 30 };
-const MARINE = { kind: "weather", modes: ["sea"], surchargeUsdPerKm: 0.5, security: 35 };
+const LAND = { kind: "weather", modes: ["truck", "rail"], surchargeEurPerKm: 1.7, security: 35 };
+const FLOOD = { kind: "flood", modes: ["truck", "rail"], surchargeEurPerKm: 2.6, security: 30 };
+const MARINE = { kind: "weather", modes: ["sea"], surchargeEurPerKm: 0.44, security: 35 };
 
 export const EVENTS = {
   "Blizzard Warning": LAND,
@@ -113,8 +113,8 @@ export async function fetchWeatherZones() {
       label: `${props.event} — ${String(props.areaDesc ?? "").split(";").slice(0, 3).join(";")}`.slice(0, 160),
       security: spec.security,
       access: "hazard",
-      surchargeUsdPerKm: spec.surchargeUsdPerKm,
-      tollUsd: 0,
+      surchargeEurPerKm: spec.surchargeEurPerKm,
+      tollEur: 0,
       hazardKind: spec.kind,
       modes: spec.modes,
       detectedAt: new Date(props.sent ?? props.effective ?? Date.now()).toISOString(),

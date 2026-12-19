@@ -479,9 +479,9 @@ describe("routing engine (real dataset smoke test)", () => {
       destinationId: "alexandria",
       allowedModes: ["sea"],
     });
-    const tollFree = viaSuez.legs.reduce((sum, l) => sum + l.distanceKm * costs.modes.sea.usdPerKm, 0);
+    const tollFree = viaSuez.legs.reduce((sum, l) => sum + l.distanceKm * costs.modes.sea.eurPerKm, 0);
     expect(viaSuez.legs.some((l) => l.zones?.suez_canal)).toBe(true);
-    expect(viaSuez.totalUsd).toBeGreaterThan(tollFree);
+    expect(viaSuez.totalEur).toBeGreaterThan(tollFree);
   });
 
   it("closes the St. Lawrence Seaway in winter and reopens it in summer", () => {
@@ -497,7 +497,7 @@ describe("routing engine (real dataset smoke test)", () => {
     const summer = engine.computeRoutes({ ...request, month: 7 })[0];
     const winter = engine.computeRoutes({ ...request, month: 2 })[0];
     expect(winter.totalHours).toBeGreaterThan(summer.totalHours);
-    expect(winter.totalUsd).toBeCloseTo(summer.totalUsd);
+    expect(winter.totalEur).toBeCloseTo(summer.totalEur);
   });
 
   it("scales cost with consignment size and grounds a load too heavy to fly", () => {
@@ -505,7 +505,7 @@ describe("routing engine (real dataset smoke test)", () => {
     const request = { originId: "shanghai", destinationId: "rotterdam", allowedModes: ["sea", "air"] as Mode[] };
     const single = engine.computeRoutes({ ...request, weightTonnes: 20 })[0];
     const double = engine.computeRoutes({ ...request, weightTonnes: 40 })[0];
-    expect(double.totalUsd).toBeCloseTo(single.totalUsd * 2);
+    expect(double.totalEur).toBeCloseTo(single.totalEur * 2);
     expect(double.totalHours).toBeCloseTo(single.totalHours);
 
     const heavy = engine.computeRoutes({ ...request, weightTonnes: 400 });
@@ -517,7 +517,7 @@ describe("routing engine (real dataset smoke test)", () => {
     const rate = (originId: string, destinationId: string) => {
       const [route] = engine.computeRoutes({ originId, destinationId, allowedModes: ["sea"] });
       const km = route.legs.reduce((sum, l) => sum + l.distanceKm, 0);
-      return route.legs.reduce((sum, l) => sum + l.usd, 0) / km;
+      return route.legs.reduce((sum, l) => sum + l.eur, 0) / km;
     };
     expect(rate("rotterdam", "felixstowe")).toBeGreaterThan(rate("shanghai", "rotterdam"));
   });

@@ -38,9 +38,9 @@ const MARINE = /\b(marine|gale|swell|surf|waves?|sea|coastal|tsunami|storm surge
 const FLOOD = /flood|inundaci|crue|inondation|паводок|наводн|فيضان|洪水|alluvion/i;
 
 const SPECS = {
-  weather: { kind: "weather", modes: ["truck", "rail"], surchargeUsdPerKm: 2, security: 35 },
-  flood: { kind: "flood", modes: ["truck", "rail"], surchargeUsdPerKm: 3, security: 30 },
-  marine: { kind: "weather", modes: ["sea"], surchargeUsdPerKm: 0.5, security: 35 },
+  weather: { kind: "weather", modes: ["truck", "rail"], surchargeEurPerKm: 1.7, security: 35 },
+  flood: { kind: "flood", modes: ["truck", "rail"], surchargeEurPerKm: 2.6, security: 30 },
+  marine: { kind: "weather", modes: ["sea"], surchargeEurPerKm: 0.44, security: 35 },
 };
 
 export function classify(text) {
@@ -131,8 +131,8 @@ export async function fetchWorldWeatherZones() {
           label: `${event} (${item.s >= 4 ? "Extreme" : "Severe"}) — ${String(item.areaDesc ?? "").slice(0, 80)} [${source}]`,
           security: spec.security,
           access: "hazard",
-          surchargeUsdPerKm: spec.surchargeUsdPerKm,
-          tollUsd: 0,
+          surchargeEurPerKm: spec.surchargeEurPerKm,
+          tollEur: 0,
           hazardKind: spec.kind,
           modes: spec.modes,
           detectedAt: new Date(Date.parse(`${item.sent}Z`) || now).toISOString(),

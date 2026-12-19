@@ -10,7 +10,7 @@ import { round3 } from "../lib/sphere.mjs";
 
 const FEED = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson";
 const MIN_MAGNITUDE = 5.5; // below this, unlikely to disrupt a port/airport/rail hub
-const SURCHARGE_USD_PER_KM = 5;
+const SURCHARGE_EUR_PER_KM = 4.4;
 
 const RADIUS_KM = [
   { min: 5.5, max: 6.0, km: 60 },
@@ -38,8 +38,8 @@ export async function fetchEarthquakeZones() {
       label: `M${magnitude.toFixed(1)} earthquake — ${feature.properties.place ?? "location unknown"}`,
       security: 20,
       access: "hazard",
-      surchargeUsdPerKm: SURCHARGE_USD_PER_KM,
-      tollUsd: 0,
+      surchargeEurPerKm: SURCHARGE_EUR_PER_KM,
+      tollEur: 0,
       hazardKind: "earthquake",
       detectedAt: new Date(feature.properties.time).toISOString(),
       center: [round3(lon), round3(lat)],

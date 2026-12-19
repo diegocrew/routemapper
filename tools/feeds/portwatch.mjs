@@ -5,7 +5,7 @@
  * The zones in zones.json price a chokepoint as a constant: Suez costs its toll
  * whether the canal is running normally or at half rate. This measures whether
  * it is running normally, by comparing the last week of transits against the
- * same chokepoint's own trailing median.
+ * same chokepoint's own long-run median.
  *
  * What "below normal" means is genuinely ambiguous, and worth stating rather
  * than dressing up. Panama in the 2023-24 drought was a *capacity* restriction:
@@ -18,81 +18,102 @@
  */
 import { fetchJson } from "../lib/http.mjs";
 
-const SERVICE =
-  "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query";
+export const PORTWATCH_ROOT = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services";
+const SERVICE = `${PORTWATCH_ROOT}/Daily_Chokepoints_Data/FeatureServer/0/query`;
 
 /** PortWatch's chokepoint names, against the zone each one corresponds to. */
-const CHOKEPOINTS = {
+export const CHOKEPOINTS = {
   "Suez Canal": "suez_canal",
   "Panama Canal": "panama_canal",
   "Bab el-Mandeb Strait": "bab_el_mandeb",
   "Strait of Hormuz": "hormuz",
   "Malacca Strait": "malacca",
-  "Bosporus Strait": "black_sea",
+  "Bosporus Strait": "turkish_straits",
   "Taiwan Strait": "taiwan_strait",
+  "Gibraltar Strait": "gibraltar",
+  "Dover Strait": "dover_strait",
+  "Korea Strait": "korea_strait",
+  "Lombok Strait": "lombok_strait",
+  "Cape of Good Hope": "cape_of_good_hope",
+  "Kerch Strait": "azov_sea",
 };
 
 const RECENT_DAYS = 7;
-const BASELINE_DAYS = 180;
+/**
+ * Two years, not six months. Over 180 days a lasting closure becomes its own
+ * baseline: by December 2026 Hormuz had fallen from 85 transits a day to 1, and
+ * a half-year median of 4 read that as "too quiet to judge" — the most
+ * disrupted strait on the planet was the one the model saw nothing wrong with.
+ */
+const BASELINE_DAYS = 730;
+/** How much of the series is kept for the history chart. */
+const HISTORY_DAYS = 180;
 /** Below this share of its own median, a chokepoint is not operating normally. */
 const DISRUPTED_BELOW = 0.8;
 /** However bad the ratio looks, one chokepoint should not triple a voyage on its own. */
 const MAX_DELAY_FACTOR = 2;
-/**
- * A chokepoint this quiet cannot support a ratio worth acting on: at three
- * transits a day, one ship either way reads as a 33% collapse. Hormuz produced
- * exactly that on `n_cargo`, which counts only non-tanker cargo and so sees
- * almost nothing of a strait that is overwhelmingly tankers — hence `n_total`
- * below, and this floor for the genuinely quiet ones.
- */
+/** A chokepoint this quiet cannot support a ratio: at three a day, one ship either way reads as a 33% collapse. */
 const MIN_BASELINE_TRANSITS = 10;
+/** PortWatch runs about a week behind; well past that, a reading says nothing about now. */
+const MAX_READING_AGE_DAYS = 21;
+const DAY_MS = 86_400_000;
 
 const median = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted.length === 0 ? 0 : sorted[sorted.length >> 1];
 };
 
-export async function fetchChokepointConditions() {
+/** ArcGIS reports most failures as HTTP 200 with an `error` body. */
+export async function queryPortWatch(url, params) {
+  const body = await fetchJson(`${url}?${new URLSearchParams({ f: "json", ...params })}`, { attempts: 2 });
+  if (body.error) throw new Error(`query rejected: ${JSON.stringify(body.error).slice(0, 120)}`);
+  return (body.features ?? []).map((f) => f.attributes);
+}
+
+async function readChokepoint(name, zoneId) {
+  const rows = await queryPortWatch(SERVICE, {
+    where: `portname='${name.replace(/'/g, "''")}'`,
+    outFields: "date,n_total",
+    orderByFields: "date DESC",
+    resultRecordCount: String(BASELINE_DAYS),
+  });
+  const series = rows.filter((r) => Number.isFinite(r.n_total));
+  if (series.length < RECENT_DAYS * 3) throw new Error(`only ${series.length} days returned`);
+  const counts = series.map((r) => r.n_total);
+  return {
+    zoneId,
+    name,
+    /** Last day covered, which is what freshness is judged on — not when we asked. */
+    asOf: series[0].date,
+    recent: median(counts.slice(0, RECENT_DAYS)),
+    baseline: median(counts),
+    /** Oldest first, one value per day, ending at `asOf`. */
+    daily: counts.slice(0, HISTORY_DAYS).reverse(),
+  };
+}
+
+/**
+ * Every chokepoint's reading. One that cannot be fetched keeps its previous
+ * record, whose `asOf` goes on ageing, so a dead feed shows as old data rather
+ * than as a strait with no traffic.
+ */
+export async function fetchChokepointReadings(previous = []) {
+  const readings = await Promise.all(
+    Object.entries(CHOKEPOINTS).map(([name, zoneId]) =>
+      readChokepoint(name, zoneId).catch((error) => {
+        console.error(`PortWatch: ${name} unavailable: ${error.message}`);
+        return previous.find((r) => r.zoneId === zoneId);
+      }),
+    ),
+  );
+  return readings.filter((r) => r !== undefined);
+}
+
+export function chokepointConditions(readings, now = new Date()) {
   const conditions = [];
-  const detectedAt = new Date().toISOString();
-
-  for (const [portname, zoneId] of Object.entries(CHOKEPOINTS)) {
-    const query = new URLSearchParams({
-      f: "json",
-      where: `portname='${portname.replace(/'/g, "''")}'`,
-      outFields: "date,n_total",
-      orderByFields: "date DESC",
-      resultRecordCount: String(BASELINE_DAYS),
-    });
-
-    let body;
-    try {
-      body = await fetchJson(`${SERVICE}?${query}`, { attempts: 2 });
-    } catch (error) {
-      console.error(`PortWatch: ${portname} unavailable: ${error.message}`);
-      continue;
-    }
-    if (body.error) {
-      console.error(`PortWatch: ${portname} query rejected: ${JSON.stringify(body.error).slice(0, 120)}`);
-      continue;
-    }
-
-    // Newest first, so the head is the recent window and the whole run is the
-    // baseline. A chokepoint compared only against the last month would call a
-    // months-long diversion the new normal and stop flagging it.
-    const series = (body.features ?? []).map((f) => Number(f.attributes.n_total)).filter(Number.isFinite);
-    if (series.length < RECENT_DAYS * 3) {
-      console.error(`PortWatch: ${portname} returned only ${series.length} days, skipping.`);
-      continue;
-    }
-
-    const recent = median(series.slice(0, RECENT_DAYS));
-    const baseline = median(series);
-    if (baseline < MIN_BASELINE_TRANSITS) {
-      console.error(`PortWatch: ${portname} baseline is only ${baseline}/day, too quiet to read a ratio from.`);
-      continue;
-    }
-
+  for (const { zoneId, name, asOf, recent, baseline } of readings) {
+    if (baseline < MIN_BASELINE_TRANSITS) continue;
+    if (now.getTime() - Date.parse(asOf) > MAX_READING_AGE_DAYS * DAY_MS) continue;
     const share = recent / baseline;
     if (share >= DISRUPTED_BELOW) continue;
 
@@ -102,13 +123,12 @@ export async function fetchChokepointConditions() {
       zoneId,
       delayFactor,
       label:
-        `${portname}: ${recent} transits/day against a ${baseline}/day baseline ` +
+        `${name}: ${recent} transits/day against a ${baseline}/day two-year median ` +
         `(${Math.round((1 - share) * 100)}% below normal)`,
       source: "IMF PortWatch",
-      detectedAt,
+      detectedAt: now.toISOString(),
     });
   }
-
-  console.log(`PortWatch: ${conditions.length} of ${Object.keys(CHOKEPOINTS).length} chokepoints below normal.`);
+  console.log(`PortWatch: ${conditions.length} of ${readings.length} chokepoints below normal.`);
   return conditions;
 }

@@ -4,8 +4,10 @@ import { ControlPanel } from "./ui/ControlPanel";
 import { MapLegend } from "./ui/MapLegend";
 import { createRouteEngine } from "./engine/pathfinder";
 import { resolveCargo } from "./engine/cargo";
+import { applyMarketRates, marketFactors, marketSeries } from "./engine/marketRates";
 import { SECURITY_ALERT_THRESHOLD } from "./engine/indices";
 import type { CargoClass, CargoHandlingConfig, CostsConfig, GeoNode, BaseEdge, Mode, RouteOption } from "./engine/types";
+import { createFormat, FormatContext, loadSettings, saveSettings, type Settings } from "./ui/settings";
 import nodesData from "./data/nodes.json";
 import militaryBasesData from "./data/militaryBases.json";
 import edgesData from "./data/edges.json";
@@ -15,7 +17,9 @@ import "./App.css";
 // Hand-curated hubs plus every military installation imported from Wikidata by tools/fetchMilitaryBases.mjs.
 const nodes = [...(nodesData as GeoNode[]), ...(militaryBasesData as GeoNode[])];
 const edges = edgesData as BaseEdge[];
-const costs = costsData as CostsConfig;
+const baseCosts = costsData as CostsConfig;
+const marketNow = marketFactors(baseCosts.market, marketSeries, Date.now());
+const costs = applyMarketRates(baseCosts, marketNow);
 const ALL_MODES: Mode[] = ["sea", "air", "rail", "truck"];
 
 const handlingLabel = (cfg: CargoHandlingConfig, cargoClass: CargoClass) =>
@@ -23,6 +27,14 @@ const handlingLabel = (cfg: CargoHandlingConfig, cargoClass: CargoClass) =>
 
 function App() {
   const engine = useMemo(() => createRouteEngine(nodes, edges, costs), []);
+
+  // Display only: the engine always works in euros, kilometres and tonnes.
+  const [settings, setSettings] = useState<Settings>(loadSettings);
+  const format = useMemo(() => createFormat(settings), [settings]);
+  const changeSettings = (next: Settings) => {
+    setSettings(next);
+    saveSettings(next);
+  };
 
   const [originId, setOriginIdRaw] = useState<string | null>(null);
   const [destinationId, setDestinationIdRaw] = useState<string | null>(null);
@@ -43,6 +55,8 @@ function App() {
   const [hiddenHazardKinds, setHiddenHazardKinds] = useState<string[]>(["wildfire"]);
   const toggleHazardKind = (kind: string) =>
     setHiddenHazardKinds((prev) => (prev.includes(kind) ? prev.filter((k) => k !== kind) : [...prev, kind]));
+  // Off until asked for: the geometry is only downloaded the first time it is shown.
+  const [showCables, setShowCables] = useState(false);
   // Civilian cargo can't be routed to a military site at all, so for the
   // default load the installations are a thousand-odd red dots over the trunk
   // network that nothing can use. Switching cargo class resets this to what
@@ -178,6 +192,7 @@ function App() {
   };
 
   return (
+    <FormatContext value={format}>
     <div className="app">
       <MapView
         nodes={nodes}
@@ -187,6 +202,7 @@ function App() {
         route={selectedRoute}
         hiddenHazardKinds={hiddenHazardKinds}
         showMilitary={showMilitary}
+        showCables={showCables}
         onSelectNode={setSelectedNodeId}
       />
       <MapLegend
@@ -194,8 +210,14 @@ function App() {
         onToggleMilitary={() => setShowMilitary((prev) => !prev)}
         hiddenHazardKinds={hiddenHazardKinds}
         onToggleHazardKind={toggleHazardKind}
+        showCables={showCables}
+        onToggleCables={() => setShowCables((prev) => !prev)}
       />
       <ControlPanel
+        settings={settings}
+        onSettingsChange={changeSettings}
+        marketFactors={marketNow}
+        marketReference={baseCosts.market.reference.label}
         nodes={nodes}
         pickerNodes={pickerNodes}
         originId={originId}
@@ -274,6 +296,7 @@ function App() {
         }}
       />
     </div>
+    </FormatContext>
   );
 }
 

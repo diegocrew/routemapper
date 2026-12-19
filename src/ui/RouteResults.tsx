@@ -1,8 +1,11 @@
 import { useState } from "react";
 import type { RouteOption } from "../engine/types";
 import { SECURITY_ALERT_THRESHOLD } from "../engine/indices";
+import { corridorFor } from "../engine/corridors";
+import { gaugeLabel } from "../engine/railGauge";
 import { MODE_COLORS, MODE_LABELS } from "../map/modeStyle";
-import { roundedLegUsd } from "./legRounding";
+import { roundedLegPrices } from "./legRounding";
+import { useFormat } from "./settings";
 
 interface RouteResultsProps {
   options: RouteOption[];
@@ -14,10 +17,6 @@ interface RouteResultsProps {
   saferAvailable: boolean;
   safetyRequested: boolean;
   onRequestSafer: () => void;
-}
-
-function formatUsd(usd: number): string {
-  return `$${Math.round(usd).toLocaleString()}`;
 }
 
 function formatHours(hours: number): string {
@@ -37,10 +36,28 @@ function securityTone(score: number): string {
   return "good";
 }
 
+/** The monitored chokepoints a route passes through, with their current status. */
+function RouteCorridors({ route }: { route: RouteOption }) {
+  const ids = new Set(route.legs.flatMap((leg) => Object.keys(leg.zones ?? {})));
+  const crossed = [...ids].map(corridorFor).filter((c) => c !== undefined);
+  if (crossed.length === 0) return null;
+  return (
+    <div className="route-corridors">
+      {crossed.map((c) => (
+        <span key={c.zoneId} className={`corridor-status corridor-${c.status}`}>
+          {c.name}: {c.status} {c.disruption}/100, war risk {c.warRisk}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function LegDetail({ opt, index, nodeName }: { opt: RouteOption; index: number; nodeName: (id: string) => string }) {
+  const format = useFormat();
   const leg = opt.legs[index];
-  const usd = roundedLegUsd(opt.legs.map((l) => l.usd));
-  const runningUsd = usd.slice(0, index + 1).reduce((sum, v) => sum + v, 0);
+  // Converted before rounding, so the legs still add up to the total in the currency shown.
+  const prices = roundedLegPrices(opt.legs.map((l) => format.toCurrency(l.eur)));
+  const runningPrice = prices.slice(0, index + 1).reduce((sum, v) => sum + v, 0);
   const runningHours = opt.legs.slice(0, index + 1).reduce((sum, l) => sum + l.hours, 0);
   const last = index === opt.legs.length - 1;
   return (
@@ -51,13 +68,13 @@ function LegDetail({ opt, index, nodeName }: { opt: RouteOption; index: number; 
       </div>
       <div className="leg-detail-figures">
         <span>{MODE_LABELS[leg.mode]}</span>
-        <span>{Math.round(leg.distanceKm).toLocaleString()} km</span>
+        <span>{format.distance(leg.distanceKm)}</span>
         <span>{formatLegHours(leg.hours)}</span>
-        <span className="leg-detail-usd">${usd[index].toLocaleString()}</span>
+        <span className="leg-detail-price">{format.price(prices[index])}</span>
       </div>
       <div className="leg-detail-running">
-        {last ? "Route total" : "Running total"}: ${runningUsd.toLocaleString()} · {formatHours(runningHours)}
-        {leg.breakOfGauge && ` · gauge change ${leg.breakOfGauge[0]}→${leg.breakOfGauge[1]} mm`}
+        {last ? "Route total" : "Running total"}: {format.price(runningPrice)} · {formatHours(runningHours)}
+        {leg.breakOfGauge && ` · gauge change ${format.text(gaugeLabel(leg.breakOfGauge))}`}
         {leg.borderDelay && ` · ${leg.borderDelay}`}
       </div>
     </div>
@@ -74,6 +91,7 @@ export function RouteResults({
   safetyRequested,
   onRequestSafer,
 }: RouteResultsProps) {
+  const format = useFormat();
   const [hovered, setHovered] = useState<{ key: string; index: number } | null>(null);
   if (options.length === 0) {
     return (
@@ -97,7 +115,7 @@ export function RouteResults({
         >
           <div className="route-card-header">
             <span className="route-card-title">{opt.label}</span>
-            <span className="route-card-price">{formatUsd(opt.totalUsd)}</span>
+            <span className="route-card-price">{format.price(format.toCurrency(opt.totalEur))}</span>
           </div>
           <div className="route-card-meta">
             <span>{formatHours(opt.totalHours)}</span>
@@ -129,26 +147,27 @@ export function RouteResults({
           {hovered?.key === opt.key && hovered.index < opt.legs.length && (
             <LegDetail opt={opt} index={hovered.index} nodeName={nodeName} />
           )}
+          <RouteCorridors route={opt} />
           {opt.zoneLabels.length > 0 && (
-            <div className="route-card-zones">crosses {opt.zoneLabels.join(" · ")}</div>
+            <div className="route-card-zones">crosses {opt.zoneLabels.map(format.text).join(" · ")}</div>
           )}
           {opt.transshipments.length > 0 && (
             <div className="route-card-transship">
-              break of gauge — transship at {opt.transshipments.join(" · ")}
+              break of gauge — transship at {format.text(opt.transshipments.join(" · "))}
             </div>
           )}
           {opt.borderDelays.length > 0 && (
             <div className="route-card-transship">{opt.borderDelays.join(" · ")}</div>
           )}
           {opt.conditions.length > 0 && (
-            <div className="route-card-transship">{opt.conditions.join(" · ")}</div>
+            <div className="route-card-transship">{format.text(opt.conditions.join(" · "))}</div>
           )}
           {opt.hazardWarnings.length > 0 && (
-            <div className="route-card-hazard">⚠ {opt.hazardWarnings.join(" · ")}</div>
+            <div className="route-card-hazard">⚠ {opt.hazardWarnings.map(format.text).join(" · ")}</div>
           )}
           {opt.clearedHazards.length > 0 && (
             <div className="route-card-cleared">
-              forecast to clear before arrival: {opt.clearedHazards.join(" · ")}
+              forecast to clear before arrival: {opt.clearedHazards.map(format.text).join(" · ")}
             </div>
           )}
         </button>

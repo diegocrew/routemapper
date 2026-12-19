@@ -6,6 +6,11 @@ import { RouteResults } from "./RouteResults";
 import { RouteStopsDetail } from "./RouteStopsDetail";
 import { CityDetails } from "./CityDetails";
 import { FeedStatus } from "./FeedStatus";
+import { CorridorPanel } from "./CorridorPanel";
+import { MarketRates } from "./MarketRates";
+import { SettingsPanel } from "./SettingsPanel";
+import { useFormat, type Settings } from "./settings";
+import type { MarketFactor } from "../engine/marketRates";
 import { MODE_COLORS, MODE_LABELS } from "../map/modeStyle";
 
 const ALL_MODES: Mode[] = ["sea", "air", "rail", "truck"];
@@ -52,6 +57,10 @@ interface HandlingOption {
 }
 
 interface ControlPanelProps {
+  settings: Settings;
+  onSettingsChange: (settings: Settings) => void;
+  marketFactors: Partial<Record<Mode, MarketFactor>>;
+  marketReference: string;
   nodes: GeoNode[];
   /** What the From/To pickers offer — `nodes` minus anything the current cargo can't be routed to. Lookups still use `nodes`, so an existing stop keeps its name. */
   pickerNodes: GeoNode[];
@@ -95,6 +104,10 @@ interface ControlPanelProps {
 }
 
 export function ControlPanel({
+  settings,
+  onSettingsChange,
+  marketFactors,
+  marketReference,
   nodes,
   pickerNodes,
   originId,
@@ -135,6 +148,7 @@ export function ControlPanel({
   onSetDestinationFromDetails,
   onAddWaypointFromDetails,
 }: ControlPanelProps) {
+  const format = useFormat();
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const selectedNode = selectedNodeId ? byId.get(selectedNodeId) : undefined;
 
@@ -144,7 +158,12 @@ export function ControlPanel({
         <h1>Route Mapper</h1>
         <p className="subtitle">Multi-modal cargo route planning</p>
       </div>
-      <FeedStatus />
+      <div className="info-sections">
+        <FeedStatus />
+        <CorridorPanel />
+        <MarketRates factors={marketFactors} referenceLabel={marketReference} />
+        <SettingsPanel settings={settings} onChange={onSettingsChange} />
+      </div>
 
       <NodePicker label="From" nodes={pickerNodes} value={originId} onChange={onSetOrigin} disabledId={destinationId} />
       <NodePicker label="To" nodes={pickerNodes} value={destinationId} onChange={onSetDestination} disabledId={originId} />
@@ -244,14 +263,14 @@ export function ControlPanel({
           />
         </label>
         <label className="field">
-          <span className="field-label">Weight (t)</span>
+          <span className="field-label">Weight ({format.weightUnit})</span>
           <input
             type="number"
             min={1}
-            max={5000}
-            step={1}
-            value={weightTonnes}
-            onChange={(e) => onWeightChange(Math.max(1, Number(e.target.value) || 1))}
+            max={format.weight(5000)}
+            step="any"
+            value={format.weight(weightTonnes)}
+            onChange={(e) => onWeightChange(format.toTonnes(Math.max(1, Number(e.target.value) || 1)))}
           />
         </label>
       </div>
