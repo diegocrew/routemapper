@@ -339,6 +339,9 @@ their published windows. `feedStatus.json` records per-source last-success times
 and current/partial/stale/unavailable status; the panel also checks expiry against the
 current clock. Missing coverage is unavailable, not evidence of safe conditions.
 Freshness starts as unverified until the first run of the updated pipeline.
+A feed with no successful refresh for three days gets a GitHub issue, opened by
+the hazards workflow and closed when the feed is back
+(`tools/reportOutages.mjs`).
 This status covers the hazard sources in the table above, not conflict,
 border, country-risk or corridor-condition freshness.
 
@@ -564,7 +567,8 @@ Setup required once per repo: add a `NASA` secret (a FIRMS `MAP_KEY`, free from
 https://firms.modaps.eosdis.nasa.gov/api/map_key/) under Settings → Secrets →
 Actions. Also add `UCDP` for the daily conflict job and `RELIEFWEB_APPNAME` for
 reported border disruption. Repository policy must permit the workflows'
-declared `contents: write` permission so refresh jobs can push their commits.
+declared `contents: write` permission so refresh jobs can push their commits, and
+`issues: write` for the hazards workflow's outage notices.
 Successful refresh completion triggers `deploy.yml` through `workflow_run`;
 bot pushes made with `GITHUB_TOKEN` do not themselves trigger push workflows.
 FIRMS has no working keyless tier. Without its secret, other sources still
@@ -687,17 +691,17 @@ merge; that repository setting is not configured by these files.
 
 The browser smoke test records first contentful paint, map-ready time, long
 tasks and asset transfer sizes in `test-results/*/startup.json`. A local
-production-build run on 2026-09-10 measured roughly 0.7 s first contentful paint,
-2.5-2.9 s map readiness and 1.7-1.8 s total long-task time, with the longest task
-around 0.4 s. This used headless Chromium in WSL with software WebGL and local
+production-build run on 2026-12-21 measured roughly 0.6 s first contentful paint,
+1.9-2.4 s map readiness and 1.3-1.6 s total long-task time, with the longest task
+around 0.4 s. Building the route engine took about 0.2 s of that (`engineMs`), so
+most of the start-up work is the map's. This used headless Chromium in WSL with software WebGL and local
 asset delivery. Mobile is viewport/touch emulation, not a throttled physical
 phone. These are observations, not performance budgets or field measurements.
 
-The main bundle is about 4.16 MB minified / 775 kB gzipped, excluding worker
-files and external map tiles. Both payload and main-thread work matter. A next
-profiling pass should isolate engine construction from map initialization before
-moving route computation into a worker or splitting data downloads. No speculative
-startup rewrite is included in the current changes.
+The main bundle was about 4.65 MB minified / 840 kB gzipped on 2026-12-21,
+excluding worker files, the undersea cables (loaded on demand) and external map
+tiles. It moves with every hazard refresh. `npm run check:bundle` fails pull
+requests above 925 kB gzipped.
 
 ## Known limitations
 
@@ -707,14 +711,14 @@ economic and security indices, the zone surcharges and the break-of-gauge
 penalty are all curated estimates rather than sourced figures.
 
 **Few hazards reach air legs.** Air legs are generated at runtime and there are
-~109k of them, far too many to sample against thousands of moving hazard
+~119k of them, far too many to sample against thousands of moving hazard
 circles, so only zones explicitly scoped to `air` — volcanic ash — are tagged
 onto them, by rebuilding the mesh offline (`tools/lib/tagAirLegs.mjs`).
 Restricted airspace is modelled via its own offline pass (`airEdgeZones.json`),
 but a cyclone closing an airport or a wildfire under a flight path does not
 affect air legs.
 
-**The air network is a full mesh, O(n²).** 457 curated hubs produce ~104k air
+**The air network is a full mesh, O(n²).** ~490 curated hubs produce ~119k air
 edges; 2,000 would produce ~2M, rebuilt on every graph build. Adding curated
 nodes is cheap for every other mode and quadratic for this one. Imported
 installations already avoid it by attaching as spokes; scaling the curated set
@@ -752,10 +756,10 @@ reporting drift in `feedStatus.json`. Pakistan is modelled as the whole country
 although its bulletin covers only Baluchistan and Khyber Pakhtunkhwa, since the
 tagger works from country outlines.
 
-**Everything ships to the browser.** The main JavaScript bundle is around
-4.16 MB, about 775 kB gzipped, plus map workers and external tiles. Every data
+**Everything ships to the browser.** The size of the main JavaScript bundle is
+under startup measurements above; map workers and external tiles come on top. Every data
 layer adds to first load. Engine construction and map initialization also do
-meaningful main-thread work; see the startup measurements above.
+meaningful main-thread work.
 
 **No accounts, saved routes, or mobile app.**
 

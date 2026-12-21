@@ -26,6 +26,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run check:bundle
       # After npm ci, which empties node_modules. The outlines are a few public files that hardly ever change.
       - uses: actions/cache@v4
         with:

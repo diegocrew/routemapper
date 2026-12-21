@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: data-refresh
@@ -53,3 +54,9 @@ jobs:
           else
             echo "No hazard changes this run."
           fi
+      # A notice, not part of the data: failing to file one must not fail the refresh.
+      - name: Report feeds that have been down for days
+        run: node tools/reportOutages.mjs
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}

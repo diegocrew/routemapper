@@ -26,7 +26,13 @@ const handlingLabel = (cfg: CargoHandlingConfig, cargoClass: CargoClass) =>
   (cargoClass === "military" && cfg.militaryLabel) || cfg.label;
 
 function App() {
-  const engine = useMemo(() => createRouteEngine(nodes, edges, costs), []);
+  const engine = useMemo(() => {
+    // Read by the browser test, to tell engine start-up apart from the map's.
+    const start = performance.now();
+    const built = createRouteEngine(nodes, edges, costs);
+    performance.measure("route-engine", { start });
+    return built;
+  }, []);
 
   // Display only: the engine always works in euros, kilometres and tonnes.
   const [settings, setSettings] = useState<Settings>(loadSettings);

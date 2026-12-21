@@ -28,6 +28,7 @@
     "probe:ucdp": "node tools/probeUcdp.mjs",
     "fetch:military-bases": "node tools/fetchMilitaryBases.mjs",
     "check:sea-routes": "node tools/checkSeaRoutes.cjs",
+    "check:bundle": "node tools/checkBundle.mjs",
     "validate:data": "node tools/validateData.mjs",
     "audit:geography": "node tools/auditGeography.mjs",
     "check:geography": "node tools/auditGeography.mjs --check",
