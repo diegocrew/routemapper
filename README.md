@@ -312,7 +312,8 @@ failed fetch, not a quiet day. That rule exists because FIRMS reported `ok`
 with zero fires for a month after Suomi-NPP was retired. A failure keeps its
 reason in `feedStatus.json` (`error`), and the map legend shows **FAIL** in
 place of a zero whenever any feed behind that hazard type cannot vouch for it —
-a zero is only shown when every feed answered.
+a zero is only shown when every feed answered. A count above zero gets a ⚠ when
+one of its feeds failed or was only partly read, since it may be too low.
 
 The same run also checks hand-curated data against an authoritative list:
 `feedStatus.json`'s `checks` compares the EASA Conflict Zone Information
@@ -324,12 +325,16 @@ tagged. A successful response replaces only that source's previous observations;
 a successful empty response clears them. A failed fetch, malformed response, or
 missing FIRMS key retains that source's last-known zones for at most 24 hours
 after its last successful refresh, never beyond an existing forecast expiry.
-Repeated failures do not extend retention. Undated legacy data cannot be retained
+Repeated failures do not extend retention. JTWC publishes one bulletin per storm,
+so one that cannot be read costs only that storm: its last-known zones are kept
+under the same limit, the other storms refresh, and the source reports
+`partial`. Its formation alerts, for disturbances that are not cyclones yet, are
+skipped. Undated legacy data cannot be retained
 without a known successful refresh; migration falls back to `detectedAt`.
 
 New non-forecast observations receive a 24-hour validity window. Forecasts keep
 their published windows. `feedStatus.json` records per-source last-success times
-and current/stale/unavailable status; the panel also checks expiry against the
+and current/partial/stale/unavailable status; the panel also checks expiry against the
 current clock. Missing coverage is unavailable, not evidence of safe conditions.
 Freshness starts as unverified until the first run of the updated pipeline.
 This status covers the hazard sources in the table above, not conflict,

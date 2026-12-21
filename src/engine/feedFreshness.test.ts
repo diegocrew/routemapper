@@ -17,6 +17,15 @@ it("distinguishes retained observations from unavailable data", () => {
   expect(sourceFreshness({ ...source, status: "stale", retainedZones: 2 }, now)).toBe("stale");
   expect(sourceFreshness({ ...source, status: "unavailable" }, now)).toBe("unavailable");
 });
+it("reports a partly read feed as partial, and as unable to vouch for its count", () => {
+  const now = Date.parse("2026-09-10T12:00:00Z");
+  const partial = { ...source, id: "jtwc", label: "JTWC", status: "partial" as const, error: "sh0227: Unreadable JTWC warning" };
+  expect(sourceFreshness(partial, now)).toBe("partial");
+  expect(sourceFreshness(partial, Date.parse(source.expiresAt!))).toBe("unavailable");
+  const data = { updatedAt: null, sources: [partial, { ...source, id: "nhc", label: "NOAA NHC" }] };
+  expect(failingSourcesFor("cyclone", data, now)).toEqual([{ id: "jtwc", label: "JTWC", reason: "sh0227: Unreadable JTWC warning" }]);
+});
+
 it("names the feeds that cannot vouch for a hazard kind's count", () => {
   const now = Date.parse("2026-09-10T12:00:00Z");
   const data = {

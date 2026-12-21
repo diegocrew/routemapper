@@ -117,10 +117,12 @@ export function MapLegend({ showMilitary, onToggleMilitary, hiddenHazardKinds, o
             const count = hazardCounts[r.kind] ?? 0;
             // A zero is only "none right now" if every feed behind it answered.
             // Otherwise it is unknown, and says so instead of looking like calm.
-            const failing = count === 0 ? failingSourcesFor(r.kind, feedStatus, Date.now()) : [];
-            const failed = failing.length > 0;
-            const title = failed
-              ? `${r.label} — no data: ${failing.map((f) => `${f.label}: ${f.reason}`).join("; ")}`
+            // Any other count with a failing feed is real but may be incomplete.
+            const failing = failingSourcesFor(r.kind, feedStatus, Date.now());
+            const failed = count === 0 && failing.length > 0;
+            const incomplete = count > 0 && failing.length > 0;
+            const title = failing.length > 0
+              ? `${r.label} — ${failed ? "no data" : "may be incomplete"}: ${failing.map((f) => `${f.label}: ${f.reason}`).join("; ")}`
               : `${r.label} — ${r.effect}`;
             const shown = !hiddenHazardKinds.includes(r.kind);
             return (
@@ -144,7 +146,7 @@ export function MapLegend({ showMilitary, onToggleMilitary, hiddenHazardKinds, o
                 {failed ? (
                   <span className="map-legend-count map-legend-count-failed">FAIL</span>
                 ) : (
-                  <span className="map-legend-count">{count}</span>
+                  <span className={`map-legend-count ${incomplete ? "map-legend-count-failed" : ""}`}>{incomplete ? "⚠ " : ""}{count}</span>
                 )}
               </div>
             );
