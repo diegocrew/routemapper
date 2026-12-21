@@ -39,8 +39,12 @@ const KM_PER_DEG_LAT = 111.32;
 /** Cell size of the zone lookup grid, comfortably wider than the largest hazard radius. */
 const CELL_DEG = 10;
 
+const LON_CELLS = 360 / CELL_DEG;
+/** Longitude column, the same one whichever side of the date line it is counted from. */
+const lonCell = (index: number): number => ((index % LON_CELLS) + LON_CELLS) % LON_CELLS;
+
 const cellKey = (lon: number, lat: number): number =>
-  Math.floor(lon / CELL_DEG) * 1000 + Math.floor(lat / CELL_DEG);
+  lonCell(Math.floor(lon / CELL_DEG)) * 1000 + Math.floor(lat / CELL_DEG);
 
 export function zoneContains(zone: Zone, lon: number, lat: number): boolean {
   if (zone.center && zone.radiusKm !== undefined) {
@@ -81,11 +85,14 @@ function buildGrid(zones: Zone[]): Map<number, Zone[]> {
   const grid = new Map<number, Zone[]>();
   for (const zone of zones) {
     const [minLon, minLat, maxLon, maxLat] = boundingBox(zone);
-    // A box spanning more than half the world is either genuinely global or wrapped across the antimeridian; index it across all longitudes rather than guessing which.
+    // A box spanning more than half the world is either genuinely global or a ring drawn across the antimeridian; index it across all longitudes rather than guessing which.
+    // A circle that crosses it runs on past 180, and its columns wrap round to the other side.
     const wraps = maxLon - minLon > 180;
     const lonStart = Math.floor((wraps ? -180 : minLon) / CELL_DEG);
     const lonEnd = Math.floor((wraps ? 180 : maxLon) / CELL_DEG);
-    for (let lon = lonStart; lon <= lonEnd; lon++) {
+    const columns = new Set<number>();
+    for (let lon = lonStart; lon <= lonEnd; lon++) columns.add(lonCell(lon));
+    for (const lon of columns) {
       for (let lat = Math.floor(minLat / CELL_DEG); lat <= Math.floor(maxLat / CELL_DEG); lat++) {
         const key = lon * 1000 + lat;
         const bucket = grid.get(key);

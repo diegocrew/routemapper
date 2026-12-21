@@ -23,7 +23,7 @@
  * typically lists thousands. An empty list is an outage, not a calm planet.
  */
 import { fetchJson, fetchText } from "../lib/http.mjs";
-import { haversineKm, round3 } from "../lib/sphere.mjs";
+import { boxLon, haversineKm, round3 } from "../lib/sphere.mjs";
 
 const LIST = "https://severeweather.wmo.int/json/wmo_all.json";
 const CAP_BASE = "https://severeweather.wmo.int/v2/cap-alerts";
@@ -101,7 +101,7 @@ const MAX_AREAS_PER_WARNING = 25;
 function circleAround(points) {
   const lats = points.map((p) => p.lat);
   const lons = points.map((p) => p.lon);
-  const center = { lat: (Math.min(...lats) + Math.max(...lats)) / 2, lon: (Math.min(...lons) + Math.max(...lons)) / 2 };
+  const center = { lat: (Math.min(...lats) + Math.max(...lats)) / 2, lon: boxLon(lons) };
   const spreadKm = Math.max(0, ...points.map((p) => haversineKm(p, center)));
   return { center, radiusKm: Math.min(RADIUS_RANGE_KM[1], Math.max(RADIUS_RANGE_KM[0], spreadKm + BUFFER_KM)) };
 }

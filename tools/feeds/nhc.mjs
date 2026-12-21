@@ -8,7 +8,7 @@
  * flagged `forecast: true`.
  */
 import { fetchJson } from "../lib/http.mjs";
-import { destinationPoint, round3 } from "../lib/sphere.mjs";
+import { destinationPoint, round3, wrapLon } from "../lib/sphere.mjs";
 import { TYPES as GDACS_TYPES } from "./gdacs.mjs";
 
 const FEED = "https://www.nhc.noaa.gov/CurrentStorms.json";
@@ -63,7 +63,7 @@ export async function fetchStormZones() {
         // The last step ends because the track does, not because the storm does.
         ...(index + 1 < FORECAST_STEPS_H.length ? { endsByForecast: true } : {}),
         ...(leadH > 0 ? { forecast: true } : {}),
-        center: [round3(point.lon), round3(point.lat)],
+        center: [round3(wrapLon(point.lon)), round3(point.lat)],
         radiusKm: Math.round(baseKm + leadH * SPREAD_KM_PER_H),
       });
     });

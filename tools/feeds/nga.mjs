@@ -8,7 +8,7 @@
  * rather than turned into one implausible circle.
  */
 import { fetchJson } from "../lib/http.mjs";
-import { haversineKm, round3 } from "../lib/sphere.mjs";
+import { haversineKm, round3, meanLon } from "../lib/sphere.mjs";
 
 const FEED = "https://msi.nga.mil/api/publications/broadcast-warn?output=json&status=A";
 const HAZARD_TERMS =
@@ -54,7 +54,7 @@ export async function fetchNavWarningZones() {
     if (points.length === 0) continue;
     const center = {
       lat: points.reduce((s, p) => s + p.lat, 0) / points.length,
-      lon: points.reduce((s, p) => s + p.lon, 0) / points.length,
+      lon: meanLon(points.map((p) => p.lon)),
     };
     const spreadKm = Math.max(0, ...points.map((p) => haversineKm(p, center)));
     if (spreadKm > MAX_SPREAD_KM) continue;
