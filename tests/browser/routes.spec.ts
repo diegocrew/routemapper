@@ -17,6 +17,7 @@ test("plans, selects and edits routes without losing the map", async ({ page }, 
   await expect(page.locator(".maplibregl-ctrl-terrain")).toBeVisible();
   const startup = await page.evaluate(() => ({
     readyMs: performance.now(),
+    engineMs: performance.getEntriesByName("route-engine").map((entry) => entry.duration),
     navigation: performance.getEntriesByType("navigation").map((entry) => entry.toJSON()),
     paint: performance.getEntriesByType("paint").map((entry) => entry.toJSON()),
     longTasks: (window as unknown as { routeMapperLongTasks: number[] }).routeMapperLongTasks,

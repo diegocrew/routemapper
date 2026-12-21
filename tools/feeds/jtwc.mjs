@@ -30,6 +30,14 @@ function resolveDtg(dtg, now) {
 const POSITION = String.raw`(\d{6})Z\s*---\s*(?:NEAR\s*)?(\d+(?:\.\d+)?)([NS])\s+(\d+(?:\.\d+)?)([EW])`;
 const WIND = String.raw`MAX SUSTAINED WINDS\s*-\s*(\d+)\s*KT`;
 
+/**
+ * The feed also carries Tropical Cyclone Formation Alerts: a disturbance that
+ * may become a cyclone, with no warning number, position block or forecast.
+ * One of those is not a storm and not a fault. Only the subject line decides,
+ * since a real warning's remarks can mention an earlier alert.
+ */
+export const isFormationAlert = (text) => /SUBJ\/[^/]*FORMATION\s+ALERT/i.test(text);
+
 /** One bulletin: the storm's name, where it is, and where it is forecast to be. */
 export function parseJtwcWarning(text, now) {
   const name = /SUBJ\/(.+?)\s+WARNING NR/i.exec(text)?.[1].trim();
@@ -61,10 +69,23 @@ export async function fetchJtwcZones(now = new Date()) {
   // ep/cp storms are NHC's and arrive through nhc.mjs.
   const ids = [...new Set([...rss.matchAll(/products\/((?:wp|io|sh)\d{4})web\.txt/gi)].map(([, id]) => id.toLowerCase()))];
 
-  const storms = await Promise.all(
-    ids.map(async (id) => ({ id, ...parseJtwcWarning(await fetchText(`https://www.metoc.navy.mil/jtwc/products/${id}web.txt`), now) })),
+  // Each bulletin stands alone: one that cannot be fetched or read must not take the other storms with it.
+  const failures = [];
+  const bulletins = await Promise.all(
+    ids.map(async (id) => {
+      try {
+        const text = await fetchText(`https://www.metoc.navy.mil/jtwc/products/${id}web.txt`);
+        return isFormationAlert(text) ? null : { id, ...parseJtwcWarning(text, now) };
+      } catch (error) {
+        failures.push({ prefix: `jtwc_${id}_`, error: `${id}: ${error?.message ?? error}` });
+        return null;
+      }
+    }),
   );
-  return storms.flatMap(({ id, name, points }) => {
+  const storms = bulletins.filter((storm) => storm !== null);
+  if (failures.length > 0 && storms.length === 0) throw new Error(failures.map((f) => f.error).join("; "));
+
+  const zones = storms.flatMap(({ id, name, points }) => {
     if (now.getTime() - points[0].at > MAX_AGE_HOURS * HOUR_MS) return []; // a final warning left on the server
     const steps = points.filter((p) => p.leadH === 0 || FORECAST_HOURS.has(p.leadH));
     return steps.map((p, i) => ({
@@ -79,11 +100,14 @@ export async function fetchJtwcZones(now = new Date()) {
       detectedAt: new Date(points[0].at).toISOString(),
       activeFrom: new Date(p.at).toISOString(),
       activeUntil: new Date(steps[i + 1]?.at ?? p.at + 24 * HOUR_MS).toISOString(),
+      // The last step ends because the forecast does, not because the storm does.
+      ...(steps[i + 1] ? { endsByForecast: true } : {}),
       ...(p.leadH > 0 ? { forecast: true } : {}),
       center: [round3(p.lon), round3(p.lat)],
       radiusKm: Math.round(radiusFor(p.windKt) + p.leadH * SPREAD_KM_PER_H),
     }));
   });
+  return { zones, failures };
 }
 
 /** GDACS reports the same storms a second time, and a leg pays for every zone it crosses. The forecasting centre's own position wins. */

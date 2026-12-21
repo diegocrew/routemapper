@@ -109,6 +109,14 @@ describe("createZoneIndex", () => {
     expect(index.zonesAt(80, 80)).toEqual([]);
   });
 
+  it.each([[179.8, -179.8], [-179.8, 179.8]])("finds a circle at %d from across the date line", (center, point) => {
+    const index = createZoneIndex([{ ...hazardZone, center: [center, 0], radiusKm: 100 }]);
+    expect(index.zonesAt(point, 0).map((z) => z.id)).toEqual(["quake_test"]);
+    expect(index.zonesAt(center, 0)).toHaveLength(1);
+    expect(index.zonesAt(-point, 5)).toEqual([]);
+    expect(index.zonesAt(0, 0)).toEqual([]);
+  });
+
   it("still tests hand-drawn ring zones as polygons", () => {
     const index = createZoneIndex([openZone]);
     expect(index.zonesAt(100, 10).map((z) => z.id)).toEqual(["open_test"]);

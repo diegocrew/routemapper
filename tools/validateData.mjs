@@ -51,13 +51,14 @@ if (feedStatus.updatedAt !== null && !Number.isFinite(Date.parse(feedStatus.upda
 for (const source of feedStatus.sources) {
   if (!expectedFeeds.has(source.id) || seenFeeds.has(source.id)) fail(`invalid or duplicate feed source: ${source.id}`);
   seenFeeds.add(source.id);
-  if (!["ok", "stale", "unavailable"].includes(source.status)) fail(`invalid status for feed ${source.id}`);
+  if (!["ok", "partial", "stale", "unavailable"].includes(source.status)) fail(`invalid status for feed ${source.id}`);
   if (typeof source.label !== "string" || !source.label.trim()) fail(`missing label for feed ${source.id}`);
   for (const field of ["lastSuccessAt", "expiresAt"]) {
     if (source[field] !== null && !Number.isFinite(Date.parse(source[field]))) fail(`invalid ${field} for feed ${source.id}`);
   }
   if (!Number.isInteger(source.retainedZones) || source.retainedZones < 0) fail(`invalid retained count for feed ${source.id}`);
-  if (source.status === "ok" && (!source.lastSuccessAt || !source.expiresAt)) fail(`successful feed ${source.id} needs freshness timestamps`);
+  if (["ok", "partial"].includes(source.status) && (!source.lastSuccessAt || !source.expiresAt)) fail(`successful feed ${source.id} needs freshness timestamps`);
+  if (source.status === "partial" && !source.error) fail(`partial feed ${source.id} must say what failed`);
   if (source.status === "stale" && (!source.expiresAt || source.retainedZones === 0)) fail(`stale feed ${source.id} needs retained observations`);
   if (source.error !== undefined && (typeof source.error !== "string" || source.status === "ok")) {
     fail(`feed ${source.id} error must be a string, and only on a failed source`);
@@ -293,6 +294,12 @@ const hazardZoneIds = new Set();
 for (const zone of hazardZones) {
   if (hazardZoneIds.has(zone.id)) fail(`duplicate hazard zone id: ${zone.id}`);
   hazardZoneIds.add(zone.id);
+  // refreshSource drops these before they are written; this is the safety net.
+  for (const field of ["activeFrom", "activeUntil"]) {
+    if (zone[field] !== undefined && !Number.isFinite(Date.parse(zone[field]))) fail(`hazard zone ${zone.id} has an invalid ${field}`);
+  }
+  if (zone.activeFrom && zone.activeUntil && Date.parse(zone.activeFrom) >= Date.parse(zone.activeUntil)) fail(`hazard zone ${zone.id} ends before it begins`);
+  if (zone.endsByForecast !== undefined && (zone.endsByForecast !== true || !zone.activeUntil)) fail(`hazard zone ${zone.id} has endsByForecast without a forecast end`);
   if (zone.access !== "hazard") fail(`hazard zone ${zone.id} must have access "hazard"`);
   if (!HAZARD_KINDS.has(zone.hazardKind)) fail(`hazard zone ${zone.id} has unknown hazardKind ${zone.hazardKind}`);
   if (!Array.isArray(zone.center) || zone.center.length !== 2 || !(zone.radiusKm > 0)) {

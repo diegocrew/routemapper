@@ -25,7 +25,7 @@ export function FeedStatus() {
             <li key={source.id}>
               <strong>{source.label}: {source.freshness}</strong>
               <span>Last success: {source.lastSuccessAt ? new Date(source.lastSuccessAt).toLocaleString() : "unknown"}</span>
-              {source.freshness === "stale" && <span>{source.retainedZones} retained zones</span>}
+              {(source.freshness === "stale" || source.freshness === "partial") && <span>{source.retainedZones} retained zones</span>}
               {source.freshness !== "current" && source.error && <span>Error: {source.error}</span>}
             </li>
           ))}

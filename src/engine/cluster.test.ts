@@ -50,6 +50,25 @@ describe("point clustering", () => {
     expect(clusters.reduce((n, c) => n + c.points.length, 0)).toBe(6);
   });
 
+  it("joins neighbours across the date line and keeps the centroid there", () => {
+    for (const [a, b] of [[179.95, -179.95], [-179.95, 179.95]]) {
+      const clusters = clusterPoints([at(0, a), at(0, b), at(0, a)], 30);
+      expect(clusters).toHaveLength(1);
+      expect(Math.abs(clusters[0].centroid.lon)).toBeGreaterThan(179.9);
+      expect(clusterSpreadKm(clusters[0])).toBeLessThan(12);
+    }
+    expect(clusterPoints([at(0, 179.5), at(0, -179.5)], 30)).toHaveLength(2);
+  });
+
+  it.each([0, 30, 48, 60, 70, 85, -60])("joins every pair inside the link distance at latitude %d, and none outside", (lat) => {
+    const kmPerDegLon = 111.195 * Math.cos((lat * Math.PI) / 180);
+    for (let i = 0; i < 400; i++) {
+      const lon = 20 + ((i * 0.0137) % 5);
+      expect(clusterPoints([at(lat, lon), at(lat, lon + 29.5 / kmPerDegLon)], 30)).toHaveLength(1);
+      expect(clusterPoints([at(lat, lon), at(lat, lon + 31 / kmPerDegLon)], 30)).toHaveLength(2);
+    }
+  });
+
   it("assigns every point to exactly one cluster", () => {
     const points = Array.from({ length: 200 }, (_, i) => at((i % 40) - 20, ((i * 7) % 90) - 45));
     const clusters = clusterPoints(points, 40);

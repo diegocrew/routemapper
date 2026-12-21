@@ -3,10 +3,14 @@
  * zone taggers (tagEdgeZones.mjs and fetchHazards.mjs).
  */
 import { haversineKm, mercatorPoint } from "../landGrid.mjs";
+import { wrapLon } from "./sphere.mjs";
 
 const STEP_KM = 20;
 const KM_PER_DEG_LAT = 111.32;
 const CELL_DEG = 10;
+const LON_CELLS = 360 / CELL_DEG;
+/** Longitude column, the same one whichever side of the date line it is counted from. */
+const lonCell = (index) => ((index % LON_CELLS) + LON_CELLS) % LON_CELLS;
 
 /** Hand-drawn zones are rings; generated hazard zones are circles (`center` + `radiusKm`). */
 export function contains(zone, lon, lat) {
@@ -47,11 +51,14 @@ export function createZoneGrid(zones) {
   const grid = new Map();
   for (const zone of zones) {
     const [minLon, minLat, maxLon, maxLat] = boundingBox(zone);
-    // A box spanning more than half the world is either genuinely global or wrapped across the antimeridian; index it across all longitudes rather than guessing which.
+    // A box spanning more than half the world is either genuinely global or a ring drawn across the antimeridian; index it across all longitudes rather than guessing which.
+    // A circle that crosses it runs on past 180, and its columns wrap round to the other side.
     const wraps = maxLon - minLon > 180;
     const lonStart = Math.floor((wraps ? -180 : minLon) / CELL_DEG);
     const lonEnd = Math.floor((wraps ? 180 : maxLon) / CELL_DEG);
-    for (let lon = lonStart; lon <= lonEnd; lon++) {
+    const columns = new Set();
+    for (let lon = lonStart; lon <= lonEnd; lon++) columns.add(lonCell(lon));
+    for (const lon of columns) {
       for (let lat = Math.floor(minLat / CELL_DEG); lat <= Math.floor(maxLat / CELL_DEG); lat++) {
         const key = lon * 1000 + lat;
         const bucket = grid.get(key);
@@ -61,7 +68,7 @@ export function createZoneGrid(zones) {
     }
   }
   return {
-    at: (lon, lat) => grid.get(Math.floor(lon / CELL_DEG) * 1000 + Math.floor(lat / CELL_DEG)) ?? [],
+    at: (lon, lat) => grid.get(lonCell(Math.floor(wrapLon(lon) / CELL_DEG)) * 1000 + Math.floor(lat / CELL_DEG)) ?? [],
   };
 }
 

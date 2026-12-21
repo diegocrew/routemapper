@@ -31,6 +31,15 @@ SUBJ/TYPHOON 20W (BANG-LANG) WARNING NR 014//
    48 HRS, VALID AT:
    311200Z --- 36.4N 166.0E
    MAX SUSTAINED WINDS - 035 KT, GUSTS 045 KT`;
+// Abridged from a real bulletin: Invest 94P, 21 December 2026. It took the whole feed down.
+const FORMATION_ALERT = `WTPS21 PGTW 210800
+MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI//
+SUBJ/TROPICAL CYCLONE FORMATION ALERT(INVEST 94P)//
+RMKS/
+1. FORMATION OF A SIGNIFICANT TROPICAL CYCLONE IS POSSIBLE WITHIN
+120 NM EITHER SIDE OF A LINE FROM 9.1S 147.3W TO 11.5S 147.1W
+WITHIN THE NEXT 12 TO 24 HOURS. AVAILABLE DATA DOES NOT JUSTIFY
+ISSUANCE OF NUMBERED TROPICAL CYCLONE WARNINGS AT THIS TIME.`;
 const NOW = new Date("2026-08-29T15:00:00Z");
 const RSS = "<title>JTWC FEED</title> products/wp2026web.txt products/wp2026web.txt products/ep1726web.txt";
 
@@ -53,18 +62,53 @@ describe("JTWC cyclones", () => {
 
   it("makes one zone per step, each valid until the next, and leaves NHC's storms alone", async () => {
     fetchText.mockResolvedValueOnce(RSS).mockResolvedValueOnce(BULLETIN);
-    const zones = await fetchJtwcZones(NOW);
+    const { zones, failures } = await fetchJtwcZones(NOW);
+    expect(failures).toEqual([]);
     expect(fetchText).toHaveBeenCalledTimes(2);
     expect(zones.map((z) => z.id)).toEqual(["jtwc_wp2026_0h", "jtwc_wp2026_24h", "jtwc_wp2026_48h"]);
     expect(zones[0]).toMatchObject({ hazardKind: "cyclone", label: "Typhoon 20W (Bang-Lang) (75 kt)", activeUntil: "2026-08-30T12:00:00.000Z" });
     expect(zones[1].forecast).toBe(true);
+    expect(zones.map((z) => z.endsByForecast)).toEqual([true, true, undefined]);
   });
 
   it("drops a storm's leftover final warning, and treats a page that is not the feed as an outage", async () => {
     fetchText.mockResolvedValueOnce(RSS).mockResolvedValueOnce(BULLETIN);
-    expect(await fetchJtwcZones(new Date("2026-09-02T00:00:00Z"))).toEqual([]);
+    expect(await fetchJtwcZones(new Date("2026-09-02T00:00:00Z"))).toEqual({ zones: [], failures: [] });
     fetchText.mockResolvedValueOnce("<html>maintenance</html>");
     await expect(fetchJtwcZones(NOW)).rejects.toThrow("Invalid JTWC");
+  });
+
+  const feed = (bulletins) => fetchText.mockImplementation(async (url) => {
+    if (url.endsWith(".rss")) return `JTWC FEED ${Object.keys(bulletins).map((id) => `products/${id}web.txt`).join(" ")}`;
+    const text = bulletins[/products\/(\w+)web/.exec(url)[1]];
+    if (text instanceof Error) throw text;
+    return text;
+  });
+
+  it("reads a formation alert, or no bulletins at all, as a quiet feed", async () => {
+    feed({ sh9427: FORMATION_ALERT });
+    expect(await fetchJtwcZones(NOW)).toEqual({ zones: [], failures: [] });
+    feed({});
+    expect(await fetchJtwcZones(NOW)).toEqual({ zones: [], failures: [] });
+  });
+
+  it("still reads a warning whose remarks mention an earlier formation alert", async () => {
+    feed({ wp2026: `${BULLETIN}\nREMARKS: SUPERSEDES TROPICAL CYCLONE FORMATION ALERT 281200Z.` });
+    expect((await fetchJtwcZones(NOW)).zones).toHaveLength(3);
+  });
+
+  it("keeps the readable storms when another bulletin is broken", async () => {
+    feed({ wp2026: BULLETIN, wp2126: "garbled", wp2226: new Error("503"), sh9427: FORMATION_ALERT });
+    const { zones, failures } = await fetchJtwcZones(NOW);
+    expect(zones).toHaveLength(3);
+    expect(failures).toEqual([
+      { prefix: "jtwc_wp2126_", error: "wp2126: Unreadable JTWC warning" }, { prefix: "jtwc_wp2226_", error: "wp2226: 503" },
+    ]);
+  });
+
+  it("is an outage, not a quiet day, when every warning is broken", async () => {
+    feed({ wp2126: "garbled", sh9427: FORMATION_ALERT });
+    await expect(fetchJtwcZones(NOW)).rejects.toThrow("wp2126: Unreadable JTWC warning");
   });
 
   it("keeps one zone where GDACS reports the same storm", () => {

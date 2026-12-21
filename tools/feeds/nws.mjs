@@ -16,7 +16,7 @@
  * identifies areas by code with no geometry in the feed.
  */
 import { fetchJson } from "../lib/http.mjs";
-import { haversineKm, round3 } from "../lib/sphere.mjs";
+import { boxLon, haversineKm, round3 } from "../lib/sphere.mjs";
 
 const FEED = "https://api.weather.gov/alerts/active?status=actual&severity=Extreme,Severe";
 const MAX_ZONE_FETCHES = 250;
@@ -60,7 +60,7 @@ function circleFrom(points) {
   // and rivers, so their vertices bunch up wherever the border is wiggly.
   const lons = points.map(([lon]) => lon);
   const lats = points.map(([, lat]) => lat);
-  const center = { lon: (Math.min(...lons) + Math.max(...lons)) / 2, lat: (Math.min(...lats) + Math.max(...lats)) / 2 };
+  const center = { lon: boxLon(lons), lat: (Math.min(...lats) + Math.max(...lats)) / 2 };
   const spreadKm = Math.max(0, ...points.map(([lon, lat]) => haversineKm({ lon, lat }, center)));
   return { center, radiusKm: Math.min(RADIUS_RANGE_KM[1], Math.max(RADIUS_RANGE_KM[0], spreadKm + BUFFER_KM)) };
 }
@@ -119,6 +119,8 @@ export async function fetchWeatherZones() {
       modes: spec.modes,
       detectedAt: new Date(props.sent ?? props.effective ?? Date.now()).toISOString(),
       ...(Number.isFinite(until) ? { activeUntil: new Date(until).toISOString() } : {}),
+      // `expires` is when the message lapses and is usually reissued; only `ends` is about the weather.
+      ...(Number.isFinite(Date.parse(props.ends ?? "")) ? { endsByForecast: true } : {}),
       center: [round3(circle.center.lon), round3(circle.center.lat)],
       radiusKm: Math.round(circle.radiusKm),
     });

@@ -17,7 +17,7 @@
  * An empty list is therefore treated as a broken feed, not a calm planet.
  */
 import { fetchJson } from "../lib/http.mjs";
-import { haversineKm, round3 } from "../lib/sphere.mjs";
+import { haversineKm, meanLon, round3 } from "../lib/sphere.mjs";
 
 const FEED = "https://aviationweather.gov/api/data/isigmet?format=json";
 const BUFFER_KM = 30;
@@ -63,7 +63,7 @@ export async function fetchAshZones() {
   for (const { sigmet, volcano, ring, validTo, top } of groups.values()) {
     const center = {
       lat: ring.reduce((s, p) => s + p.lat, 0) / ring.length,
-      lon: ring.reduce((s, p) => s + p.lon, 0) / ring.length,
+      lon: meanLon(ring.map((p) => p.lon)),
     };
     const spreadKm = Math.max(0, ...ring.map((p) => haversineKm(p, center)));
     const radiusKm = Math.min(RADIUS_RANGE_KM[1], Math.max(RADIUS_RANGE_KM[0], spreadKm + BUFFER_KM));

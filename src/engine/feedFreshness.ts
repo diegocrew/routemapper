@@ -1,7 +1,8 @@
 export interface FeedSourceStatus {
   id: string;
   label: string;
-  status: "ok" | "stale" | "unavailable";
+  /** "partial": the feed answered, but some of its items could not be read, so its count may be too low. */
+  status: "ok" | "partial" | "stale" | "unavailable";
   lastSuccessAt: string | null;
   expiresAt: string | null;
   retainedZones: number;
@@ -71,9 +72,10 @@ export function failingSourcesFor(kind: string, data: FeedStatusData, now: numbe
   return failing;
 }
 
-export function sourceFreshness(source: FeedSourceStatus, now: number): "current" | "stale" | "unavailable" {
+export function sourceFreshness(source: FeedSourceStatus, now: number): "current" | "partial" | "stale" | "unavailable" {
   if (source.status === "unavailable") return "unavailable";
   const expiry = Date.parse(source.expiresAt ?? "");
   if (!Number.isFinite(expiry) || expiry <= now) return "unavailable";
+  if (source.status === "partial") return "partial";
   return source.status === "ok" ? "current" : "stale";
 }
