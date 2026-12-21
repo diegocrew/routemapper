@@ -92,6 +92,8 @@ npm run fetch:market             # freight and fuel prices
 npm run fetch:cables             # undersea cable map layer (by hand, once a year)
 npm run check:sea-routes
 npm run audit:geography          # report any leg crossing the wrong medium
+npm run check:geography          # fail only on legs newly wrong or worse than the reviewed list
+                                 # (tools/geographyBaseline.json; audit:geography -- --update-baseline)
 ```
 
 The generators download Natural Earth coastline, river and lake vectors into
@@ -731,7 +733,7 @@ detour factor. Drivability is checked against coastlines, so a road leg never
 crosses open water, but it doesn't follow actual highways — and `maxLegKm` is a
 straight-line cap rather than a drive time.
 
-**A few inland waterway legs** (Dnipro, lower Yangtze, St. Lawrence, Mekong) are
+**A few inland waterway legs** (Dnipro, lower Yangtze, St. Lawrence, Mekong, Amazon) are
 hand-curated approximations of the river course.
 
 **The restricted-airspace list is hand-maintained** and dates fastest of

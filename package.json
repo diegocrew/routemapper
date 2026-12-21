@@ -30,6 +30,7 @@
     "check:sea-routes": "node tools/checkSeaRoutes.cjs",
     "validate:data": "node tools/validateData.mjs",
     "audit:geography": "node tools/auditGeography.mjs",
+    "check:geography": "node tools/auditGeography.mjs --check",
     "lint": "oxlint --ignore-path .oxlintignore --deny-warnings",
     "preview": "vite preview",
     "test": "vitest run",
