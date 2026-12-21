@@ -100,6 +100,8 @@ export async function fetchJtwcZones(now = new Date()) {
       detectedAt: new Date(points[0].at).toISOString(),
       activeFrom: new Date(p.at).toISOString(),
       activeUntil: new Date(steps[i + 1]?.at ?? p.at + 24 * HOUR_MS).toISOString(),
+      // The last step ends because the forecast does, not because the storm does.
+      ...(steps[i + 1] ? { endsByForecast: true } : {}),
       ...(p.leadH > 0 ? { forecast: true } : {}),
       center: [round3(p.lon), round3(p.lat)],
       radiusKm: Math.round(radiusFor(p.windKt) + p.leadH * SPREAD_KM_PER_H),

@@ -119,6 +119,8 @@ export async function fetchWeatherZones() {
       modes: spec.modes,
       detectedAt: new Date(props.sent ?? props.effective ?? Date.now()).toISOString(),
       ...(Number.isFinite(until) ? { activeUntil: new Date(until).toISOString() } : {}),
+      // `expires` is when the message lapses and is usually reissued; only `ends` is about the weather.
+      ...(Number.isFinite(Date.parse(props.ends ?? "")) ? { endsByForecast: true } : {}),
       center: [round3(circle.center.lon), round3(circle.center.lat)],
       radiusKm: Math.round(circle.radiusKm),
     });

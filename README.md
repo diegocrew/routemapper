@@ -589,10 +589,20 @@ carries a departure date. Two things follow:
 - **Journey filtering.** A hazard whose window doesn't overlap
   `[departure, departure + 30 days]` is ignored for blocking, pricing, security
   ranking, zone labels and warnings.
-- **Arrival checking.** Each leg records `etaHours` from departure, so a hazard
-  is only warned about if it is still in force when the shipment would actually
-  reach it. Hazards the shipment outruns are reported separately as
-  "forecast to clear before arrival" rather than silently dropped.
+- **Transit checking.** Each hazard's window is compared with the whole leg that
+  crosses it, loading included, and the route card says one of four things:
+  possible exposure during transit; forecast begins after passage; forecast ends
+  before arrival; or conditions uncertain at arrival.
+
+The last two differ because `activeUntil` means two things. For a storm track or
+an official warning with an end time it is a forecast, and the zone carries
+`endsByForecast: true`. For everything else it is only how long the observation
+may be trusted: a day-old wildfire is not out. A window cut short by an outage
+loses the mark, and a zone without it is never described as cleared.
+
+These messages do not change the route. Prices, blocking and security count every
+hazard in the 30-day window, because the feeds cannot say whether most hazards
+will be over by a given day, and leaving them out would understate the risk.
 
 Storm forecast steps come from NHC's published movement vector run forward by
 dead reckoning, with the radius widening by lead time to stand in for track

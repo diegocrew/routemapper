@@ -6,7 +6,10 @@ function retain(zones, lastSuccessAt, nowMs) {
     const observedMs = Date.parse(lastSuccessAt ?? zone.detectedAt ?? "");
     const expiryMs = Math.min(observedMs + MAX_AGE_MS, zone.activeUntil ? Date.parse(zone.activeUntil) : Infinity);
     if (!Number.isFinite(expiryMs) || expiryMs <= nowMs) return [];
-    return [{ ...zone, activeUntil: new Date(expiryMs).toISOString() }];
+    // Once the limit cuts a window short, its end is about the data and no longer a forecast.
+    const { endsByForecast, ...rest } = zone;
+    const cut = !(expiryMs === Date.parse(zone.activeUntil ?? ""));
+    return [{ ...rest, activeUntil: new Date(expiryMs).toISOString(), ...(endsByForecast && !cut ? { endsByForecast } : {}) }];
   });
 }
 

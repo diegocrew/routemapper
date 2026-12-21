@@ -167,12 +167,25 @@ export function RouteResults({
             <div className="route-card-transship">{format.text(opt.conditions.join(" · "))}</div>
           )}
           {opt.hazardWarnings.length > 0 && (
-            <div className="route-card-hazard">⚠ {opt.hazardWarnings.map(format.text).join(" · ")}</div>
+            <div className="route-card-hazard">⚠ possible exposure during transit: {opt.hazardWarnings.map(format.text).join(" · ")}</div>
+          )}
+          {opt.uncertainHazards.length > 0 && (
+            <div className="route-card-uncertain">
+              conditions uncertain at arrival: {opt.uncertainHazards.map(format.text).join(" · ")}
+            </div>
+          )}
+          {opt.upcomingHazards.length > 0 && (
+            <div className="route-card-cleared">
+              forecast begins after passage: {opt.upcomingHazards.map(format.text).join(" · ")}
+            </div>
           )}
           {opt.clearedHazards.length > 0 && (
             <div className="route-card-cleared">
-              forecast to clear before arrival: {opt.clearedHazards.map(format.text).join(" · ")}
+              forecast ends before arrival: {opt.clearedHazards.map(format.text).join(" · ")}
             </div>
+          )}
+          {opt.uncertainHazards.length + opt.upcomingHazards.length + opt.clearedHazards.length > 0 && (
+            <div className="route-card-hazard-note">price and security still count these, to be cautious</div>
           )}
         </button>
       ))}

@@ -60,6 +60,8 @@ export async function fetchStormZones() {
         detectedAt: new Date(issued).toISOString(),
         activeFrom: new Date(issued + leadH * 3600 * 1000).toISOString(),
         activeUntil: new Date(issued + nextH * 3600 * 1000).toISOString(),
+        // The last step ends because the track does, not because the storm does.
+        ...(index + 1 < FORECAST_STEPS_H.length ? { endsByForecast: true } : {}),
         ...(leadH > 0 ? { forecast: true } : {}),
         center: [round3(point.lon), round3(point.lat)],
         radiusKm: Math.round(baseKm + leadH * SPREAD_KM_PER_H),

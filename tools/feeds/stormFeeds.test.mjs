@@ -68,6 +68,7 @@ describe("JTWC cyclones", () => {
     expect(zones.map((z) => z.id)).toEqual(["jtwc_wp2026_0h", "jtwc_wp2026_24h", "jtwc_wp2026_48h"]);
     expect(zones[0]).toMatchObject({ hazardKind: "cyclone", label: "Typhoon 20W (Bang-Lang) (75 kt)", activeUntil: "2026-08-30T12:00:00.000Z" });
     expect(zones[1].forecast).toBe(true);
+    expect(zones.map((z) => z.endsByForecast)).toEqual([true, true, undefined]);
   });
 
   it("drops a storm's leftover final warning, and treats a page that is not the feed as an outage", async () => {

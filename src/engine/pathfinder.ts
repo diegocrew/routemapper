@@ -8,7 +8,7 @@ import { gaugeLabel } from "./railGauge";
 import { airspaceOnLeg } from "./airspace";
 import { buildAirEdges } from "./airEdges";
 import { economicIndex, routeSecurityIndex, securityIndex, transitIndex } from "./indices";
-import { blockedZoneIds, closedInMonth, edgeKey, getZone, hazardEdgeZones, hazardZoneIds, zoneActiveAt, zoneActiveBetween, zonesAt } from "./zones";
+import { blockedZoneIds, closedInMonth, edgeKey, getZone, hazardEdgeZones, hazardZoneIds, zoneActiveBetween, zonesAt } from "./zones";
 import { borderCheck } from "./restrictions";
 import { borderDelay } from "./borderStatus";
 import { conditionNotes } from "./zoneConditions";
@@ -173,14 +173,56 @@ function combineLegs(
   transshipments: string[],
   borderDelays: string[],
   conditions: string[],
-  hazardWarnings: string[],
-  clearedHazards: string[],
+  hazards: HazardMessages,
 ): RouteOption {
   const totalEur = legs.reduce((sum, l) => sum + l.eur, 0);
   const totalHours = legs.reduce((sum, l) => sum + l.hours, 0);
   const transferCount = legs.slice(1).filter((l, i) => l.mode !== legs[i].mode).length;
 
-  return { key, label, legs, totalEur, totalHours, transferCount, securityScore, zoneLabels, transshipments, borderDelays, conditions, hazardWarnings, clearedHazards };
+  return { key, label, legs, totalEur, totalHours, transferCount, securityScore, zoneLabels, transshipments, borderDelays, conditions, ...hazards };
+}
+
+type HazardMessages = Pick<RouteOption, "hazardWarnings" | "clearedHazards" | "upcomingHazards" | "uncertainHazards">;
+
+/** How a hazard stands towards one leg, from least to most worth saying. */
+const EXPOSURES = ["clearedHazards", "upcomingHazards", "uncertainHazards", "hazardWarnings"] as const;
+
+function exposure(zone: Zone | undefined, fromMs: number, toMs: number): (typeof EXPOSURES)[number] {
+  if (!zone || zoneActiveBetween(zone, fromMs, toMs)) return "hazardWarnings";
+  if (zone.activeFrom && Date.parse(zone.activeFrom) > toMs) return "upcomingHazards";
+  return zone.endsByForecast ? "clearedHazards" : "uncertainHazards";
+}
+
+/**
+ * What to tell the shipper about each hazard on the route. Prices, blocking and
+ * scores deliberately ignore this and count every hazard in the planning window.
+ *
+ * A leg is compared as a whole, loading time included: the feeds are far too
+ * coarse to say where along it the shipment meets a storm, and warning too often
+ * is the safe way to be wrong. A hazard met on several legs, or listed as several
+ * zones of the same name, is reported once, at its most serious.
+ */
+function hazardMessages(legs: RouteLeg[], departMs: number): HazardMessages {
+  const found = new Map<string, { rank: number; note: string }>();
+  let startMs = departMs;
+  for (const leg of legs) {
+    const endMs = startMs + leg.hours * 3600 * 1000;
+    for (const id of Object.keys(leg.zones ?? {})) {
+      if (!hazardZoneIds.has(id)) continue;
+      const zone = getZone(id);
+      const label = zone?.label ?? id;
+      const rank = EXPOSURES.indexOf(exposure(zone, startMs, endMs));
+      if (rank <= (found.get(label)?.rank ?? -1)) continue;
+      found.set(label, { rank, note: HAZARD_NOTES[zone?.hazardKind ?? ""] ?? "active hazard on this leg" });
+    }
+    startMs = endMs;
+  }
+  const messages: HazardMessages = { hazardWarnings: [], clearedHazards: [], upcomingHazards: [], uncertainHazards: [] };
+  for (const [label, { rank, note }] of found) {
+    const kind = EXPOSURES[rank];
+    messages[kind].push(kind === "hazardWarnings" ? `${label} — ${note}` : label);
+  }
+  return messages;
 }
 
 function routesEqual(a: RouteOption, b: RouteOption): boolean {
@@ -275,8 +317,9 @@ export function createRouteEngine(nodes: GeoNode[], curatedEdges: BaseEdge[], co
       if (stops.length < 2) return [];
 
       // A forecast hazard is only real if it is still running when the shipment
-      // gets there. The planning window bounds what could possibly matter; the
-      // per-leg check below is what decides whether it actually did.
+      // gets there. The planning window bounds what could possibly matter, and
+      // everything in it is priced; hazardMessages says which of it the
+      // shipment is likely to meet.
       const departMs = request.departureDate ? Date.parse(request.departureDate) : Date.now();
       const horizonMs = departMs + PLANNING_HORIZON_DAYS * 24 * 3600 * 1000;
       const isZoneInEffect = (id: string) => {
@@ -396,24 +439,7 @@ export function createRouteEngine(nodes: GeoNode[], curatedEdges: BaseEdge[], co
         const portNotes = [...new Set(portCalls)].map((id) => portActivity(id)?.label).filter((l) => l !== undefined);
         const conditions = [...conditionNotes(crossed), ...portNotes];
 
-        const hazardWarnings: string[] = [];
-        const clearedHazards: string[] = [];
-        for (const leg of legs) {
-          const arrivalMs = departMs + (leg.etaHours ?? 0) * 3600 * 1000;
-          for (const id of Object.keys(leg.zones ?? {})) {
-            if (!hazardZoneIds.has(id)) continue;
-            const zone = getZone(id);
-            const label = zone?.label ?? id;
-            if (zone && !zoneActiveAt(zone, arrivalMs)) {
-              if (!clearedHazards.includes(label)) clearedHazards.push(label);
-              continue;
-            }
-            const note = `${label} — ${HAZARD_NOTES[zone?.hazardKind ?? ""] ?? "active hazard on this leg"}`;
-            if (!hazardWarnings.includes(note)) hazardWarnings.push(note);
-          }
-        }
-
-        const option = combineLegs(legs, run.key, run.label, score, zoneLabels, transshipments, borderDelays, conditions, hazardWarnings, clearedHazards);
+        const option = combineLegs(legs, run.key, run.label, score, zoneLabels, transshipments, borderDelays, conditions, hazardMessages(legs, departMs));
         if (!options.some((o) => routesEqual(o, option))) {
           options.push(option);
         }

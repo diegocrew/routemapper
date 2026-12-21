@@ -82,6 +82,12 @@ export interface Zone {
    */
   activeFrom?: string;
   activeUntil?: string;
+  /**
+   * Whether `activeUntil` is a real forecast of the hazard ending or moving on.
+   * Absent on most zones, where it only marks how long the data may be trusted:
+   * a wildfire is not out because its observation is a day old.
+   */
+  endsByForecast?: boolean;
   /** Set on zones extrapolated forward in time rather than observed. */
   forecast?: boolean;
   /**
@@ -242,10 +248,14 @@ export interface RouteOption {
   borderDelays: string[];
   /** Measured conditions on the corridors this route crosses — a chokepoint below its normal throughput, a river too low to load barges fully. */
   conditions: string[];
-  /** Set when this route crosses an active hazard zone — only possible at all for cargo with allowMilitaryNodes, since civilian cargo is blocked from hazard zones outright. */
+  /** Hazards in effect at some point during the leg that crosses them. */
   hazardWarnings: string[];
-  /** Hazards on this route that the shipment outruns: forecast to have expired by the time it reaches them. */
+  /** Hazards forecast to end before the shipment starts the leg that crosses them. */
   clearedHazards: string[];
+  /** Hazards forecast to begin only after the shipment has passed. */
+  upcomingHazards: string[];
+  /** Hazards whose data will be out of date by the time the shipment gets there, so nobody knows. */
+  uncertainHazards: string[];
 }
 
 export interface RouteRequest {

@@ -185,7 +185,7 @@ export async function fetchWorldWeatherZones() {
           hazardKind: spec.kind,
           modes: spec.modes,
           detectedAt: new Date(Date.parse(`${item.sent}Z`) || now).toISOString(),
-          ...(Number.isFinite(expires) ? { activeUntil: new Date(expires).toISOString() } : {}),
+          ...(Number.isFinite(expires) ? { activeUntil: new Date(expires).toISOString(), endsByForecast: true } : {}),
           center: [round3(area.center.lon), round3(area.center.lat)],
           radiusKm: Math.round(area.radiusKm),
         });

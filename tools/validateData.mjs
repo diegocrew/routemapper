@@ -294,6 +294,7 @@ const hazardZoneIds = new Set();
 for (const zone of hazardZones) {
   if (hazardZoneIds.has(zone.id)) fail(`duplicate hazard zone id: ${zone.id}`);
   hazardZoneIds.add(zone.id);
+  if (zone.endsByForecast !== undefined && (zone.endsByForecast !== true || !zone.activeUntil)) fail(`hazard zone ${zone.id} has endsByForecast without a forecast end`);
   if (zone.access !== "hazard") fail(`hazard zone ${zone.id} must have access "hazard"`);
   if (!HAZARD_KINDS.has(zone.hazardKind)) fail(`hazard zone ${zone.id} has unknown hazardKind ${zone.hazardKind}`);
   if (!Array.isArray(zone.center) || zone.center.length !== 2 || !(zone.radiusKm > 0)) {

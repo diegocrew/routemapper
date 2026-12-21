@@ -23,6 +23,14 @@ describe("source refresh retention", () => {
     expect(repeated.status.status).toBe("unavailable");
   });
 
+  it("stops calling an end a forecast once the retention limit cuts it short", async () => {
+    const zone = (id, activeUntil) => ({ id, detectedAt: "2026-09-10T06:00:00.000Z", activeUntil, endsByForecast: true });
+    const { zones } = await refreshSource({ ...options, fetchZones: failedFetch, previousZones: [
+      zone("fire_short", "2026-09-10T18:00:00.000Z"), zone("fire_long", "2026-09-14T00:00:00.000Z"),
+    ] });
+    expect(zones.map((z) => z.endsByForecast)).toEqual([true, undefined]);
+  });
+
   it("does not retain expired forecasts or undated observations", async () => {
     const result = await refreshSource({ ...options, fetchZones: failedFetch, previousZones: [
       { ...previousZones[0], activeUntil: "2026-09-10T11:00:00.000Z" },
