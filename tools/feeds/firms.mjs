@@ -11,7 +11,8 @@
  * answering 200 with a header-only CSV, which parsed to zero fires and reported
  * "ok" for a month. A whole-planet, multi-day window with no detections is not
  * a quiet week, it is a dead instrument, so an empty answer moves on to the
- * next satellite and an empty answer from all of them is an error.
+ * next satellite, as does a failed request or an unreadable one, and no usable
+ * answer from any of them is an error naming what went wrong with each.
  *
  * Wildfires are scoped to `truck` and `rail`: aircraft overfly them, ships are
  * unaffected, and the forest a fire is burning through has no road or track
@@ -74,15 +75,20 @@ function parseCsv(csv) {
 
 /** Detections from the first satellite in SOURCES whose global window has any. */
 async function fetchDetections(mapKey) {
-  const empty = [];
+  const failures = [];
   for (const source of SOURCES) {
-    const { points, rows } = parseCsv(
-      await fetchText(`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${mapKey}/${source}/world/${DAY_RANGE}`),
-    );
-    if (rows > 0) return points;
-    empty.push(source);
+    try {
+      const { points, rows } = parseCsv(
+        await fetchText(`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${mapKey}/${source}/world/${DAY_RANGE}`),
+      );
+      if (rows > 0) return points;
+      failures.push(`${source}: no detections worldwide`);
+    } catch (error) {
+      // Short, so that the second satellite's reason still fits in feedStatus.json.
+      failures.push(`${source}: ${String(error?.message ?? error).slice(0, 80)}`);
+    }
   }
-  throw new Error(`FIRMS returned no detections worldwide from ${empty.join(", ")}; treating as a feed outage.`);
+  throw new Error(`FIRMS outage — ${failures.join("; ")}`);
 }
 
 export async function fetchWildfireZones() {
