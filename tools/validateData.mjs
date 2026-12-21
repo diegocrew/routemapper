@@ -294,6 +294,11 @@ const hazardZoneIds = new Set();
 for (const zone of hazardZones) {
   if (hazardZoneIds.has(zone.id)) fail(`duplicate hazard zone id: ${zone.id}`);
   hazardZoneIds.add(zone.id);
+  // refreshSource drops these before they are written; this is the safety net.
+  for (const field of ["activeFrom", "activeUntil"]) {
+    if (zone[field] !== undefined && !Number.isFinite(Date.parse(zone[field]))) fail(`hazard zone ${zone.id} has an invalid ${field}`);
+  }
+  if (zone.activeFrom && zone.activeUntil && Date.parse(zone.activeFrom) >= Date.parse(zone.activeUntil)) fail(`hazard zone ${zone.id} ends before it begins`);
   if (zone.endsByForecast !== undefined && (zone.endsByForecast !== true || !zone.activeUntil)) fail(`hazard zone ${zone.id} has endsByForecast without a forecast end`);
   if (zone.access !== "hazard") fail(`hazard zone ${zone.id} must have access "hazard"`);
   if (!HAZARD_KINDS.has(zone.hazardKind)) fail(`hazard zone ${zone.id} has unknown hazardKind ${zone.hazardKind}`);

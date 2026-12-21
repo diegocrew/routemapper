@@ -10,7 +10,19 @@ function retain(zones, lastSuccessAt, nowMs) {
     const { endsByForecast, ...rest } = zone;
     const cut = !(expiryMs === Date.parse(zone.activeUntil ?? ""));
     return [{ ...rest, activeUntil: new Date(expiryMs).toISOString(), ...(endsByForecast && !cut ? { endsByForecast } : {}) }];
-  });
+  }).filter(hasValidWindow);
+}
+
+/**
+ * Whether a zone's window contains any time at all. A forecast that starts after
+ * the retention limit would otherwise end before it begins, and the engine's
+ * overlap test still admits that and charges for it. Removed here rather than
+ * left to validate:data, which would hold back the entire refresh for one zone.
+ */
+function hasValidWindow(zone) {
+  const until = Date.parse(zone.activeUntil);
+  if (!Number.isFinite(until)) return false;
+  return zone.activeFrom === undefined || Date.parse(zone.activeFrom) < until;
 }
 
 // Kept so a dead source says *why* in feedStatus.json and the UI. Without it
@@ -36,7 +48,8 @@ export async function refreshSource({ id, label, prefix, fetchZones, previousZon
     const { zones, failures = [] } = Array.isArray(result) ? { zones: result } : result ?? {};
     if (!Array.isArray(zones)) throw new Error("Expected a zone array");
     const expiresAt = new Date(nowMs + MAX_AGE_MS).toISOString();
-    const fresh = zones.map((zone) => ({ ...zone, activeUntil: zone.activeUntil ?? expiresAt }));
+    const fresh = zones.map((zone) => ({ ...zone, activeUntil: zone.activeUntil ?? expiresAt })).filter(hasValidWindow);
+    if (fresh.length < zones.length) console.warn(`${label}: dropped ${zones.length - fresh.length} zones with an impossible time window`);
     const kept = retain(owned.filter((zone) => failures.some((f) => zone.id.startsWith(f.prefix))), lastSuccessAt, nowMs);
     return {
       zones: [...fresh, ...kept],

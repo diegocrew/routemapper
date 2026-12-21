@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { refreshSource } from "./refreshSource.mjs";
 
 const now = "2026-09-10T12:00:00.000Z";
@@ -29,6 +29,37 @@ describe("source refresh retention", () => {
       zone("fire_short", "2026-09-10T18:00:00.000Z"), zone("fire_long", "2026-09-14T00:00:00.000Z"),
     ] });
     expect(zones.map((z) => z.endsByForecast)).toEqual([true, undefined]);
+  });
+
+  describe("impossible windows", () => {
+    const zone = (id, activeFrom, activeUntil) => ({ id, detectedAt: "2026-09-10T06:00:00.000Z", activeFrom, activeUntil });
+    // The limit for a source last seen at 06:00 on the 10th is 06:00 on the 11th.
+    const now0h = zone("fire_0h", "2026-09-10T06:00:00.000Z", "2026-09-11T06:00:00.000Z");
+    const cut = zone("fire_cut", "2026-09-11T00:00:00.000Z", "2026-09-12T00:00:00.000Z");
+    const empty = zone("fire_empty", "2026-09-11T06:00:00.000Z", "2026-09-12T06:00:00.000Z");
+    const inverted = zone("fire_inverted", "2026-09-12T00:00:00.000Z", "2026-09-13T00:00:00.000Z");
+
+    it("drops retained forecasts that start at or after the limit, and counts only the rest", async () => {
+      const { zones, status } = await refreshSource({ ...options, fetchZones: failedFetch, previousZones: [now0h, cut, empty, inverted] });
+      expect(zones.map((z) => [z.id, z.activeUntil])).toEqual([
+        ["fire_0h", "2026-09-11T06:00:00.000Z"], ["fire_cut", "2026-09-11T06:00:00.000Z"],
+      ]);
+      expect(status).toMatchObject({ status: "stale", retainedZones: 2, expiresAt: "2026-09-11T06:00:00.000Z" });
+    });
+
+    it("is unavailable when no retained forecast survives", async () => {
+      const { zones, status } = await refreshSource({ ...options, fetchZones: failedFetch, previousZones: [empty, inverted] });
+      expect(zones).toEqual([]);
+      expect(status).toMatchObject({ status: "unavailable", retainedZones: 0, expiresAt: null });
+    });
+
+    it("drops them from a fresh response without failing it", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const backwards = zone("fire_backwards", "2026-09-12T00:00:00.000Z", "2026-09-11T00:00:00.000Z");
+      const { zones, status } = await refreshSource({ ...options, fetchZones: async () => [cut, backwards, zone("fire_garbled", undefined, "soon")] });
+      expect(zones.map((z) => z.id)).toEqual(["fire_cut"]);
+      expect(status.status).toBe("ok");
+    });
   });
 
   it("does not retain expired forecasts or undated observations", async () => {
