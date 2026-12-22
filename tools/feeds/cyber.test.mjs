@@ -57,6 +57,50 @@ it("distinguishes Slovak and Czech headquarters from an explicit city", () => {
   expect(match("Fio banka: kyberútok v Brne")).toMatchObject({ city: "Brno, CZ", basis: "City mention" });
 });
 
+it("regroups archived HQ coverage when a Slovak branch report arrives, preserving each link", () => {
+  const archived = [
+    { ...article("Muziker data breach"), url: "https://a.example", city: "Bratislava, SK" },
+    { ...article("Muziker: kybernetický incident"), url: "https://b.example", city: "Bratislava, SK" },
+    { ...article("Kyberútok na Fio banku"), url: "https://c.example", city: "Prague, CZ" },
+  ];
+  const update = article("Slovákom ukradli z účtov vo Fio peniaze hackeri");
+  const reports = mergeReports(archived, [update], now);
+  expect(reports).toHaveLength(2);
+  expect(reports).toContainEqual(expect.objectContaining({ organization: "Fio banka", city: "Bratislava, SK", basis: "Slovak branch" }));
+  expect(reports.every((r) => r.additionalSources.length === 1)).toBe(true);
+  expect(mergeReports(reports, [update], now)).toEqual(reports);
+  const later = { ...article("Muziker data breach"), url: "https://later.example", date: "2026-12-24" };
+  expect(mergeReports(reports, [later], Date.parse(later.date))).toHaveLength(3);
+});
+
+it("groups reworded headlines worldwide without combining distinct targets or attack types", () => {
+  const titles = [
+    "Berlin University hit by ransomware",
+    "Berlin University hit by DDoS attack",
+    "Berlin hospital hit by ransomware",
+    "Ransomware disrupts the University in Berlin",
+    "Cyberattack hits Tokyo airport",
+    "Tokyo airport confirms cyber-attack",
+  ];
+  const items = titles.map((title, i) => ({ ...article(title), url: `https://news.example/${i}` }));
+  const reports = mergeReports([], items, now);
+  expect(reports).toHaveLength(4);
+  expect(reports[0].additionalSources.map((s) => s.title)).toEqual([titles[3]]);
+  expect(reports[3].additionalSources.map((s) => s.title)).toEqual([titles[5]]);
+});
+
+it("keeps German Yazio coverage as one incident with all original links", () => {
+  const articles = [
+    "Hackers Accessed Data of 26.5 Million Yazio Users",
+    "Yazio data breach exposes personal data of 26.5 million users",
+    "Yazio Data Breach Exposes Personal and Fitness Information of 26.5 Million Users",
+    "Yazio data breach exposes personal data of 26.5 million users",
+  ].map((title, i) => ({ ...article(title), url: `https://outlet${i}.example/` }));
+  const reports = mergeReports([], articles, now);
+  expect(reports).toMatchObject([{ city: "Erfurt, DE", organization: "Yazio" }]);
+  expect([reports[0], ...reports[0].additionalSources].map((s) => s.url)).toEqual(articles.map((a) => a.url));
+});
+
 it("skips ambiguous locations, advisories, unsafe links and future articles", () => {
   expect(mergeReports([], [
     article("Cyberattack in Paris and in Berlin"),

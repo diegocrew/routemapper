@@ -39,5 +39,5 @@ for (const [i, result] of results.entries()) {
 }
 if (!articles.length) throw new Error("All cyber news sources unavailable; retaining archive");
 const reports = mergeReports(previous, articles, Date.now());
-console.log(`${articles.length} articles, ${reports.length - previous.length} new mapped reports, ${reports.length} total`);
+console.log(`${articles.length} articles scanned, ${reports.length} mapped incidents, ${reports.reduce((n, r) => n + 1 + r.additionalSources.length, 0)} archived articles`);
 await writeFile(archive, JSON.stringify(reports, null, 2) + "\n");

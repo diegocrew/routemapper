@@ -15,14 +15,15 @@ for (const alias of ["praha", "praze", "prahy"]) places.set(alias, places.get("p
 for (const alias of ["bratislave", "bratislavy"]) places.set(alias, places.get("bratislava"));
 
 const headquarters = [
-  [/\bmuziker\w*/, "Bratislava", "SK"],
-  [/\bfio ?bank\w*|\buct\w*\s+(?:vo?|u)\s+fio\b|\bfio\b.*\buct\w*/, "Prague", "CZ"],
-  [/\busps\b|us postal service/, "Washington, D.C.", "US"],
-  [/\beurostar\b|\bhmrc\b/, "London", "GB"],
-  [/\byazio\b/, "Erfurt", "DE"],
-  [/\bnestle\b/, "Vevey", "CH"],
-  [/\bqueensland health\b/, "Brisbane", "AU"],
-].map(([pattern, name, code]) => ({ pattern, place: cities.find((c) => c.name === name && c.country === code) }));
+  ["Muziker", /\bmuziker\w*/, "Bratislava", "SK"],
+  ["Fio banka", /\bfio ?bank\w*|\buct\w*\s+(?:vo?|u)\s+fio\b|\bfio\b.*\buct\w*/, "Prague", "CZ"],
+  ["USPS", /\busps\b|us postal service/, "Washington, D.C.", "US"],
+  ["Eurostar", /\beurostar\b/, "London", "GB"],
+  ["HMRC", /\bhmrc\b/, "London", "GB"],
+  ["Yazio", /\byazio\b/, "Erfurt", "DE"],
+  ["Nestlé", /\bnestle\b/, "Vevey", "CH"],
+  ["Queensland Health", /\bqueensland health\b/, "Brisbane", "AU"],
+].map(([organization, pattern, name, code]) => ({ organization, pattern, place: cities.find((c) => c.name === name && c.country === code) }));
 
 const incident = /cyber[- ]?attack|ransomware|data breach|cyber incident|hacked|hackers (?:accessed|stole)|ddos|kybernetick\w+ (?:utok|incident)|kyberutok|unik dat|hackeri|ciberataque|cyberattaque|cyberangriff|attacco informatico|ataque cibernetico|cyberatak|кибератак|サイバー攻撃|网络攻击/;
 const advisory = /\b(?:simulation|drill|exercise|prevention|webinar|how to|could|risk of|prepare for|warns? of|threat of)\b/;
@@ -51,13 +52,41 @@ function locate(text) {
       }
     }
   }
-  if (found.size === 1) return { place: [...found][0], basis: "City mention" };
+  const organization = matches[0]?.organization;
+  if (found.size === 1) return { place: [...found][0], basis: "City mention", organization };
   if (found.size > 1) return;
-  if (matches.length) return { place: matches[0].place, basis: "Organization HQ" };
+  if (organization === "Fio banka" && /\bslov(?:ak|ensk)\w*/.test(name)) {
+    return { place: places.get("bratislava"), basis: "Slovak branch", organization };
+  }
+  if (matches.length) return { place: matches[0].place, basis: "Organization HQ", organization };
+}
+
+// Keep target names and qualifiers, not the order of a headline or reporting verbs.
+const headlineNoise = /^(?:a|an|the|at|in|on|of|by|to|from|after|following|s|is|was|has|been|confirms?|reports?|discloses?|suffers?|affected|targeted|strikes?|hits?|disrupts?|cyber|attacks?|cyberattacks?|cyberangriff|data|breach|incident|hackers?|hacked|ransomware|ddos)$/;
+
+function subjectKey(title, city, organization) {
+  if (organization) return organization;
+  const words = fold(title).match(/[\p{L}\p{N}]+/gu) ?? [];
+  const target = words.filter((word) => !headlineNoise.test(word));
+  // A city alone isn't enough evidence that two articles cover the same event.
+  const subject = target.length >= 2 && target.join(" ") !== fold(city)
+    ? target.sort().join(" ") : words.join(" ");
+  return `${city}:${subject}`;
+}
+
+function attackKind(title) {
+  const text = fold(title);
+  if (text.includes("ddos")) return "ddos";
+  if (text.includes("ransomware")) return "ransomware";
+  if (text.includes("data breach")) return "breach";
 }
 
 export function mergeReports(previous, articles, now) {
-  const reports = new Map(previous.map((r) => [r.url, r]));
+  // Re-evaluate archived headlines too: a later source can identify the affected branch.
+  const reports = new Map();
+  for (const report of previous) {
+    for (const source of [report, ...(report.additionalSources ?? [])]) reports.set(source.url, source);
+  }
   for (const { title, url, date } of articles) {
     const time = Date.parse(date);
     if (!title || !/^https?:\/\//i.test(url) || !URL.canParse(url) || !Number.isFinite(time) || time > now) continue;
@@ -66,15 +95,37 @@ export function mergeReports(previous, articles, now) {
     for (const key of [...link.searchParams.keys()]) if (key.startsWith("utm_")) link.searchParams.delete(key);
     const headline = fold(title);
     if (reports.has(link.href) || !incident.test(headline) || advisory.test(headline)) continue;
+    reports.set(link.href, { title, url: link.href, date: new Date(time).toISOString() });
+  }
+  const sorted = [...reports.values()].sort((a, b) => b.date.localeCompare(a.date) || a.url.localeCompare(b.url));
+  const groups = new Map();
+  const incidents = [];
+  for (const { title, url, date } of sorted) {
     const location = locate(title);
     if (!location?.place) continue;
-    const { place, basis } = location;
-    reports.set(link.href, {
-      title, url: link.href, date: new Date(time).toISOString(),
-      city: `${place.name}, ${place.country}`, coordinates: place.loc.coordinates, basis,
-    });
+    const { place, basis, organization } = location;
+    const city = `${place.name}, ${place.country}`;
+    const key = subjectKey(title, place.name, organization);
+    const kind = attackKind(title);
+    const candidates = groups.get(key) ?? [];
+    const group = candidates.find((candidate) =>
+      Date.parse(candidate.date) - Date.parse(date) <= 48 * 3600000
+      && (candidate.city === city || candidate.basis === "Organization HQ" || basis === "Organization HQ")
+      && (!kind || !candidate.kind || candidate.kind === kind));
+    if (group) {
+      group.kind ??= kind;
+      group.additionalSources.push({ title, url, date });
+      if (group.basis === "Organization HQ" && basis !== group.basis) {
+        Object.assign(group, { city, coordinates: place.loc.coordinates, basis });
+      }
+    } else {
+      const report = { title, url, date, city, coordinates: place.loc.coordinates, basis, organization, kind, additionalSources: [] };
+      candidates.unshift(report);
+      groups.set(key, candidates);
+      incidents.push(report);
+    }
   }
-  return [...reports.values()].sort((a, b) => b.date.localeCompare(a.date) || a.url.localeCompare(b.url));
+  return incidents.map(({ kind: _kind, ...report }) => report);
 }
 
 const parser = new XMLParser({ parseTagValue: false, processEntities: false });

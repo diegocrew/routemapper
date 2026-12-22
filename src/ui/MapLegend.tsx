@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CYBER_COLOR, type useCyberReports } from "../map/cyber";
+import { cyberIcon, type useCyberReports } from "../map/cyber";
 import feedStatusData from "../data/feedStatus.json";
 import cyberSources from "../data/cyberSources.json";
 import cyberCountries from "../data/cyberCountries.json";
@@ -153,9 +153,19 @@ export function MapLegend({ cyber, showMilitary, onToggleMilitary, hiddenHazardK
             <DotSwitch color={CABLE_COLOR} on={showCables} label="undersea cables" onToggle={onToggleCables} />
             Undersea cables
           </div>
-          <div className="map-legend-row" title="News reports, not verified incidents. Click a dot for dates, location basis and sources.">
-            <DotSwitch color={CYBER_COLOR} on={cyber.visible} label="cyber reports" onToggle={() => cyber.setVisible(!cyber.visible)} />
-            Cyber reports {cyber.visible && `(${cyber.status})`}
+          <div className="map-legend-row" title="News reports, not verified incidents. Click a triangle for dates, location basis and sources.">
+            <button
+              type="button"
+              className="cyber-switch"
+              aria-pressed={cyber.visible}
+              aria-label={`${cyber.visible ? "Hide" : "Show"} cyber reports on the map`}
+              onClick={() => cyber.setVisible(!cyber.visible)}
+            >
+              <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true">
+                {cyberIcon.map(({ fill, path }) => <path key={path} fill={fill} d={path} />)}
+              </svg>
+            </button>
+            Cyber incidents {cyber.visible && `(${cyber.status})`}
             <select aria-label="Cyber report period" value={cyber.days} onChange={(e) => {
               cyber.setDays(Number(e.target.value));
               cyber.setVisible(true);

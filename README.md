@@ -578,10 +578,10 @@ retention policy above.
 
 ## Cyber reports
 
-The legend's pink dots show public cyberattack, outage-related attack and breach
+Red triangles with a black masked figure show public cyberattack, outage-related attack and breach
 reports for the last **7 days**. Choose 30 days, 1 year (365 days) or All
-(the collected archive). Larger dots mean more reports, not necessarily more
-attacks. Click for dates, location basis and links. Switch off the layer to
+(the collected archive). Larger triangles mean more reported incidents. Click a triangle
+and expand an incident to see all its article links. Switch off the layer to
 select a route node underneath. These cities never enter the routing network.
 
 **Legend → Cyber news sources → Country searches** lists four independent
@@ -598,9 +598,15 @@ and optional GDELT every six hours, plus a quarter of the country list per run
 (one full pass daily). Requests are spaced per publisher; failures and skipped
 searches are reported in the workflow logs. Manual runs and `npm run fetch:cyber`
 check all countries; use `npm run fetch:cyber -- SK CZ` to limit country searches.
-Dates are publication times or GDELT first sightings,
-not attack times. The collector retains previous reports by article URL even
-if a feed fails. Different outlets can cover the same incident.
+Dates use the latest publication time or GDELT sighting in each group, not
+attack times. The collector keeps each URL and groups reports within 48 hours
+by known organization or matching headline terms in the same city, ignoring
+word order and common reporting verbs. Conflicting explicit attack types stay
+separate. Expand a group for one headline and links to all source articles.
+This estimate can combine separate incidents or split follow-up coverage.
+An explicit location takes precedence over headquarters. For Fio banka reports
+about Slovak customers, [the Slovak branch](https://www.fio.sk/kontakty) in
+Bratislava is a location proxy, not a confirmed attack site.
 
 Headline matching is an estimate, not confirmation of an attack or terrorism.
 It uses contextual city mentions ([GeoNames](https://www.geonames.org/),

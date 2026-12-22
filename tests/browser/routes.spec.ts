@@ -2,8 +2,10 @@ import { expect, test } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 
 test("cyber reports group by city and filter independently of routes", async ({ page }, testInfo) => {
-  const reports = [1, 10].map((age) => ({
-    city: "Test city", coordinates: [15, 20], basis: "City mention",
+  const reports = [1, 2, 10].map((age, index) => ({
+    city: "Bratislava, SK", coordinates: [15, 20], basis: index === 1 ? "Slovak branch" : "Organization HQ",
+    organization: ["Muziker", "Fio banka", "Other"][index],
+    additionalSources: index === 0 ? [{ title: "Report 1", url: "https://example.com/other" }] : [],
     date: new Date(Date.now() - age * 86400000).toISOString(),
     title: `Report ${age}`, url: `https://example.org/${age}`,
   }));
@@ -17,9 +19,10 @@ test("cyber reports group by city and filter independently of routes", async ({ 
   if (mobile) await legend.click();
   const period = page.getByLabel("Cyber report period");
   await expect(period).toHaveValue("7");
-  await expect(page.getByText("Cyber reports (1)")).toBeVisible();
+  await expect(page.getByText("Cyber incidents (2)")).toBeVisible();
   await period.selectOption("30");
-  await expect(page.getByText("Cyber reports (2)")).toBeVisible();
+  await expect(page.getByText("Cyber incidents (3)")).toBeVisible();
+  await period.selectOption("7");
   const sources = page.getByText("Cyber news sources");
   await sources.click();
   const countries = page.getByLabel("Country searches");
@@ -30,10 +33,20 @@ test("cyber reports group by city and filter independently of routes", async ({ 
   await expect(page.getByRole("link", { name: "Novinky.cz" })).toHaveAttribute("href", "https://www.novinky.cz/rss");
   await sources.click();
   if (mobile) await legend.click();
+  const canvas = page.locator("canvas.maplibregl-canvas");
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("Map canvas is not visible");
+  const clip = { x: box.x + box.width / 2 - 32, y: box.y + box.height / 2 - 32, width: 64, height: 64 };
   await expect(async () => {
-    await page.locator("canvas.maplibregl-canvas").click();
-    await expect(page.locator(".cyber-reports a")).toHaveCount(2, { timeout: 1000 });
+    await page.screenshot({ clip, path: testInfo.outputPath("cyber-marker.png") });
+    await canvas.click();
+    await expect(page.locator(".cyber-reports summary")).toHaveCount(2, { timeout: 1000 });
   }).toPass({ timeout: 15000 });
+  await expect(page.getByText("Fio banka · 1 source")).toBeVisible();
+  await page.getByText("Muziker · 2 sources").click();
+  await expect(page.locator(".cyber-reports details[open] a")).toHaveCount(2);
+  const expanded = await page.locator(".cyber-reports details[open]").innerText();
+  expect(expanded.match(/Report 1/g)).toHaveLength(1);
   if (mobile) await legend.click();
   await page.getByRole("button", { name: "Hide cyber reports on the map" }).click();
   await expect(page.locator(".cyber-reports")).toHaveCount(0);

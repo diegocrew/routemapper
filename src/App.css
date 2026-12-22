@@ -64,6 +64,19 @@
   border-radius: 4px;
 }
 
+.cyber-switch {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cyber-switch[aria-pressed="false"] {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
 .cyber-sources summary {
   cursor: pointer;
 }
@@ -87,6 +100,12 @@
   max-height: 32vh;
   overflow: auto;
   padding-right: 12px;
+}
+
+.cyber-reports summary {
+  margin-top: 8px;
+  cursor: pointer;
+  color: #ffb4a6;
 }
 
 .cyber-reports a {
