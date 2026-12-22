@@ -101,6 +101,31 @@ it("keeps German Yazio coverage as one incident with all original links", () => 
   expect([reports[0], ...reports[0].additionalSources].map((s) => s.url)).toEqual(articles.map((a) => a.url));
 });
 
+it("distinguishes attacks on public services from preventive downtime and ordinary outages", () => {
+  const feed = "https://spravy.stvr.sk/";
+  const stats = {};
+  const reports = mergeReports([], [
+    { ...article("Štát čelil sérii kyberútokov, ministerstvá obmedzujú služby"), url: feed + "attack" },
+    { ...article("Bratislava dočasne vypne mestské weby, chráni sa pred kyberútokmi"), url: feed + "planned" },
+    { ...article("DDoS disrupts Kenya government websites"), url: "https://example.com/kenya" },
+    { ...article("Government websites offline"), url: "https://example.com/unexplained" },
+    article("Health provider reports ransomware"),
+  ], now, stats);
+  expect(reports).toHaveLength(2);
+  expect(reports.map((r) => r.city).sort()).toEqual(["Bratislava, SK", "Nairobi, KE"]);
+  expect(reports.every((r) => r.basis === "National capital")).toBe(true);
+  expect(stats).toMatchObject({ mapped: 2, filtered: 2, recentUnlocated: 1 });
+});
+
+it("uses a feed excerpt for missing location evidence and preserves the match on refresh", () => {
+  const items = parseNews(`<rss><channel><item><title>Electronics retailer confirms cyberattack</title>
+    <description>Fnac Darty disclosed an incident.</description>
+    <pubDate>${date}</pubDate><link>https://example.com/breach</link></item></channel></rss>`);
+  const reports = mergeReports([], items, now);
+  expect(reports).toMatchObject([{ city: "Ivry-sur-Seine, FR", organization: "Fnac Darty" }]);
+  expect(mergeReports(reports, [], now)).toEqual(reports);
+});
+
 it("skips ambiguous locations, advisories, unsafe links and future articles", () => {
   expect(mergeReports([], [
     article("Cyberattack in Paris and in Berlin"),

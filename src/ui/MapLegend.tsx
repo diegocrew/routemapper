@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { cyberIcon, type useCyberReports } from "../map/cyber";
 import feedStatusData from "../data/feedStatus.json";
 import cyberSources from "../data/cyberSources.json";
+import cyberStatus from "../data/cyberStatus.json";
 import cyberCountries from "../data/cyberCountries.json";
 import { CABLE_COLOR, HAZARD_KIND_COLORS, KIND_COLORS } from "../map/modeStyle";
 import { hazardZones } from "../engine/zones";
@@ -17,9 +18,18 @@ const countryOptions = cyberCountries.codes.map((code) => ({
 
 function CyberSources() {
   const [country, setCountry] = useState(countryOptions[0].name);
+  const volumes: Record<string, number | null> = cyberStatus.feeds;
+  const checked = new Date(cyberStatus.checkedAt);
+  const stale = Date.now() - checked.getTime() > 12 * 3600000;
   return (
     <details className="cyber-sources">
       <summary>Cyber news sources</summary>
+      <div className="cyber-coverage">
+        <strong>{stale ? "Stale" : "Last scan"} · {checked.toLocaleString()}</strong>
+        {cyberStatus.countrySearches}/{cyberStatus.scheduled} country searches responded.<br />
+        Last 7 days in this scan: {cyberStatus.recentMapped} articles mapped, {cyberStatus.recentUnlocated} possible reports without a location.
+        <p>Counts below are recent articles before filtering, not confirmed attacks.</p>
+      </div>
       <label>
         Country searches
         <select value={country} onChange={(event) => setCountry(event.target.value)}>
@@ -39,11 +49,11 @@ function CyberSources() {
         <div key={region}>
           <strong>{region}</strong>
           {Object.entries(feeds).map(([name, url]) => (
-            <a key={name} href={url} target="_blank" rel="noreferrer">{name}</a>
+            <a key={name} href={url} target="_blank" rel="noreferrer">{name} · {volumes[name] ?? "Unavailable"}</a>
           ))}
         </div>
       ))}
-      <a href="https://www.gdeltproject.org/" target="_blank" rel="noreferrer">GDELT news search</a>
+      <a href="https://www.gdeltproject.org/" target="_blank" rel="noreferrer">GDELT news search · {volumes.GDELT ?? "Unavailable"}</a>
     </details>
   );
 }

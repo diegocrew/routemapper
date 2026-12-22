@@ -596,11 +596,16 @@ unrelated to the victim, so it never determines a marker's location.
 `Refresh cyber reports` checks [additional RSS feeds](src/data/cyberSources.json)
 and optional GDELT every six hours, plus a quarter of the country list per run
 (one full pass daily). Requests are spaced per publisher; failures and skipped
-searches are reported in the workflow logs. Manual runs and `npm run fetch:cyber`
+searches are reported in the workflow logs. The source panel shows the
+[latest scan](src/data/cyberStatus.json), recent feed volumes (before filtering),
+unavailable feeds and how many candidate stories lacked location evidence.
+These are scan totals, not archive counts. SecurityWeek and DataBreaches are
+paged back up to six pages to cover the week when possible.
+Manual runs and `npm run fetch:cyber`
 check all countries; use `npm run fetch:cyber -- SK CZ` to limit country searches.
 Dates use the latest publication time or GDELT sighting in each group, not
-attack times. The collector keeps each URL and groups reports within 48 hours
-by known organization or matching headline terms in the same city, ignoring
+attack times. The collector keeps each URL and groups reports within 72 hours
+by known organization or 48 hours by matching headline terms in the same city, ignoring
 word order and common reporting verbs. Conflicting explicit attack types stay
 separate. Expand a group for one headline and links to all source articles.
 This estimate can combine separate incidents or split follow-up coverage.
@@ -608,7 +613,9 @@ An explicit location takes precedence over headquarters. For Fio banka reports
 about Slovak customers, [the Slovak branch](https://www.fio.sk/kontakty) in
 Bratislava is a location proxy, not a confirmed attack site.
 
-Headline matching is an estimate, not confirmation of an attack or terrorism.
+Headline and RSS excerpt matching is an estimate, not confirmation of an attack or terrorism.
+Reports about national government targets may use a labelled capital proxy.
+Planned shutdowns and outages alone are not evidence of a cyberattack.
 It uses contextual city mentions ([GeoNames](https://www.geonames.org/),
 CC BY, via all-the-cities; mainly cities of 50,000+) or a small explicit
 organization headquarters list in [the collector](tools/feeds/cyber.mjs).

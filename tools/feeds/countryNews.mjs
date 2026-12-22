@@ -1,7 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import countries from "../../src/data/cyberCountries.json" with { type: "json" };
-import { fetchText } from "../lib/http.mjs";
-import { parseNews } from "./cyber.mjs";
+import { fetchNews } from "./cyber.mjs";
 
 const regions = new Intl.DisplayNames(["en"], { type: "region" });
 
@@ -31,8 +30,7 @@ export async function collectCountryNews({ publisher, searches }) {
   let failures = 0;
   for (const { code, url } of searches) {
     try {
-      const xml = await fetchText(url, { attempts: 1, timeoutMs: 12000 });
-      articles.push(...parseNews(xml, { allowEmpty: true }));
+      articles.push(...await fetchNews(url, { attempts: 1, timeoutMs: 12000, allowEmpty: true }));
       successes++;
       failures = 0;
     } catch (error) {
@@ -45,5 +43,5 @@ export async function collectCountryNews({ publisher, searches }) {
   if (!successes) throw new Error(summary);
   if (successes < searches.length) console.warn(`::warning::${summary}`);
   else console.log(summary);
-  return articles;
+  return { articles, successes };
 }
