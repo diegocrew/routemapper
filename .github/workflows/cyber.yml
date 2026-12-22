@@ -2,7 +2,11 @@ name: Refresh cyber reports
 
 on:
   schedule:
-    - cron: "23 */6 * * *"
+    # Four country batches; use the scheduled hour even when a run starts late.
+    - cron: "23 0 * * *"
+    - cron: "23 6 * * *"
+    - cron: "23 12 * * *"
+    - cron: "23 18 * * *"
   workflow_dispatch:
 
 permissions:
@@ -25,6 +29,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run fetch:cyber
+        env:
+          CYBER_SCHEDULE: ${{ github.event.schedule }}
       - name: Publish report archive
         run: |
           git add src/data/cyberReports.json

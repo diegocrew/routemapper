@@ -16,7 +16,7 @@ for (const alias of ["bratislave", "bratislavy"]) places.set(alias, places.get("
 
 const headquarters = [
   [/\bmuziker\w*/, "Bratislava", "SK"],
-  [/\bfio ?bank\w*/, "Prague", "CZ"],
+  [/\bfio ?bank\w*|\buct\w*\s+(?:vo?|u)\s+fio\b|\bfio\b.*\buct\w*/, "Prague", "CZ"],
   [/\busps\b|us postal service/, "Washington, D.C.", "US"],
   [/\beurostar\b|\bhmrc\b/, "London", "GB"],
   [/\byazio\b/, "Erfurt", "DE"],
@@ -64,7 +64,8 @@ export function mergeReports(previous, articles, now) {
     const link = new URL(url);
     link.hash = "";
     for (const key of [...link.searchParams.keys()]) if (key.startsWith("utm_")) link.searchParams.delete(key);
-    if (reports.has(link.href) || !incident.test(fold(title)) || advisory.test(fold(title))) continue;
+    const headline = fold(title);
+    if (reports.has(link.href) || !incident.test(headline) || advisory.test(headline)) continue;
     const location = locate(title);
     if (!location?.place) continue;
     const { place, basis } = location;
@@ -79,8 +80,10 @@ export function mergeReports(previous, articles, now) {
 const parser = new XMLParser({ parseTagValue: false, processEntities: false });
 const clean = (s) => String(s ?? "").replace(/<[^>]*>/g, " ").replace(/&amp;|&#038;/g, "&").replace(/&#821[67];|&apos;/g, "'").replace(/\s+/g, " ").trim();
 
-export function parseNews(xml) {
-  const items = parser.parse(xml).rss?.channel?.item;
+export function parseNews(xml, { allowEmpty = false } = {}) {
+  const channel = parser.parse(xml).rss?.channel;
+  const items = channel?.item;
+  if (allowEmpty && channel?.title && !items && xml.includes("</rss>")) return [];
   if (!items) throw new Error("Missing RSS items");
   return [items].flat().map((item) => ({
     title: clean(item.title), date: item.pubDate, url: clean(item.link),

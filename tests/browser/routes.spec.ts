@@ -20,6 +20,15 @@ test("cyber reports group by city and filter independently of routes", async ({ 
   await expect(page.getByText("Cyber reports (1)")).toBeVisible();
   await period.selectOption("30");
   await expect(page.getByText("Cyber reports (2)")).toBeVisible();
+  const sources = page.getByText("Cyber news sources");
+  await sources.click();
+  const countries = page.getByLabel("Country searches");
+  await countries.selectOption("South Africa");
+  await expect(page.getByRole("link", { name: "Industrial Cyber" })).toHaveAttribute("href", /s=South%20Africa$/);
+  await expect(page.getByRole("link", { name: "The Cyber Express" })).toHaveAttribute("href", /s=South%20Africa$/);
+  await expect(page.getByRole("link", { name: "Forbes Slovensko" })).toHaveAttribute("href", "https://www.forbes.sk/feed/");
+  await expect(page.getByRole("link", { name: "Novinky.cz" })).toHaveAttribute("href", "https://www.novinky.cz/rss");
+  await sources.click();
   if (mobile) await legend.click();
   await expect(async () => {
     await page.locator("canvas.maplibregl-canvas").click();

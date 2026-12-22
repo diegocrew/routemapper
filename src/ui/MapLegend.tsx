@@ -1,12 +1,52 @@
 import { useMemo, useState } from "react";
 import { CYBER_COLOR, type useCyberReports } from "../map/cyber";
 import feedStatusData from "../data/feedStatus.json";
+import cyberSources from "../data/cyberSources.json";
+import cyberCountries from "../data/cyberCountries.json";
 import { CABLE_COLOR, HAZARD_KIND_COLORS, KIND_COLORS } from "../map/modeStyle";
 import { hazardZones } from "../engine/zones";
 import { failingSourcesFor, type FeedStatusData } from "../engine/feedFreshness";
 import type { NodeKind } from "../engine/types";
 
 const feedStatus = feedStatusData as FeedStatusData;
+const regions = new Intl.DisplayNames(["en"], { type: "region" });
+const countryNames: Record<string, string> = cyberCountries.names;
+const countryOptions = cyberCountries.codes.map((code) => ({
+  code, name: countryNames[code] ?? regions.of(code) ?? code,
+})).sort((a, b) => a.name.localeCompare(b.name, "en"));
+
+function CyberSources() {
+  const [country, setCountry] = useState(countryOptions[0].name);
+  return (
+    <details className="cyber-sources">
+      <summary>Cyber news sources</summary>
+      <label>
+        Country searches
+        <select value={country} onChange={(event) => setCountry(event.target.value)}>
+          {countryOptions.map(({ code, name }) => <option key={code} value={name}>{name}</option>)}
+        </select>
+      </label>
+      {Object.entries(cyberCountries.sectors).map(([sector, feeds]) => (
+        <div key={sector}>
+          <strong>{sector}</strong>
+          {Object.entries(feeds).map(([name, prefix]) => (
+            <a key={name} href={prefix + encodeURIComponent(country)} target="_blank" rel="noreferrer">{name}</a>
+          ))}
+        </div>
+      ))}
+      <div className="map-legend-divider" />
+      {Object.entries(cyberSources).map(([region, feeds]) => (
+        <div key={region}>
+          <strong>{region}</strong>
+          {Object.entries(feeds).map(([name, url]) => (
+            <a key={name} href={url} target="_blank" rel="noreferrer">{name}</a>
+          ))}
+        </div>
+      ))}
+      <a href="https://www.gdeltproject.org/" target="_blank" rel="noreferrer">GDELT news search</a>
+    </details>
+  );
+}
 
 const KIND_LABELS: Record<NodeKind, string> = {
   capital: "Capital",
@@ -126,6 +166,7 @@ export function MapLegend({ cyber, showMilitary, onToggleMilitary, hiddenHazardK
               <option value={0}>All</option>
             </select>
           </div>
+          <CyberSources />
           <div className="map-legend-divider" />
           <div className="map-legend-heading">Active hazards</div>
           {HAZARD_ROWS.map((r) => {

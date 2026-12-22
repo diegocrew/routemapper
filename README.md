@@ -584,10 +584,21 @@ reports for the last **7 days**. Choose 30 days, 1 year (365 days) or All
 attacks. Click for dates, location basis and links. Switch off the layer to
 select a route node underneath. These cities never enter the routing network.
 
-`Refresh cyber reports` runs every six hours or manually. It combines GDELT
-global news search with RSS from The Record, BleepingComputer, SecurityWeek,
-DataBreaches, Infosecurity Magazine, Cybersecurity Dive, Root.cz, Lupa.cz,
-Zive.sk and DSL.sk. Dates are publication times or GDELT first sightings,
+**Legend → Cyber news sources → Country searches** lists four independent
+publisher RSS searches for each of [249 ISO countries and territories plus
+Kosovo](src/data/cyberCountries.json). CyberScoop and Industrial Cyber cover
+government and critical infrastructure; SecurityWeek Data Breaches and The
+Cyber Express cover businesses, banks and consumers. These are international
+news searches, not official national bulletins. Sectors describe editorial
+focus, not strict article filters. A search can be empty or mention a country
+unrelated to the victim, so it never determines a marker's location.
+
+`Refresh cyber reports` checks [additional RSS feeds](src/data/cyberSources.json)
+and optional GDELT every six hours, plus a quarter of the country list per run
+(one full pass daily). Requests are spaced per publisher; failures and skipped
+searches are reported in the workflow logs. Manual runs and `npm run fetch:cyber`
+check all countries; use `npm run fetch:cyber -- SK CZ` to limit country searches.
+Dates are publication times or GDELT first sightings,
 not attack times. The collector retains previous reports by article URL even
 if a feed fails. Different outlets can cover the same incident.
 

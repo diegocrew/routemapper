@@ -64,6 +64,25 @@
   border-radius: 4px;
 }
 
+.cyber-sources summary {
+  cursor: pointer;
+}
+
+.cyber-sources select {
+  display: block;
+  width: 190px;
+  margin: 4px 0 8px;
+}
+
+.cyber-sources strong, .cyber-sources a {
+  display: block;
+  margin-top: 4px;
+}
+
+.cyber-sources a {
+  color: #bae6fd;
+}
+
 .cyber-reports {
   max-height: 32vh;
   overflow: auto;

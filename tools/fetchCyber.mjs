@@ -1,23 +1,15 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { fetchJson, fetchText } from "./lib/http.mjs";
 import { mergeReports, parseNews } from "./feeds/cyber.mjs";
+import sources from "../src/data/cyberSources.json" with { type: "json" };
+import { collectCountryNews, countryFeeds, scheduledCodes } from "./feeds/countryNews.mjs";
+import countries from "../src/data/cyberCountries.json" with { type: "json" };
 
 const archive = new URL("../src/data/cyberReports.json", import.meta.url);
 const previous = JSON.parse(await readFile(archive, "utf8"));
 const feeds = [
-  "https://therecord.media/feed",
-  "https://www.bleepingcomputer.com/feed/",
-  "https://www.securityweek.com/feed/",
-  "https://databreaches.net/feed/",
-  "https://databreaches.net/feed/?paged=2",
-  "https://databreaches.net/feed/?paged=3",
-  "https://www.infosecurity-magazine.com/rss/news/",
-  "https://www.securityweek.com/category/data-breaches/feed/",
-  "https://www.cybersecuritydive.com/feeds/news/",
-  "https://www.root.cz/rss/clanky/",
-  "https://www.lupa.cz/rss/aktuality/",
-  "https://zive.aktuality.sk/rss/najnovsie/",
-  "https://www.dsl.sk/export/rss_articles.php",
+  ...Object.values(sources).flatMap(Object.values),
+  ...[2, 3].map((page) => `${sources.Worldwide.DataBreaches}?paged=${page}`),
 ];
 
 async function worldwide() {
@@ -30,13 +22,19 @@ async function worldwide() {
   }));
 }
 
+const codes = process.argv.slice(2);
+const schedule = process.env.CYBER_SCHEDULE;
+const selected = codes.length ? codes : schedule ? scheduledCodes(Number(schedule.split(" ")[1]) / 6) : countries.codes;
+const queues = countryFeeds(selected);
+const labels = [...feeds, "GDELT", ...queues.map(({ publisher }) => publisher)];
 const results = await Promise.allSettled([
   ...feeds.map(async (url) => parseNews(await fetchText(url, { attempts: 2 }))),
   worldwide(),
+  ...queues.map(collectCountryNews),
 ]);
 const articles = [];
 for (const [i, result] of results.entries()) {
-  if (result.status === "rejected") console.warn(`${feeds[i] ?? "GDELT"}: ${result.reason.message}`);
+  if (result.status === "rejected") console.warn(`::warning::${labels[i]}: ${result.reason.message}`);
   else articles.push(...result.value);
 }
 if (!articles.length) throw new Error("All cyber news sources unavailable; retaining archive");
