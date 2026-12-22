@@ -5,7 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
   workflow_run:
-    workflows: [Refresh live conditions, Refresh conflict zones, Refresh zone conditions, Refresh market rates]
+    workflows: [Refresh live conditions, Refresh conflict zones, Refresh zone conditions, Refresh market rates, Refresh cyber reports]
     types: [completed]
     branches: [main]
 

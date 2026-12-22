@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { MapView } from "./map/MapView";
+import { useCyberReports } from "./map/cyber";
 import { ControlPanel } from "./ui/ControlPanel";
 import { MapLegend } from "./ui/MapLegend";
 import { createRouteEngine } from "./engine/pathfinder";
@@ -63,6 +64,7 @@ function App() {
     setHiddenHazardKinds((prev) => (prev.includes(kind) ? prev.filter((k) => k !== kind) : [...prev, kind]));
   // Off until asked for: the geometry is only downloaded the first time it is shown.
   const [showCables, setShowCables] = useState(false);
+  const cyber = useCyberReports();
   // Civilian cargo can't be routed to a military site at all, so for the
   // default load the installations are a thousand-odd red dots over the trunk
   // network that nothing can use. Switching cargo class resets this to what
@@ -201,6 +203,7 @@ function App() {
     <FormatContext value={format}>
     <div className="app">
       <MapView
+        cyberReports={cyber.reports}
         nodes={nodes}
         originId={originId}
         destinationId={destinationId}
@@ -212,6 +215,7 @@ function App() {
         onSelectNode={setSelectedNodeId}
       />
       <MapLegend
+        cyber={cyber}
         showMilitary={showMilitary}
         onToggleMilitary={() => setShowMilitary((prev) => !prev)}
         hiddenHazardKinds={hiddenHazardKinds}

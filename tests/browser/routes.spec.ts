@@ -1,6 +1,35 @@
 import { expect, test } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 
+test("cyber reports group by city and filter independently of routes", async ({ page }, testInfo) => {
+  const reports = [1, 10].map((age) => ({
+    city: "Test city", coordinates: [15, 20], basis: "City mention",
+    date: new Date(Date.now() - age * 86400000).toISOString(),
+    title: `Report ${age}`, url: `https://example.org/${age}`,
+  }));
+  await page.route("**/assets/cyberReports-*.js", (route) => route.fulfill({
+    contentType: "text/javascript", body: `export default ${JSON.stringify(reports)}`,
+  }));
+  await page.goto("./");
+  await expect(page.locator(".maplibregl-ctrl-terrain")).toBeVisible();
+  const legend = page.getByRole("button", { name: "Legend", exact: true });
+  const mobile = testInfo.project.name === "mobile";
+  if (mobile) await legend.click();
+  const period = page.getByLabel("Cyber report period");
+  await expect(period).toHaveValue("7");
+  await expect(page.getByText("Cyber reports (1)")).toBeVisible();
+  await period.selectOption("30");
+  await expect(page.getByText("Cyber reports (2)")).toBeVisible();
+  if (mobile) await legend.click();
+  await expect(async () => {
+    await page.locator("canvas.maplibregl-canvas").click();
+    await expect(page.locator(".cyber-reports a")).toHaveCount(2, { timeout: 1000 });
+  }).toPass({ timeout: 15000 });
+  if (mobile) await legend.click();
+  await page.getByRole("button", { name: "Hide cyber reports on the map" }).click();
+  await expect(page.locator(".cyber-reports")).toHaveCount(0);
+});
+
 test("plans, selects and edits routes without losing the map", async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

@@ -13,6 +13,8 @@
 
 /* Bottom-right, stacked just above MapLibre's attribution (ⓘ) button. */
 .map-legend {
+  max-height: calc(100% - 100px);
+  overflow: auto;
   position: absolute;
   bottom: 80px; /* clears the attribution text even when it is expanded and wraps */
   right: 10px;
@@ -52,6 +54,27 @@
   width: 9px;
   text-align: center;
   flex: none;
+}
+
+.map-legend select {
+  background: #1e293b;
+  color: inherit;
+  font: inherit;
+  border: 1px solid #475569;
+  border-radius: 4px;
+}
+
+.cyber-reports {
+  max-height: 32vh;
+  overflow: auto;
+  padding-right: 12px;
+}
+
+.cyber-reports a {
+  display: block;
+  margin-top: 8px;
+  color: #bae6fd;
+  overflow-wrap: anywhere;
 }
 
 .map-legend-body {

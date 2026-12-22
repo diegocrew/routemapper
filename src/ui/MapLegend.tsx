@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CYBER_COLOR, type useCyberReports } from "../map/cyber";
 import feedStatusData from "../data/feedStatus.json";
 import { CABLE_COLOR, HAZARD_KIND_COLORS, KIND_COLORS } from "../map/modeStyle";
 import { hazardZones } from "../engine/zones";
@@ -40,6 +41,7 @@ const HAZARD_ROWS: { kind: string; label: string; effect: string }[] = [
 ];
 
 interface MapLegendProps {
+  cyber: ReturnType<typeof useCyberReports>;
   /** Military installations start hidden for civilian cargo; their legend dot is the switch. */
   showMilitary: boolean;
   onToggleMilitary: () => void;
@@ -65,7 +67,7 @@ function DotSwitch({ color, on, label, onToggle }: { color: string; on: boolean;
   );
 }
 
-export function MapLegend({ showMilitary, onToggleMilitary, hiddenHazardKinds, onToggleHazardKind, showCables, onToggleCables }: MapLegendProps) {
+export function MapLegend({ cyber, showMilitary, onToggleMilitary, hiddenHazardKinds, onToggleHazardKind, showCables, onToggleCables }: MapLegendProps) {
   const [open, setOpen] = useState(() => !window.matchMedia("(max-width: 760px)").matches);
   // A hazard kind with nothing live right now is still worth listing, so the map reading "all wildfire" is visibly the feed's doing rather than a missing layer.
   const hazardCounts = useMemo(() => {
@@ -110,6 +112,19 @@ export function MapLegend({ showMilitary, onToggleMilitary, hiddenHazardKinds, o
           <div className={`map-legend-row ${showCables ? "" : "map-legend-row-hidden"}`}>
             <DotSwitch color={CABLE_COLOR} on={showCables} label="undersea cables" onToggle={onToggleCables} />
             Undersea cables
+          </div>
+          <div className="map-legend-row" title="News reports, not verified incidents. Click a dot for dates, location basis and sources.">
+            <DotSwitch color={CYBER_COLOR} on={cyber.visible} label="cyber reports" onToggle={() => cyber.setVisible(!cyber.visible)} />
+            Cyber reports {cyber.visible && `(${cyber.status})`}
+            <select aria-label="Cyber report period" value={cyber.days} onChange={(e) => {
+              cyber.setDays(Number(e.target.value));
+              cyber.setVisible(true);
+            }}>
+              <option value={7}>7 days</option>
+              <option value={30}>30 days</option>
+              <option value={365}>1 year</option>
+              <option value={0}>All</option>
+            </select>
           </div>
           <div className="map-legend-divider" />
           <div className="map-legend-heading">Active hazards</div>

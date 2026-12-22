@@ -14,6 +14,7 @@ export const DATA_ATTRIBUTION = [
   `Network: ${source("Natural Earth", "https://www.naturalearthdata.com/")}`,
   source("searoute", "https://github.com/genthalili/searoute-py"),
   source("Wikidata", "https://www.wikidata.org/"),
+  `| Cyber reports: ${source("GDELT", "https://www.gdeltproject.org/")}, cities from ${source("GeoNames", "https://www.geonames.org/")} (CC BY)`,
   `| Hazards: ${source("USGS", "https://earthquake.usgs.gov/")}`,
   source("GDACS", "https://www.gdacs.org/"),
   source("NOAA NHC", "https://www.nhc.noaa.gov/"),

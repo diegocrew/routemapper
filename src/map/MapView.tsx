@@ -6,6 +6,7 @@ import type { GeoNode, Zone } from "../engine/types";
 import type { RouteOption } from "../engine/types";
 import { HAZARD_COLOR, HAZARD_KIND_COLORS, KIND_COLORS, MODE_COLORS } from "./modeStyle";
 import { DATA_ATTRIBUTION } from "./attribution";
+import { addCyberLayer, CYBER_LAYER, type CyberReport } from "./cyber";
 import { useFormat } from "../ui/settings";
 import { hazardZones } from "../engine/zones";
 
@@ -113,6 +114,7 @@ interface MapViewProps {
   hiddenHazardKinds: string[];
   showMilitary: boolean;
   showCables: boolean;
+  cyberReports: CyberReport[];
   onSelectNode: (id: string) => void;
 }
 
@@ -449,7 +451,7 @@ function addCableLayers(map: MLMap, { cables, landingPoints }: CableData) {
   map.on("mouseleave", CABLES_HIT_LAYER, () => highlight(""));
 }
 
-export function MapView({ nodes, originId, destinationId, waypointIds, route, hiddenHazardKinds, showMilitary, showCables, onSelectNode }: MapViewProps) {
+export function MapView({ nodes, originId, destinationId, waypointIds, route, hiddenHazardKinds, showMilitary, showCables, cyberReports, onSelectNode }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MLMap | null>(null);
   const loadedRef = useRef(false);
@@ -462,6 +464,9 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
   showMilitaryRef.current = showMilitary;
   const showCablesRef = useRef(showCables);
   showCablesRef.current = showCables;
+  const reportsRef = useRef(cyberReports);
+  reportsRef.current = cyberReports;
+  const updateCyber = useRef<ReturnType<typeof addCyberLayer> | null>(null);
   const format = useFormat();
   const formatRef = useRef(format);
   formatRef.current = format;
@@ -651,6 +656,7 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
         map.getCanvas().style.cursor = "";
       });
       map.on("click", NODES_LAYER, (e: MapLayerMouseEvent) => {
+        if (map.queryRenderedFeatures(e.point, { layers: [CYBER_LAYER] }).length) return;
         const feature = e.features?.[0];
         const id = feature?.properties?.id;
         if (typeof id === "string") onSelectNodeRef.current(id);
@@ -669,6 +675,8 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
         });
       }
 
+      updateCyber.current = addCyberLayer(map);
+      updateCyber.current(reportsRef.current);
       loadedRef.current = true;
       void setCablesVisible(map, () => mapRef.current === map && showCablesRef.current);
       if (window.matchMedia("(max-width: 760px)").matches) {
@@ -693,6 +701,7 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
 
     return () => {
       loadedRef.current = false;
+      updateCyber.current = null;
       map.remove();
       mapRef.current = null;
     };
@@ -734,6 +743,10 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
     if (!map || !loadedRef.current) return;
     void setCablesVisible(map, () => mapRef.current === map && showCablesRef.current);
   }, [showCables]);
+
+  useEffect(() => {
+    updateCyber.current?.(cyberReports);
+  }, [cyberReports]);
 
   return <div ref={containerRef} className="map-view" />;
 }

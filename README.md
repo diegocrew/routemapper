@@ -90,6 +90,7 @@ npm run fetch:border-status      # live border waits and reported closures
 npm run fetch:conditions         # chokepoints, port activity, rivers, ice
 npm run fetch:market             # freight and fuel prices
 npm run fetch:cables             # undersea cable map layer (by hand, once a year)
+npm run fetch:cyber              # merge public cyber news into the city archive
 npm run check:sea-routes
 npm run audit:geography          # report any leg crossing the wrong medium
 npm run check:geography          # fail only on legs newly wrong or worse than the reviewed list
@@ -574,6 +575,29 @@ bot pushes made with `GITHUB_TOKEN` do not themselves trigger push workflows.
 FIRMS has no working keyless tier. Without its secret, other sources still
 refresh, while wildfire coverage becomes stale or unavailable under the bounded
 retention policy above.
+
+## Cyber reports
+
+The legend's pink dots show public cyberattack, outage-related attack and breach
+reports for the last **7 days**. Choose 30 days, 1 year (365 days) or All
+(the collected archive). Larger dots mean more reports, not necessarily more
+attacks. Click for dates, location basis and links. Switch off the layer to
+select a route node underneath. These cities never enter the routing network.
+
+`Refresh cyber reports` runs every six hours or manually. It combines GDELT
+global news search with RSS from The Record, BleepingComputer, SecurityWeek,
+DataBreaches, Infosecurity Magazine, Cybersecurity Dive, Root.cz, Lupa.cz,
+Zive.sk and DSL.sk. Dates are publication times or GDELT first sightings,
+not attack times. The collector retains previous reports by article URL even
+if a feed fails. Different outlets can cover the same incident.
+
+Headline matching is an estimate, not confirmation of an attack or terrorism.
+It uses contextual city mentions ([GeoNames](https://www.geonames.org/),
+CC BY, via all-the-cities; mainly cities of 50,000+) or a small explicit
+organization headquarters list in [the collector](tools/feeds/cyber.mjs).
+Neither indicates the attacker's location or an exact affected site. Coverage
+is incomplete: feeds, languages and search results are limited, and reports
+without a city match or known headquarters are skipped.
 
 ## Undersea cables
 
