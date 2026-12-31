@@ -35,13 +35,16 @@ jobs:
       # applied once that price is 45 days old.
       - run: npm run fetch:market
 
+      # EU diesel and ECB rates for PHORA; keyless, and keeps its last values too.
+      - run: npm run fetch:haulage
+
       - run: npm run validate:data
 
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/marketRates.json
+          git add src/data/marketRates.json src/phora/data/rates.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: refresh market rates"
             git pull --rebase origin main

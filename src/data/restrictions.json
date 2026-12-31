@@ -55,6 +55,13 @@
     "modes": ["truck"]
   },
   {
+    "id": "russia_rail_check",
+    "label": "Rail through Russia or Belarus: confirm sanctions, insurance and carrier acceptance before booking",
+    "countries": ["Russia", "Belarus"],
+    "modes": ["rail"],
+    "check": true
+  },
+  {
     "id": "russia_eu_air",
     "label": "Russia–EU/UK/US airspace closure",
     "countries": ["Russia", "Belarus"],

@@ -1,0 +1,1068 @@
+{
+  "collectedAt": "2026-12-30T19:41:30.183Z",
+  "sources": [
+    {
+      "name": "PortWatch zone metadata",
+      "checkedAt": "2026-12-30T19:40:26.480Z",
+      "lastSuccess": "2026-12-30T19:40:26.480Z"
+    },
+    {
+      "name": "Rotterdam PIN",
+      "checkedAt": "2026-12-30T19:41:30.183Z",
+      "lastSuccess": "2026-12-30T19:41:30.183Z"
+    },
+    {
+      "name": "ProRail",
+      "checkedAt": "2026-12-30T19:41:30.183Z",
+      "lastSuccess": "2026-12-30T19:41:30.183Z"
+    },
+    {
+      "name": "Network Rail",
+      "checkedAt": "2026-12-30T19:41:30.183Z",
+      "lastSuccess": "2026-12-30T19:41:30.183Z"
+    },
+    {
+      "name": "Rotterdam NL",
+      "checkedAt": "2026-12-30T19:41:30.183Z",
+      "lastSuccess": "2026-12-30T19:41:30.183Z"
+    },
+    {
+      "name": "Maersk",
+      "checkedAt": "2026-12-30T19:41:30.183Z",
+      "lastSuccess": null,
+      "failed": true
+    },
+    {
+      "name": "Unifeeder",
+      "checkedAt": "2026-12-30T19:41:30.183Z",
+      "lastSuccess": "2026-12-30T19:41:30.183Z"
+    },
+    {
+      "name": "PortWatch suez_canal",
+      "checkedAt": "2026-12-30T19:40:26.480Z",
+      "lastSuccess": "2026-12-30T19:40:26.480Z"
+    },
+    {
+      "name": "CBP commercial lanes",
+      "checkedAt": "2026-12-30T19:41:30.183Z",
+      "lastSuccess": "2026-12-30T19:41:30.183Z"
+    },
+    {
+      "name": "Dutch Customs",
+      "checkedAt": "2026-12-30T19:41:30.183Z",
+      "lastSuccess": "2026-12-30T19:41:30.183Z"
+    },
+    {
+      "name": "FNV Rail",
+      "checkedAt": "2026-12-30T19:41:30.183Z",
+      "lastSuccess": "2026-12-30T19:41:30.183Z"
+    },
+    {
+      "name": "PortWatch cape_of_good_hope",
+      "checkedAt": "2026-12-30T19:40:26.480Z",
+      "lastSuccess": "2026-12-30T19:40:26.480Z"
+    },
+    {
+      "name": "PortWatch bab_el_mandeb",
+      "checkedAt": "2026-12-30T19:40:26.480Z",
+      "lastSuccess": "2026-12-30T19:40:26.480Z"
+    },
+    {
+      "name": "PortWatch node metadata",
+      "checkedAt": "2026-12-30T19:40:26.480Z",
+      "lastSuccess": "2026-12-30T19:40:26.480Z"
+    },
+    {
+      "name": "PortWatch rotterdam",
+      "checkedAt": "2026-12-30T19:40:26.480Z",
+      "lastSuccess": "2026-12-30T19:40:26.480Z"
+    },
+    {
+      "name": "PortWatch antwerp",
+      "checkedAt": "2026-12-30T19:40:26.480Z",
+      "lastSuccess": "2026-12-30T19:40:26.480Z"
+    },
+    {
+      "name": "PortWatch hamburg",
+      "checkedAt": "2026-12-30T19:40:26.480Z",
+      "lastSuccess": "2026-12-30T19:40:26.480Z"
+    },
+    {
+      "name": "PortWatch shanghai",
+      "checkedAt": "2026-12-30T19:40:26.480Z",
+      "lastSuccess": "2026-12-30T19:40:26.480Z"
+    },
+    {
+      "name": "PortWatch singapore",
+      "checkedAt": "2026-12-30T19:40:26.480Z",
+      "lastSuccess": "2026-12-30T19:40:26.480Z"
+    },
+    {
+      "name": "PortWatch cape_town",
+      "checkedAt": "2026-12-30T19:40:26.480Z",
+      "lastSuccess": "2026-12-30T19:40:26.480Z"
+    }
+  ],
+  "warnings": [
+    {
+      "key": "rotterdam",
+      "target": "node",
+      "mode": "sea",
+      "kind": "notice:rotterdam|sea|capacity restriction|Boluda tugboats|unspecified|unspecified",
+      "at": "2026-12-30T18:52:21.000Z",
+      "until": "2026-12-31T18:52:21.000Z",
+      "effective": null,
+      "label": "Rotterdam: capacity restriction (Boluda tugboats)",
+      "evidence": [
+        {
+          "source": "Port of Rotterdam",
+          "url": "https://pin.portofrotterdam.com/pin-16979",
+          "at": "2026-12-30T18:52:21.000Z",
+          "collectedAt": "2026-12-30T19:36:34.585Z",
+          "detail": "capacity restriction. Cargo: unspecified; direction: unspecified; effective date: unspecified."
+        },
+        {
+          "source": "IMF PortWatch",
+          "url": "https://portwatch.imf.org/",
+          "at": "2026-12-25",
+          "collectedAt": "2026-12-30T19:36:34.585Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z",
+          "detail": "Rotterdam: 13 container vessel calls/day; recent weekday baseline 17.57, seasonal baseline 17.14."
+        }
+      ],
+      "alternative": "The traffic week does not overlap the notice; it cannot corroborate it. May affect only one service or shift; this is not evidence of a facility-wide closure.",
+      "next": "Verify the effective period and your shipment with the operator.",
+      "id": "rotterdam:notice:rotterdam|sea|capacity restriction|Boluda tugboats|unspecified|unspecified:2026-12-30T19:36:34.585Z",
+      "firstSeen": "2026-12-30T19:36:34.585Z"
+    }
+  ],
+  "episodes": [
+    {
+      "id": "rotterdam:notice:rotterdam|sea|capacity restriction|Boluda tugboats|unspecified|unspecified:2026-12-30T19:36:34.585Z",
+      "firstSeen": "2026-12-30T19:36:34.585Z",
+      "label": "rotterdam: capacity restriction (Boluda tugboats)"
+    }
+  ],
+  "pilot": [
+    {
+      "key": "suez_canal",
+      "name": "Suez Canal",
+      "weeks": [
+        {
+          "asOf": "2026-12-27",
+          "recent": 14.57,
+          "weekday": 14.29,
+          "seasonal": 9,
+          "collectedAt": "2026-12-30T19:36:34.585Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-12-20",
+          "recent": 14.86,
+          "weekday": 14.07,
+          "seasonal": 8.71,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-12-13",
+          "recent": 14.57,
+          "weekday": 13.93,
+          "seasonal": 8.86,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-12-06",
+          "recent": 16.57,
+          "weekday": 13.36,
+          "seasonal": 8.43,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-29",
+          "recent": 13.71,
+          "weekday": 13.64,
+          "seasonal": 8.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-22",
+          "recent": 14.86,
+          "weekday": 12.86,
+          "seasonal": 8.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-15",
+          "recent": 13.86,
+          "weekday": 12.5,
+          "seasonal": 9,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-08",
+          "recent": 14.86,
+          "weekday": 12,
+          "seasonal": 8.86,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-01",
+          "recent": 11.71,
+          "weekday": 12.07,
+          "seasonal": 9.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-10-25",
+          "recent": 13.86,
+          "weekday": 11.71,
+          "seasonal": 9.86,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-10-18",
+          "recent": 13.43,
+          "weekday": 10.93,
+          "seasonal": 9.86,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-10-11",
+          "recent": 12.29,
+          "weekday": 10.36,
+          "seasonal": 9.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        }
+      ]
+    },
+    {
+      "key": "cape_of_good_hope",
+      "name": "Cape Of Good Hope",
+      "weeks": [
+        {
+          "asOf": "2026-12-27",
+          "recent": 10.43,
+          "weekday": 12,
+          "seasonal": 19.86,
+          "collectedAt": "2026-12-30T19:36:34.585Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-12-20",
+          "recent": 12,
+          "weekday": 11.93,
+          "seasonal": 20.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-12-13",
+          "recent": 10.71,
+          "weekday": 12.29,
+          "seasonal": 19.71,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-12-06",
+          "recent": 10,
+          "weekday": 13,
+          "seasonal": 19.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-29",
+          "recent": 11.29,
+          "weekday": 13.57,
+          "seasonal": 19.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-22",
+          "recent": 10.29,
+          "weekday": 14.07,
+          "seasonal": 19.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-15",
+          "recent": 11.86,
+          "weekday": 15.07,
+          "seasonal": 18.71,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-08",
+          "recent": 12.71,
+          "weekday": 15.36,
+          "seasonal": 19,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-01",
+          "recent": 14.71,
+          "weekday": 15.36,
+          "seasonal": 19.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-10-25",
+          "recent": 14.29,
+          "weekday": 15.93,
+          "seasonal": 18.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-10-18",
+          "recent": 14.43,
+          "weekday": 16.57,
+          "seasonal": 18.71,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-10-11",
+          "recent": 15,
+          "weekday": 17,
+          "seasonal": 19.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        }
+      ]
+    },
+    {
+      "key": "bab_el_mandeb",
+      "name": "Bab El Mandeb",
+      "weeks": [
+        {
+          "asOf": "2026-12-27",
+          "recent": 4.71,
+          "weekday": 5.43,
+          "seasonal": 5.71,
+          "collectedAt": "2026-12-30T19:36:34.585Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-12-20",
+          "recent": 5,
+          "weekday": 5.64,
+          "seasonal": 6,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-12-13",
+          "recent": 5.71,
+          "weekday": 5.64,
+          "seasonal": 6,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-12-06",
+          "recent": 5.43,
+          "weekday": 6.07,
+          "seasonal": 6.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-29",
+          "recent": 6.71,
+          "weekday": 5.64,
+          "seasonal": 6,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-22",
+          "recent": 5.29,
+          "weekday": 5.57,
+          "seasonal": 6.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-15",
+          "recent": 4.43,
+          "weekday": 5.36,
+          "seasonal": 6.29,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-08",
+          "recent": 5.57,
+          "weekday": 5.29,
+          "seasonal": 6.43,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-11-01",
+          "recent": 5.14,
+          "weekday": 5.21,
+          "seasonal": 6.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-10-25",
+          "recent": 7.29,
+          "weekday": 4.71,
+          "seasonal": 6,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-10-18",
+          "recent": 4.71,
+          "weekday": 5.07,
+          "seasonal": 6.43,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        },
+        {
+          "asOf": "2026-10-11",
+          "recent": 6.29,
+          "weekday": 4.64,
+          "seasonal": 6.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:50:42.403Z"
+        }
+      ]
+    },
+    {
+      "key": "rotterdam",
+      "name": "Rotterdam",
+      "weeks": [
+        {
+          "asOf": "2026-12-25",
+          "recent": 13,
+          "weekday": 17.57,
+          "seasonal": 17.14,
+          "collectedAt": "2026-12-30T19:36:34.585Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-18",
+          "recent": 18,
+          "weekday": 17.43,
+          "seasonal": 17,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-11",
+          "recent": 17.29,
+          "weekday": 17.57,
+          "seasonal": 17.29,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-04",
+          "recent": 17.71,
+          "weekday": 17.43,
+          "seasonal": 17.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-27",
+          "recent": 16.71,
+          "weekday": 17.57,
+          "seasonal": 18.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-20",
+          "recent": 17,
+          "weekday": 17.71,
+          "seasonal": 18.29,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-13",
+          "recent": 18,
+          "weekday": 17.86,
+          "seasonal": 18.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-06",
+          "recent": 18.29,
+          "weekday": 17.93,
+          "seasonal": 18.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-30",
+          "recent": 15.57,
+          "weekday": 18.07,
+          "seasonal": 18,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-23",
+          "recent": 16,
+          "weekday": 18,
+          "seasonal": 17.43,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-16",
+          "recent": 17.86,
+          "weekday": 17.86,
+          "seasonal": 17.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-09",
+          "recent": 17.43,
+          "weekday": 17.57,
+          "seasonal": 17.29,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        }
+      ]
+    },
+    {
+      "key": "antwerp",
+      "name": "Antwerp",
+      "weeks": [
+        {
+          "asOf": "2026-12-25",
+          "recent": 10.43,
+          "weekday": 11.71,
+          "seasonal": 13,
+          "collectedAt": "2026-12-30T19:36:34.585Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-18",
+          "recent": 12.14,
+          "weekday": 12,
+          "seasonal": 12.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-11",
+          "recent": 10.86,
+          "weekday": 12.14,
+          "seasonal": 12.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-04",
+          "recent": 11.71,
+          "weekday": 12.5,
+          "seasonal": 13.43,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-27",
+          "recent": 12.14,
+          "weekday": 12.36,
+          "seasonal": 13.43,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-20",
+          "recent": 13,
+          "weekday": 12.36,
+          "seasonal": 13.86,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-13",
+          "recent": 12.43,
+          "weekday": 12.21,
+          "seasonal": 12.86,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-06",
+          "recent": 12.57,
+          "weekday": 12.29,
+          "seasonal": 12.29,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-30",
+          "recent": 11.43,
+          "weekday": 12.36,
+          "seasonal": 12.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-23",
+          "recent": 11.57,
+          "weekday": 12.07,
+          "seasonal": 12.43,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-16",
+          "recent": 12.57,
+          "weekday": 12.21,
+          "seasonal": 12.71,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-09",
+          "recent": 12.14,
+          "weekday": 12.5,
+          "seasonal": 12.71,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        }
+      ]
+    },
+    {
+      "key": "hamburg",
+      "name": "Hamburg",
+      "weeks": [
+        {
+          "asOf": "2026-12-25",
+          "recent": 7.71,
+          "weekday": 8.21,
+          "seasonal": 8,
+          "collectedAt": "2026-12-30T19:36:34.585Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-18",
+          "recent": 7.71,
+          "weekday": 8.29,
+          "seasonal": 8,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-11",
+          "recent": 8.43,
+          "weekday": 8.5,
+          "seasonal": 8,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-04",
+          "recent": 8.71,
+          "weekday": 8.43,
+          "seasonal": 9,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-27",
+          "recent": 7.71,
+          "weekday": 8.5,
+          "seasonal": 9,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-20",
+          "recent": 9.43,
+          "weekday": 8.07,
+          "seasonal": 9.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-13",
+          "recent": 7,
+          "weekday": 8.36,
+          "seasonal": 9.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-06",
+          "recent": 9.71,
+          "weekday": 8.43,
+          "seasonal": 9.43,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-30",
+          "recent": 7.71,
+          "weekday": 8.21,
+          "seasonal": 10,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-23",
+          "recent": 8.14,
+          "weekday": 8.79,
+          "seasonal": 9.43,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-16",
+          "recent": 8.86,
+          "weekday": 8.71,
+          "seasonal": 9.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-09",
+          "recent": 8,
+          "weekday": 9,
+          "seasonal": 9,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        }
+      ]
+    },
+    {
+      "key": "shanghai",
+      "name": "Shanghai",
+      "weeks": [
+        {
+          "asOf": "2026-12-25",
+          "recent": 27.14,
+          "weekday": 30.14,
+          "seasonal": 37.43,
+          "collectedAt": "2026-12-30T19:36:34.585Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-18",
+          "recent": 29.43,
+          "weekday": 29.93,
+          "seasonal": 37.29,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-11",
+          "recent": 28,
+          "weekday": 29.43,
+          "seasonal": 37.86,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-04",
+          "recent": 29.71,
+          "weekday": 28.93,
+          "seasonal": 38.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-27",
+          "recent": 28.86,
+          "weekday": 29.14,
+          "seasonal": 37.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-20",
+          "recent": 30.71,
+          "weekday": 28.43,
+          "seasonal": 37.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-13",
+          "recent": 28.14,
+          "weekday": 28.14,
+          "seasonal": 37.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-06",
+          "recent": 30.29,
+          "weekday": 27.93,
+          "seasonal": 37.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-30",
+          "recent": 25.71,
+          "weekday": 28.43,
+          "seasonal": 36.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-23",
+          "recent": 27.86,
+          "weekday": 27.93,
+          "seasonal": 37.29,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-16",
+          "recent": 27.71,
+          "weekday": 28.29,
+          "seasonal": 37.43,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-09",
+          "recent": 29.14,
+          "weekday": 28.07,
+          "seasonal": 37.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        }
+      ]
+    },
+    {
+      "key": "singapore",
+      "name": "Singapore",
+      "weeks": [
+        {
+          "asOf": "2026-12-25",
+          "recent": 33.86,
+          "weekday": 34.21,
+          "seasonal": 39.86,
+          "collectedAt": "2026-12-30T19:36:34.585Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-18",
+          "recent": 34.57,
+          "weekday": 34.36,
+          "seasonal": 39.71,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-11",
+          "recent": 33.43,
+          "weekday": 34.5,
+          "seasonal": 40,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-04",
+          "recent": 32.29,
+          "weekday": 34.64,
+          "seasonal": 39.86,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-27",
+          "recent": 32.71,
+          "weekday": 34.64,
+          "seasonal": 39.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-20",
+          "recent": 33.57,
+          "weekday": 34.57,
+          "seasonal": 40,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-13",
+          "recent": 34.43,
+          "weekday": 34.86,
+          "seasonal": 40.29,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-06",
+          "recent": 33,
+          "weekday": 35.29,
+          "seasonal": 40.86,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-30",
+          "recent": 36.57,
+          "weekday": 35.21,
+          "seasonal": 40.71,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-23",
+          "recent": 34.43,
+          "weekday": 35.43,
+          "seasonal": 40.14,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-16",
+          "recent": 34,
+          "weekday": 35.64,
+          "seasonal": 40.43,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-09",
+          "recent": 36.29,
+          "weekday": 35.36,
+          "seasonal": 40.43,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        }
+      ]
+    },
+    {
+      "key": "cape_town",
+      "name": "Cape Town",
+      "weeks": [
+        {
+          "asOf": "2026-12-25",
+          "recent": 1,
+          "weekday": 1.21,
+          "seasonal": 1.14,
+          "collectedAt": "2026-12-30T19:36:34.585Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-18",
+          "recent": 1.14,
+          "weekday": 1.29,
+          "seasonal": 1,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-11",
+          "recent": 0.57,
+          "weekday": 1.29,
+          "seasonal": 0.71,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-12-04",
+          "recent": 1.29,
+          "weekday": 1.29,
+          "seasonal": 0.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-27",
+          "recent": 1.14,
+          "weekday": 1.07,
+          "seasonal": 0.86,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-20",
+          "recent": 0.71,
+          "weekday": 1.21,
+          "seasonal": 0.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-13",
+          "recent": 1.43,
+          "weekday": 1.29,
+          "seasonal": 0.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-11-06",
+          "recent": 1.29,
+          "weekday": 1.07,
+          "seasonal": 0.71,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-30",
+          "recent": 1.57,
+          "weekday": 1,
+          "seasonal": 0.86,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-23",
+          "recent": 1.29,
+          "weekday": 1,
+          "seasonal": 0.57,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-16",
+          "recent": 0.86,
+          "weekday": 1.07,
+          "seasonal": 0.86,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        },
+        {
+          "asOf": "2026-10-09",
+          "recent": 1.29,
+          "weekday": 1.07,
+          "seasonal": 1,
+          "collectedAt": "2026-12-30T19:40:26.480Z",
+          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z"
+        }
+      ]
+    }
+  ],
+  "observations": 396,
+  "corrections": 0
+}

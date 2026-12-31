@@ -45,16 +45,22 @@ export async function refreshSource({ id, label, prefix, fetchZones, previousZon
   const lastSuccessAt = previousStatus?.lastSuccessAt ?? null;
   try {
     const result = await fetchZones();
-    const { zones, failures = [] } = Array.isArray(result) ? { zones: result } : result ?? {};
+    const { zones, failures = [], received, advisories } = Array.isArray(result) ? { zones: result } : result ?? {};
     if (!Array.isArray(zones)) throw new Error("Expected a zone array");
     const expiresAt = new Date(nowMs + MAX_AGE_MS).toISOString();
-    const fresh = zones.map((zone) => ({ ...zone, activeUntil: zone.activeUntil ?? expiresAt })).filter(hasValidWindow);
+    const fresh = zones.map((zone) => ({
+      ...zone, activeUntil: zone.hazardKind === "navwarning" && Date.parse(zone.activeUntil) > Date.parse(expiresAt)
+        ? expiresAt : zone.activeUntil ?? expiresAt,
+    })).filter((zone) => hasValidWindow(zone) && (zone.hazardKind !== "navwarning" || Date.parse(zone.activeUntil) > nowMs));
     if (fresh.length < zones.length) console.warn(`${label}: dropped ${zones.length - fresh.length} zones with an impossible time window`);
-    const kept = retain(owned.filter((zone) => failures.some((f) => zone.id.startsWith(f.prefix))), lastSuccessAt, nowMs);
+    const refreshed = new Set(zones.map((z) => z.id));
+    const kept = retain(owned.filter((zone) => !refreshed.has(zone.id) && failures.some((f) => zone.id.startsWith(f.prefix))), lastSuccessAt, nowMs);
     return {
       zones: [...fresh, ...kept],
       status: {
         id, label, status: failures.length ? "partial" : "ok", lastSuccessAt: now, expiresAt, retainedZones: kept.length,
+        ...(received !== undefined ? { received, mapped: fresh.length } : {}),
+        ...(advisories?.length ? { advisories } : {}),
         ...(failures.length ? { error: describe(failures.map((f) => f.error).join("; ")) } : {}),
       },
     };

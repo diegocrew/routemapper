@@ -1,15 +1,12 @@
 import { useMemo, useState } from "react";
 import { cyberIcon, type useCyberReports } from "../map/cyber";
-import feedStatusData from "../data/feedStatus.json";
 import cyberSources from "../data/cyberSources.json";
 import cyberStatus from "../data/cyberStatus.json";
 import cyberCountries from "../data/cyberCountries.json";
 import { CABLE_COLOR, HAZARD_KIND_COLORS, KIND_COLORS } from "../map/modeStyle";
-import { hazardZones } from "../engine/zones";
 import { failingSourcesFor, type FeedStatusData } from "../engine/feedFreshness";
-import type { NodeKind } from "../engine/types";
+import type { NodeKind, Zone } from "../engine/types";
 
-const feedStatus = feedStatusData as FeedStatusData;
 const regions = new Intl.DisplayNames(["en"], { type: "region" });
 const countryNames: Record<string, string> = cyberCountries.names;
 const countryOptions = cyberCountries.codes.map((code) => ({
@@ -76,9 +73,9 @@ const ROLE_ROWS: { label: string; color: string }[] = [
 ];
 
 const HAZARD_ROWS: { kind: string; label: string; effect: string }[] = [
-  { kind: "earthquake", label: "Earthquake", effect: "no civilian transit" },
+  { kind: "earthquake", label: "Earthquake", effect: "check access" },
   { kind: "tsunami", label: "Tsunami", effect: "sea legs avoid" },
-  { kind: "volcano", label: "Eruption", effect: "no civilian transit" },
+  { kind: "volcano", label: "Eruption", effect: "check access" },
   { kind: "ash", label: "Volcanic ash", effect: "flights avoid" },
   { kind: "cyclone", label: "Tropical cyclone", effect: "sea legs avoid" },
   { kind: "navwarning", label: "Nav warning", effect: "sea legs avoid" },
@@ -91,6 +88,8 @@ const HAZARD_ROWS: { kind: string; label: string; effect: string }[] = [
 ];
 
 interface MapLegendProps {
+  hazardZones: Zone[];
+  feedStatus: FeedStatusData;
   cyber: ReturnType<typeof useCyberReports>;
   /** Military installations start hidden for civilian cargo; their legend dot is the switch. */
   showMilitary: boolean;
@@ -117,14 +116,14 @@ function DotSwitch({ color, on, label, onToggle }: { color: string; on: boolean;
   );
 }
 
-export function MapLegend({ cyber, showMilitary, onToggleMilitary, hiddenHazardKinds, onToggleHazardKind, showCables, onToggleCables }: MapLegendProps) {
+export function MapLegend({ hazardZones, feedStatus, cyber, showMilitary, onToggleMilitary, hiddenHazardKinds, onToggleHazardKind, showCables, onToggleCables }: MapLegendProps) {
   const [open, setOpen] = useState(() => !window.matchMedia("(max-width: 760px)").matches);
   // A hazard kind with nothing live right now is still worth listing, so the map reading "all wildfire" is visibly the feed's doing rather than a missing layer.
   const hazardCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const zone of hazardZones) counts[zone.hazardKind ?? ""] = (counts[zone.hazardKind ?? ""] ?? 0) + 1;
     return counts;
-  }, []);
+  }, [hazardZones]);
 
   return (
     <div className="map-legend">
@@ -188,7 +187,7 @@ export function MapLegend({ cyber, showMilitary, onToggleMilitary, hiddenHazardK
           </div>
           <CyberSources />
           <div className="map-legend-divider" />
-          <div className="map-legend-heading">Active hazards</div>
+          <div className="map-legend-heading">Hazard reports</div>
           {HAZARD_ROWS.map((r) => {
             const count = hazardCounts[r.kind] ?? 0;
             // A zero is only "none right now" if every feed behind it answered.

@@ -6,6 +6,9 @@ export interface FeedSourceStatus {
   lastSuccessAt: string | null;
   expiresAt: string | null;
   retainedZones: number;
+  received?: number;
+  mapped?: number;
+  advisories?: { id: string; area: string; label: string; issued: string }[];
   /** Why the last fetch failed; present only when it did. */
   error?: string;
 }
@@ -31,18 +34,18 @@ export interface FeedStatusData {
  * one, so a zero there cannot come from a dead feed.
  */
 export const HAZARD_KIND_SOURCES: Record<string, string[]> = {
-  earthquake: ["usgs"],
+  earthquake: ["usgs", "emsc"],
   volcano: ["gdacs"],
   ash: ["awc"],
   // NHC and JTWC cover every ocean between them, so a GDACS outage alone leaves the count good.
   cyclone: ["nhc", "jtwc"],
   tsunami: ["tsunami"],
-  navwarning: ["nga"],
+  navwarning: ["nga", "ukho", "shom", "ihm", "ccg", "kyst", "brest", "toulon", "cherbourg", "martinique", "cayenne"],
   flood: ["gdacs", "nws", "wmo"],
   weather: ["nws", "wmo"],
   gnss: ["gpsjam"],
   shipattack: ["ukmto"],
-  wildfire: ["firms"],
+  wildfire: ["firms", "gdacs"],
 };
 
 export interface FailingSource {

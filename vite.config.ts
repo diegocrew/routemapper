@@ -31,6 +31,8 @@ function loopbackOnly(): Plugin {
 export default defineConfig({
   base: '/routemapper/',
   plugins: [react(), loopbackOnly()],
+  // PHORA is its own page: it loads none of the map's data, and can move to its own repository.
+  build: { rolldownOptions: { input: { index: 'index.html', phora: 'phora/index.html' } } },
   server: { host: '127.0.0.1' },
   preview: { host: '127.0.0.1' },
   test: {

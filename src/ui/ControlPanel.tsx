@@ -6,6 +6,8 @@ import { RouteResults } from "./RouteResults";
 import { RouteStopsDetail } from "./RouteStopsDetail";
 import { CityDetails } from "./CityDetails";
 import { FeedStatus } from "./FeedStatus";
+import type { FeedStatusData } from "../engine/feedFreshness";
+import type { Incident } from "../engine/incidents";
 import { CorridorPanel } from "./CorridorPanel";
 import { MarketRates } from "./MarketRates";
 import { SettingsPanel } from "./SettingsPanel";
@@ -57,6 +59,9 @@ interface HandlingOption {
 }
 
 interface ControlPanelProps {
+  monitor: ReactNode;
+  feeds: FeedStatusData;
+  notices: Incident[];
   settings: Settings;
   onSettingsChange: (settings: Settings) => void;
   marketFactors: Partial<Record<Mode, MarketFactor>>;
@@ -84,6 +89,8 @@ interface ControlPanelProps {
   onToggleHandling: (key: string) => void;
   departureDate: string;
   onDepartureDateChange: (date: string) => void;
+  includeOptIn: boolean;
+  onIncludeOptInChange: (include: boolean) => void;
   weightTonnes: number;
   onWeightChange: (tonnes: number) => void;
   routeOptions: RouteOption[];
@@ -125,11 +132,16 @@ export function ControlPanel({
   cargoClass,
   cargoClassLabels,
   onCargoClassChange,
+  monitor,
+  feeds,
+  notices,
   handling,
   handlingOptions,
   onToggleHandling,
   departureDate,
   onDepartureDateChange,
+  includeOptIn,
+  onIncludeOptInChange,
   weightTonnes,
   onWeightChange,
   routeOptions,
@@ -157,10 +169,12 @@ export function ControlPanel({
       <div className="panel-header">
         <h1>Route Mapper</h1>
         <p className="subtitle">Multi-modal cargo route planning</p>
+        <a className="phora-link" href={`${import.meta.env.BASE_URL}phora/`}>PHORA: price a truck job or compare sites →</a>
       </div>
       <div className="info-sections">
-        <FeedStatus />
-        <CorridorPanel />
+        {monitor}
+        <FeedStatus data={feeds} />
+        <CorridorPanel notices={notices} />
         <MarketRates factors={marketFactors} referenceLabel={marketReference} />
         <SettingsPanel settings={settings} onChange={onSettingsChange} />
       </div>
@@ -213,6 +227,10 @@ export function ControlPanel({
           <button onClick={() => onSetModes(["sea", "rail", "truck"])}>No planes</button>
           <button onClick={() => onSetModes(ALL_MODES)}>All modes</button>
         </div>
+        <label className="opt-in">
+          <input type="checkbox" checked={includeOptIn} onChange={(e) => onIncludeOptInChange(e.target.checked)} />
+          Include the Arctic route (July–November). Permits, icebreaker escort, insurance and sanctions are not priced.
+        </label>
       </div>
 
       <div className="field">
@@ -278,6 +296,7 @@ export function ControlPanel({
       <div className="field">
         <span className="field-label">Route options</span>
         <RouteResults
+          feeds={feeds}
           options={routeOptions}
           nodeName={(id) => byId.get(id)?.name ?? id}
           selectedKey={selectedKey}

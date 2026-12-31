@@ -23,7 +23,8 @@ export const borderStatus = borderStatusData as BorderStatus[];
  * The asymmetry is deliberate. A feed reports that a crossing shut far more
  * reliably than it reports that one reopened, so letting one delete a corridor
  * would reroute the world off a noisy week of headlines and quietly keep it
- * that way. Closing a border stays a decision someone makes on purpose.
+ * that way. A verified operations bulletin is handled separately, never
+ * inferred from these queues or news reports.
  */
 export function borderDelay(cargoRule: CargoRule) {
   if (cargoRule.allowMilitaryNodes) return () => undefined;

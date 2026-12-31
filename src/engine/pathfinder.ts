@@ -8,8 +8,8 @@ import { gaugeLabel } from "./railGauge";
 import { airspaceOnLeg } from "./airspace";
 import { buildAirEdges } from "./airEdges";
 import { economicIndex, routeSecurityIndex, securityIndex, transitIndex } from "./indices";
-import { blockedZoneIds, closedInMonth, edgeKey, getZone, hazardEdgeZones, hazardZoneIds, zoneActiveBetween, zonesAt } from "./zones";
-import { borderCheck } from "./restrictions";
+import { blockedZoneIds, closedInMonth, edgeKey, optInZoneIds, getZone, hazardEdgeZones, hazardZoneIds, zoneActiveBetween, zonesAt } from "./zones";
+import { borderCheck, eligibilityChecks } from "./restrictions";
 import { borderDelay } from "./borderStatus";
 import { conditionNotes } from "./zoneConditions";
 import { portActivity, portDwellFactor } from "./portActivity";
@@ -20,8 +20,8 @@ const PLANNING_HORIZON_DAYS = 30;
 
 /** What crossing each hazard actually means for the shipment, shown on the route card. */
 const HAZARD_NOTES: Record<string, string> = {
-  earthquake: "active hazard, military transit only",
-  volcano: "erupting — site closed to civilian cargo",
+  earthquake: "shaking reported; check infrastructure status",
+  volcano: "eruption reported; check infrastructure status",
   wildfire: "active wildfire on this leg, expect disruption",
   cyclone: "tropical cyclone on this leg, expect port closures and delay",
   flood: "flooding on this leg, expect road and rail disruption",
@@ -147,6 +147,12 @@ function reconstructLegs(graph: Graph, path: string[], units: number): RouteLeg[
         mode: edge.leg.mode,
         distanceKm: edge.leg.distanceKm,
         eur: (edge.eur + pendingEur) * units,
+        parts: {
+          freight: edge.leg.parts.freight * units,
+          handling: (edge.leg.parts.handling + pendingEur) * units,
+          tolls: edge.leg.parts.tolls * units,
+          surcharges: edge.leg.parts.surcharges * units,
+        },
         hours: edge.hours + pendingHours,
         via: edge.leg.via,
         zones: edge.leg.zones,
@@ -172,14 +178,16 @@ function combineLegs(
   zoneLabels: string[],
   transshipments: string[],
   borderDelays: string[],
+  checks: string[],
   conditions: string[],
+  units: number,
   hazards: HazardMessages,
 ): RouteOption {
   const totalEur = legs.reduce((sum, l) => sum + l.eur, 0);
   const totalHours = legs.reduce((sum, l) => sum + l.hours, 0);
   const transferCount = legs.slice(1).filter((l, i) => l.mode !== legs[i].mode).length;
 
-  return { key, label, legs, totalEur, totalHours, transferCount, securityScore, zoneLabels, transshipments, borderDelays, conditions, ...hazards };
+  return { key, label, legs, totalEur, units, totalHours, transferCount, securityScore, zoneLabels, transshipments, borderDelays, checks, conditions, ...hazards };
 }
 
 type HazardMessages = Pick<RouteOption, "hazardWarnings" | "clearedHazards" | "upcomingHazards" | "uncertainHazards">;
@@ -341,10 +349,12 @@ export function createRouteEngine(nodes: GeoNode[], curatedEdges: BaseEdge[], co
       const handlingKey = [...(request.handling ?? [])].sort().join("+");
       // Bucketed by day: two departures on the same date see the same hazards.
       const dayKey = Math.floor(departMs / (24 * 3600 * 1000));
-      const graphKey = `${[...allowedModes].sort().join(",")}|${request.cargoClass ?? ""}|${handlingKey}|${request.month ?? ""}|${dayKey}`;
+      const avoid = request.avoid ?? [];
+      const graphKey = `${[...allowedModes].sort().join(",")}|${request.cargoClass ?? ""}|${handlingKey}|${request.month ?? ""}|${dayKey}|${request.includeOptIn ? "opt-in" : ""}|${JSON.stringify(avoid)}`;
       const graph = cachedGraph(graphKey, () =>
         buildGraph(eligibleNodes, allEdges, costs, allowedModes, {
-          blockedZones: new Set([...blockedZones, ...closedInMonth(request.month)]),
+          avoid,
+          blockedZones: new Set([...blockedZones, ...closedInMonth(request.month), ...(request.includeOptIn ? [] : optInZoneIds)]),
           isBorderClosed: borderCheck(cargoRule),
           borderDelay: borderDelay(cargoRule),
           isZoneInEffect,
@@ -428,6 +438,8 @@ export function createRouteEngine(nodes: GeoNode[], curatedEdges: BaseEdge[], co
           .filter((leg) => leg.breakOfGauge)
           .map((leg) => `${nodeById.get(leg.to)?.name ?? leg.to} · ${gaugeLabel(leg.breakOfGauge!)}`);
         const borderDelays = [...new Set(legs.map((leg) => leg.borderDelay).filter((l) => l !== undefined))];
+        const countryOf = (id: string) => nodeById.get(id)?.country ?? "";
+        const checks = [...new Set(legs.flatMap((leg) => eligibilityChecks(countryOf(leg.from), countryOf(leg.to), leg.mode)))];
         // Only ports where cargo changes hands: a ship sailing past one is not held up by it.
         const portCalls = legs.flatMap((leg, i) => {
           if (leg.mode !== "sea") return [];
@@ -439,7 +451,7 @@ export function createRouteEngine(nodes: GeoNode[], curatedEdges: BaseEdge[], co
         const portNotes = [...new Set(portCalls)].map((id) => portActivity(id)?.label).filter((l) => l !== undefined);
         const conditions = [...conditionNotes(crossed), ...portNotes];
 
-        const option = combineLegs(legs, run.key, run.label, score, zoneLabels, transshipments, borderDelays, conditions, hazardMessages(legs, departMs));
+        const option = combineLegs(legs, run.key, run.label, score, zoneLabels, transshipments, borderDelays, checks, conditions, units, hazardMessages(legs, departMs));
         if (!options.some((o) => routesEqual(o, option))) {
           options.push(option);
         }

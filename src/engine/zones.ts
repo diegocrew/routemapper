@@ -105,20 +105,6 @@ function buildGrid(zones: Zone[]): Map<number, Zone[]> {
 }
 
 /**
- * Earthquakes and volcanic eruptions damage or close the site itself, so they
- * shut it to everyone but military transit. Wildfires, tropical cyclones and
- * floods do not: they are routed around where possible (their surcharge and
- * low security score make them expensive) but never delete a port from the
- * network. Hard-blocking everything severed the civilian network, since the
- * global fire feed alone covers thousands of zones at a time.
- */
-const BLOCKING_HAZARDS = new Set(["earthquake", "volcano"]);
-
-const blocksCivilianCargo = (zone: Zone): boolean =>
-  zone.access === "military-only" ||
-  (zone.access === "hazard" && BLOCKING_HAZARDS.has(zone.hazardKind ?? ""));
-
-/**
  * Builds the zone lookups off a given zone list, so tests can exercise them
  * against synthetic fixtures instead of the real (and, for hazard zones,
  * frequently-refreshed) committed data.
@@ -135,7 +121,7 @@ export function createZoneIndex(zones: Zone[]) {
   /** Zones a given shipment may not enter at all. Escorted cargo goes anywhere. */
   function blockedZoneIds(cargoRule: CargoRule): Set<string> {
     if (cargoRule.allowMilitaryNodes) return new Set();
-    return new Set(zones.filter(blocksCivilianCargo).map((z) => z.id));
+    return new Set(zones.filter((z) => z.access === "military-only").map((z) => z.id));
   }
 
   /** Zones frozen or otherwise unnavigable in a given month. Ice does not care about cargo type. */
@@ -143,6 +129,9 @@ export function createZoneIndex(zones: Zone[]) {
     if (month === undefined) return new Set();
     return new Set(zones.filter((z) => z.closedMonths?.includes(month)).map((z) => z.id));
   }
+
+  /** Corridors a request has to ask for by name. */
+  const optInZoneIds = new Set(zones.filter((z) => z.optIn).map((z) => z.id));
 
   /** How much a month's conditions stretch transit time through the zones a leg crosses. */
   function seasonalDelay(zoneIds: Iterable<string>, month: number | undefined): number {
@@ -157,7 +146,7 @@ export function createZoneIndex(zones: Zone[]) {
 
   const hazardZoneIds = new Set(zones.filter((z) => z.access === "hazard").map((z) => z.id));
 
-  return { zones, getZone, zonesAt, blockedZoneIds, closedInMonth, seasonalDelay, hazardZoneIds };
+  return { zones, getZone, zonesAt, blockedZoneIds, closedInMonth, optInZoneIds, seasonalDelay, hazardZoneIds };
 }
 
 /**
@@ -191,5 +180,6 @@ export const getZone = index.getZone;
 export const zonesAt = index.zonesAt;
 export const blockedZoneIds = index.blockedZoneIds;
 export const closedInMonth = index.closedInMonth;
+export const optInZoneIds = index.optInZoneIds;
 export const seasonalDelay = index.seasonalDelay;
 export const hazardZoneIds = index.hazardZoneIds;

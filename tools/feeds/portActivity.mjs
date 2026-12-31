@@ -114,7 +114,9 @@ export async function fetchPortActivity(seaports, now = new Date()) {
   const recentFrom = isoDay(Date.parse(asOf) - (RECENT_DAYS - 1) * DAY_MS);
   const recentById = new Map();
   for (const row of daily) {
-    if (row.date >= recentFrom) recentById.set(row.portid, (recentById.get(row.portid) ?? 0) + row.portcalls);
+    if (row.date < recentFrom || !Number.isFinite(row.portcalls) || row.portcalls < 0) continue;
+    if (!recentById.has(row.portid)) recentById.set(row.portid, new Map());
+    recentById.get(row.portid).set(row.date, row.portcalls);
   }
 
   // In the same chunks: with every port in one query the URL grows past what the server accepts, and it answers 404.
@@ -143,8 +145,9 @@ export async function fetchPortActivity(seaports, now = new Date()) {
   const ports = [];
   for (const [nodeId, port] of matches) {
     const baseline = baselineById.get(port.portid);
-    if (baseline === undefined || !recentById.has(port.portid)) continue;
-    const recent = recentById.get(port.portid) / RECENT_DAYS;
+    const week = recentById.get(port.portid);
+    if (!Number.isFinite(baseline) || week?.size !== RECENT_DAYS) continue;
+    const recent = [...week.values()].reduce((sum, n) => sum + n, 0) / RECENT_DAYS;
     const measured = dwellFactor(recent, baseline);
     const event = disrupted.get(port.portid);
     const factor = event ? Math.max(measured, DISRUPTION_FACTOR) : measured;
@@ -164,6 +167,7 @@ export async function fetchPortActivity(seaports, now = new Date()) {
     }
     ports.push(entry);
   }
+  if (!ports.length) throw new Error("No complete port weeks");
   ports.sort((a, b) => a.nodeId.localeCompare(b.nodeId));
   console.log(`Port activity: ${ports.length} ports read, ${ports.filter((p) => p.dwellFactor > 1).length} off normal, to ${asOf}.`);
   return { asOf, ports };

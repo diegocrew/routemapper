@@ -10,8 +10,7 @@
  * hazard here.
  *
  * Known gaps, stated rather than papered over:
- * - The US is skipped here because nws.mjs already covers it, with zone
- *   outlines for alerts that carry no polygon.
+ * - US warnings are used only if the NWS feed has no usable snapshot.
  * - Some services identify areas only by code (most MeteoAlarm members, China's
  *   CMA, Serbia). Those warnings have no geometry to place and are counted and
  *   skipped, never guessed at.
@@ -28,7 +27,6 @@ import { boxLon, haversineKm, round3 } from "../lib/sphere.mjs";
 const LIST = "https://severeweather.wmo.int/json/wmo_all.json";
 const CAP_BASE = "https://severeweather.wmo.int/v2/cap-alerts";
 const MIN_SEVERITY = 3; // SWIC's `s`: 3 = Severe, 4 = Extreme (2 = Moderate, 1 = Minor)
-const SKIP_SOURCES = ["us-"]; // covered by nws.mjs
 const MAX_DOCUMENTS = 400;
 const CONCURRENCY = 6;
 const BUFFER_KM = 10;
@@ -136,7 +134,7 @@ export function capAreas(xml) {
 
 const tag = (xml, name) => xml.match(new RegExp(`<(?:\\w+:)?${name}>([^<]*)</(?:\\w+:)?${name}>`))?.[1]?.trim();
 
-export async function fetchWorldWeatherZones() {
+export async function fetchWorldWeatherZones({ usOnly = false } = {}) {
   const list = await fetchJson(LIST);
   if (!Array.isArray(list?.items)) throw new Error("Invalid WMO SWIC list");
   if (list.items.length === 0) throw new Error("WMO SWIC lists no warnings anywhere; treating as a feed outage.");
@@ -145,7 +143,7 @@ export async function fetchWorldWeatherZones() {
   const wanted = list.items
     .map((item) => ({ item, path: item.capURL ?? item.url }))
     .filter(({ item, path }) =>
-      path && item.s >= MIN_SEVERITY && !SKIP_SOURCES.some((p) => path.startsWith(p)) &&
+      path && item.s >= MIN_SEVERITY && path.startsWith("us-") === usOnly &&
       !(Date.parse(`${item.expires}Z`) < now))
     .slice(0, MAX_DOCUMENTS);
 
@@ -194,7 +192,8 @@ export async function fetchWorldWeatherZones() {
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
-  console.log(`WMO SWIC: ${wanted.length} Severe/Extreme warnings outside the US; ${wanted.length - unplaced} placed as ${zones.length} areas, ${unplaced} without geometry.`);
+  console.log(`WMO SWIC: ${wanted.length} Severe/Extreme warnings ${usOnly ? "in" : "outside"} the US; ${wanted.length - unplaced} placed as ${zones.length} areas, ${unplaced} without geometry.`);
+  if (usOnly && !zones.length) throw new Error("No US warning geometry available from WMO");
   const seen = new Set();
   return zones.filter((z) => !seen.has(z.id) && seen.add(z.id));
 }

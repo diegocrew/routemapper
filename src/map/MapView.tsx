@@ -8,7 +8,8 @@ import { HAZARD_COLOR, HAZARD_KIND_COLORS, KIND_COLORS, MODE_COLORS } from "./mo
 import { DATA_ATTRIBUTION } from "./attribution";
 import { addCyberLayer, CYBER_LAYER, type CyberReport } from "./cyber";
 import { useFormat } from "../ui/settings";
-import { hazardZones } from "../engine/zones";
+import { zonePoint, type Incident, type Place } from "../engine/incidents";
+import { getZone } from "../engine/zones";
 
 // MapLibre resolves its worker script relative to its own module's runtime
 // `import.meta.url`, which Rollup can't statically follow — so in a
@@ -32,6 +33,7 @@ const ROUTE_SOURCE = "rm-route";
 const ROUTE_LAYER = "rm-route-line";
 const ROUTE_CASING_LAYER = "rm-route-casing";
 const HAZARDS_SOURCE = "rm-hazards";
+const NOTICE_AREAS = "rm-notice-areas";
 const HAZARDS_FILL_LAYER = "rm-hazards-fill";
 const HAZARDS_OUTLINE_LAYER = "rm-hazards-outline";
 const HAZARDS_POINT_LAYER = "rm-hazards-point";
@@ -105,6 +107,11 @@ const hazardColorByKind: maplibregl.ExpressionSpecification = [
 ];
 
 interface MapViewProps {
+  hazards: Zone[];
+  operations: Incident[];
+  inspect: boolean;
+  place: Place | null;
+  onInspect: (point: Place) => void;
   nodes: GeoNode[];
   originId: string | null;
   destinationId: string | null;
@@ -264,16 +271,6 @@ function splitAtAntimeridian(coordinates: number[][]): number[][][] {
 
 const HAZARD_RING_POINTS = 18;
 
-function hazardCenter(zone: Zone): [number, number] | null {
-  if (zone.center) return zone.center;
-  const ring = zone.polygon;
-  if (!ring?.length) return null;
-  return [
-    ring.reduce((sum, [lon]) => sum + lon, 0) / ring.length,
-    ring.reduce((sum, [, lat]) => sum + lat, 0) / ring.length,
-  ];
-}
-
 /** Hazard radii top out around 350 km, small enough that a degree-space ellipse is indistinguishable from a true geodesic circle on screen. */
 function hazardRing(zone: Zone, center: [number, number]): [number, number][] {
   if (zone.polygon) return zone.polygon;
@@ -289,14 +286,27 @@ function hazardRing(zone: Zone, center: [number, number]): [number, number][] {
   return ring;
 }
 
-/** Hazard zones are generated offline on a schedule (tools/fetchHazards.mjs) and baked into the build, so this is static — no live updates needed inside the running app. */
-function hazardsToGeoJSON() {
+function noticeAreas(events: Incident[]) {
+  return { type: "FeatureCollection" as const, features: events.flatMap((event) => {
+    const rule = event.rules[0];
+    const ring = rule.target === "zone" && getZone(rule.key)?.polygon;
+    if (!ring || !event.point) return [];
+    return [{
+      type: "Feature" as const,
+      geometry: { type: "Polygon" as const, coordinates: [[...ring, ring[0]]] },
+      properties: { id: event.id, label: event.label, status: event.status, lon: event.point.lon, lat: event.point.lat },
+    }];
+  }) };
+}
+
+function hazardsToGeoJSON(hazardZones: Zone[]) {
   const features = [];
   for (const zone of hazardZones) {
     if (zone.access !== "hazard") continue;
-    const center = hazardCenter(zone);
-    if (!center) continue;
-    const properties = { label: zone.label, kind: zone.hazardKind ?? "hazard" };
+    const point = zonePoint(zone);
+    if (!point) continue;
+    const center: [number, number] = [point.lon, point.lat];
+    const properties = { id: zone.id, label: zone.label, kind: zone.hazardKind ?? "hazard", lon: point.lon, lat: point.lat };
     features.push({
       type: "Feature" as const,
       geometry: { type: "Polygon" as const, coordinates: [hazardRing(zone, center)] },
@@ -451,7 +461,10 @@ function addCableLayers(map: MLMap, { cables, landingPoints }: CableData) {
   map.on("mouseleave", CABLES_HIT_LAYER, () => highlight(""));
 }
 
-export function MapView({ nodes, originId, destinationId, waypointIds, route, hiddenHazardKinds, showMilitary, showCables, cyberReports, onSelectNode }: MapViewProps) {
+export function MapView({ nodes, originId, destinationId, waypointIds, route, hiddenHazardKinds, showMilitary, showCables, cyberReports, onSelectNode,
+  hazards, operations, place, inspect, onInspect }: MapViewProps) {
+  const monitorRef = useRef({ hazards, operations, inspect, onInspect });
+  monitorRef.current = { hazards, operations, inspect, onInspect };
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MLMap | null>(null);
   const loadedRef = useRef(false);
@@ -501,7 +514,7 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
       });
       map.addSource(SELECTED_SOURCE, { type: "geojson", data: selectedToGeoJSON(nodes, null, null, []) });
       map.addSource(ROUTE_SOURCE, { type: "geojson", data: routeToGeoJSON(nodes, null) });
-      map.addSource(HAZARDS_SOURCE, { type: "geojson", data: hazardsToGeoJSON() });
+      map.addSource(HAZARDS_SOURCE, { type: "geojson", data: hazardsToGeoJSON(monitorRef.current.hazards) });
 
       // Fire-season clusters overlap heavily, so at world zoom their footprints stack into one solid red mass — below zoom 5 the marker rings carry the layer instead.
       const footprintFill: maplibregl.FillLayerSpecification["paint"] = {
@@ -523,6 +536,11 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
         map.addLayer({ id: outlineId, type: "line", source: HAZARDS_SOURCE, filter, paint: { ...footprintOutline } });
       }
 
+      map.addSource(NOTICE_AREAS, { type: "geojson", data: noticeAreas(monitorRef.current.operations) });
+      map.addLayer({
+        id: NOTICE_AREAS, source: NOTICE_AREAS, type: "fill",
+        paint: { "fill-color": ["match", ["get", "status"], "closed", "#ef4444", "reopened", "#22c55e", "#f59e0b"], "fill-opacity": 0.38 },
+      });
       map.addLayer({
         id: ROUTE_CASING_LAYER,
         type: "line",
@@ -656,10 +674,22 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
         map.getCanvas().style.cursor = "";
       });
       map.on("click", NODES_LAYER, (e: MapLayerMouseEvent) => {
+        if (monitorRef.current.inspect) return;
         if (map.queryRenderedFeatures(e.point, { layers: [CYBER_LAYER] }).length) return;
         const feature = e.features?.[0];
         const id = feature?.properties?.id;
         if (typeof id === "string") onSelectNodeRef.current(id);
+      });
+      map.on("click", (e) => {
+        const { inspect, onInspect } = monitorRef.current;
+        if (inspect) {
+          const { lng: lon, lat } = e.lngLat.wrap();
+          onInspect({ lon, lat, name: `${lat.toFixed(3)}, ${lon.toFixed(3)}` });
+          return;
+        }
+        if (map.queryRenderedFeatures(e.point, { layers: [NODES_LAYER, CYBER_LAYER] }).length) return;
+        const hit = map.queryRenderedFeatures(e.point, { layers: [NOTICE_AREAS, HAZARDS_POINT_LAYER, HAZARDS_FILL_LAYER, FIRES_POINT_LAYER, FIRES_FILL_LAYER] })[0];
+        if (hit) onInspect({ lon: Number(hit.properties.lon), lat: Number(hit.properties.lat), name: String(hit.properties.label), incidentId: String(hit.properties.id) });
       });
 
       // A bare red blob says nothing about what the hazard is, so name it on hover.
@@ -707,6 +737,41 @@ export function MapView({ nodes, originId, destinationId, waypointIds, route, hi
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    map.getSource<maplibregl.GeoJSONSource>(HAZARDS_SOURCE)?.setData(hazardsToGeoJSON(hazards));
+  }, [hazards]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !place) return;
+    const where: [number, number] = [place.lon, place.lat];
+    const marker = new maplibregl.Marker({ color: "#38bdf8" }).setLngLat(where).addTo(map);
+    map.easeTo({ center: where, zoom: Math.max(5, map.getZoom()), duration: 500 });
+    return () => { marker.remove(); };
+  }, [place]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (loadedRef.current) map.getSource<maplibregl.GeoJSONSource>(NOTICE_AREAS)?.setData(noticeAreas(operations));
+    const markers = operations.flatMap((event) => {
+      const point = event.point;
+      if (!point) return [];
+      const marker = new maplibregl.Marker({ color: event.status === "closed" ? "#ef4444" : event.status === "reopened" ? "#22c55e" : "#f59e0b" })
+        .setLngLat([point.lon, point.lat]).addTo(map);
+      const el = marker.getElement();
+      el.title = `${event.label}: ${event.status}`;
+      el.onclick = (e) => {
+        e.stopPropagation();
+        monitorRef.current.onInspect({ ...point, name: event.label, incidentId: event.id });
+      };
+      return [marker];
+    });
+    return () => markers.forEach((marker) => marker.remove());
+  }, [operations]);
 
   useEffect(() => {
     const map = mapRef.current;

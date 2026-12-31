@@ -4,6 +4,7 @@
     {
       "id": "russia_airspace",
       "country": "Russia",
+      "czib": "CZIB-2025-01",
       "label": "Russian airspace (closed to Western operators)",
       "security": 100,
       "access": "open",
@@ -230,6 +231,17 @@
       "surchargeEurPerKm": 0,
       "tollEur": 0,
       "detourFactor": 1.02,
+      "modes": ["air"]
+    },
+    {
+      "id": "cuba_airspace",
+      "country": "Cuba",
+      "label": "Habana FIR (EASA CZIB: avoid at all levels; country outline only)",
+      "czib": "CZIB-2026-10",
+      "security": 15,
+      "access": "open",
+      "surchargeEurPerKm": 0,
+      "tollEur": 0,
       "modes": ["air"]
     }
   ]

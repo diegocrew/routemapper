@@ -1,4 +1,4 @@
-import type { BaseEdge, CostsConfig, DistanceTier, GeoNode, Mode } from "./types";
+import type { Avoidance, PriceParts, BaseEdge, CostsConfig, DistanceTier, GeoNode, Mode } from "./types";
 import { haversineKm } from "./geo";
 import { economicIndex } from "./indices";
 import { getZone, seasonalDelay } from "./zones";
@@ -27,6 +27,8 @@ export interface LegInfo {
   to: string;
   mode: Mode;
   distanceKm: number;
+  /** The edge's price split up, for one pricing unit. */
+  parts: PriceParts;
   via?: [number, number][];
   zones?: Record<string, number>;
   /** `[from, to]` gauge in mm when this rail leg crosses a break of gauge. */
@@ -60,6 +62,7 @@ export function stateKey(nodeId: string, mode: Mode | typeof HUB): string {
  */
 /** Everything that can close a leg off or make it dearer than its distance suggests. */
 export interface AccessRules {
+  avoid?: Avoidance[];
   blockedZones: Set<string>;
   isBorderClosed: (fromCountry: string, toCountry: string, mode: Mode) => unknown;
   /** Departure month, for seasonal delays. */
@@ -75,6 +78,18 @@ export interface AccessRules {
 }
 
 const OPEN: AccessRules = { blockedZones: new Set(), isBorderClosed: () => undefined };
+
+export const pairKey = (a: string, b: string) => a < b ? `${a}|${b}` : `${b}|${a}`;
+
+export function affectsLeg({ mode, target, key }: Avoidance, edge: BaseEdge, a: GeoNode, b: GeoNode) {
+  if (edge.mode !== mode) return false;
+  switch (target) {
+    case "node": return a.id === key || b.id === key;
+    case "leg": return pairKey(a.id, b.id) === key;
+    case "zone": return Object.hasOwn(edge.zones ?? {}, key);
+    case "border": return pairKey(a.country, b.country) === key;
+  }
+}
 
 /** Tariffs taper with distance, so each bracket of km is billed at its own multiplier. */
 function taperedEur(distanceKm: number, eurPerKm: number, tiers: DistanceTier[]): number {
@@ -120,6 +135,7 @@ export function buildGraph(
     const a = nodeById.get(e.from);
     const b = nodeById.get(e.to);
     if (!a || !b) continue;
+    if (access.avoid?.length && access.avoid.some((rule) => affectsLeg(rule, e, a, b))) continue;
     if (access.isBorderClosed(a.country, b.country, e.mode)) continue;
 
     // Restricted airspace lengthens a flight rather than deleting it: the
@@ -162,10 +178,8 @@ export function buildGraph(
       0,
     );
     const distanceKm = routeDistanceKm * modeCfg.detourFactor * airspaceDetour;
-    const zoneEur = zoneEntries.reduce((sum, [id, km]) => {
-      const zone = getZone(id);
-      return zone ? sum + km * zone.surchargeEurPerKm + zone.tollEur : sum;
-    }, 0);
+    const tolls = zoneEntries.reduce((sum, [id]) => sum + (getZone(id)?.tollEur ?? 0), 0);
+    const surcharges = zoneEntries.reduce((sum, [id, km]) => sum + km * (getZone(id)?.surchargeEurPerKm ?? 0), 0);
     // Track gauge is fixed infrastructure, so a rail leg between incompatible
     // networks isn't just a border crossing: every container comes off one
     // train and onto another before it goes on.
@@ -181,7 +195,13 @@ export function buildGraph(
     const crossedZones = zoneEntries.map(([id]) => id);
     const conditions = seasonalDelay(crossedZones, access.month) * liveDelay(crossedZones);
 
-    const eur = taperedEur(distanceKm, modeCfg.eurPerKm, costs.distanceTiers) + zoneEur + gaugeEur + (modeCfg.legEur ?? 0);
+    const parts: PriceParts = {
+      freight: taperedEur(distanceKm, modeCfg.eurPerKm, costs.distanceTiers),
+      handling: gaugeEur + (modeCfg.legEur ?? 0),
+      tolls,
+      surcharges,
+    };
+    const eur = parts.freight + parts.handling + tolls + surcharges;
     const hours =
       (distanceKm / modeCfg.kmPerHour) * conditions + gaugeHours + (congestion?.delayHours ?? 0) + (modeCfg.legHours ?? 0);
 
@@ -198,6 +218,7 @@ export function buildGraph(
         to: b.id,
         mode: e.mode,
         distanceKm,
+        parts,
         via: e.via,
         zones: e.zones ? Object.fromEntries(zoneEntries) : undefined,
         breakOfGauge: gauge ?? undefined,
@@ -214,6 +235,7 @@ export function buildGraph(
         to: a.id,
         mode: e.mode,
         distanceKm,
+        parts,
         via: e.via?.toReversed(),
         zones: e.zones ? Object.fromEntries(zoneEntries) : undefined,
         breakOfGauge: gauge ? [gauge[1], gauge[0]] : undefined,

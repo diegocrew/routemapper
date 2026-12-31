@@ -1,13 +1,17 @@
 import { useState } from "react";
-import type { RouteOption } from "../engine/types";
+import type { PriceParts, RouteOption } from "../engine/types";
 import { SECURITY_ALERT_THRESHOLD } from "../engine/indices";
+import { breakEvenCargoValue } from "../engine/cargoValue";
 import { corridorFor } from "../engine/corridors";
 import { gaugeLabel } from "../engine/railGauge";
 import { MODE_COLORS, MODE_LABELS } from "../map/modeStyle";
 import { roundedLegPrices } from "./legRounding";
 import { useFormat } from "./settings";
+import { routeCoverage } from "../engine/coverage";
+import type { FeedStatusData } from "../engine/feedFreshness";
 
 interface RouteResultsProps {
+  feeds: FeedStatusData;
   options: RouteOption[];
   /** Display name for a node id, for the per-leg breakdown. */
   nodeName: (id: string) => string;
@@ -34,6 +38,42 @@ function securityTone(score: number): string {
   if (score < SECURITY_ALERT_THRESHOLD) return "bad";
   if (score < 60) return "warn";
   return "good";
+}
+
+/** Whether paying for the fastest route makes sense, which turns on what the cargo is worth. */
+function CargoValueBreakEven({ options }: { options: RouteOption[] }) {
+  const format = useFormat();
+  const [ratePercent, setRatePercent] = useState(18);
+  const cheapest = options.find((o) => o.key === "cheapest");
+  const fastest = options.find((o) => o.key === "fastest");
+  if (!cheapest || !fastest) return null;
+  const extra = fastest.totalEur - cheapest.totalEur;
+  const days = (cheapest.totalHours - fastest.totalHours) / 24;
+  if (!(extra > 0 && days > 0)) return null;
+  const value = breakEvenCargoValue(extra, days, ratePercent / 100);
+  const money = (eur: number) => format.price(format.toCurrency(eur));
+  return (
+    <label className="cargo-value">
+      Fastest costs {money(extra)} more and saves {days.toFixed(1)} days. With a yearly holding cost of{" "}
+      <input type="number" min={1} max={100} value={ratePercent} onChange={(e) => setRatePercent(Number(e.target.value))} /> % it pays off
+      {value === null ? " at no cargo value." : ` when the cargo is worth more than ${money(value)}.`}
+    </label>
+  );
+}
+
+/** What the headline price covers. Rounded together, so the parts add up to it. */
+function PriceBreakdown({ route }: { route: RouteOption }) {
+  const format = useFormat();
+  const sum = (part: keyof PriceParts) => format.toCurrency(route.legs.reduce((total, leg) => total + leg.parts[part], 0));
+  const labels = ["freight", "handling", "tolls", "surcharges"] as const;
+  const prices = roundedLegPrices(labels.map(sum));
+  const containers = Number(route.units.toFixed(2));
+  return (
+    <div className="route-card-price-parts">
+      {labels.map((label, i) => (prices[i] > 0 ? `${label} ${format.price(prices[i])}` : null)).filter(Boolean).join(" + ")}
+      {` · model estimate for ${containers} container${containers === 1 ? "" : "s"}, not a quote. Customs, duty, cargo insurance and local delivery are not included.`}
+    </div>
+  );
 }
 
 /** The monitored chokepoints a route passes through, with their current status. */
@@ -86,6 +126,7 @@ function LegDetail({ opt, index, nodeName }: { opt: RouteOption; index: number; 
 }
 
 export function RouteResults({
+  feeds,
   options,
   nodeName,
   selectedKey,
@@ -151,6 +192,11 @@ export function RouteResults({
           {hovered?.key === opt.key && hovered.index < opt.legs.length && (
             <LegDetail opt={opt} index={hovered.index} nodeName={nodeName} />
           )}
+          <PriceBreakdown route={opt} />
+          <div className="route-card-uncertain">Monitoring · {routeCoverage(opt, feeds, Date.now())}. Not clearance.</div>
+          {opt.checks.map((check) => (
+            <div key={check} className="route-card-uncertain">⚠ {check}</div>
+          ))}
           <RouteCorridors route={opt} />
           {opt.zoneLabels.length > 0 && (
             <div className="route-card-zones">crosses {opt.zoneLabels.map(format.text).join(" · ")}</div>
@@ -189,6 +235,7 @@ export function RouteResults({
           )}
         </button>
       ))}
+      <CargoValueBreakEven options={options} />
       {atRisk && saferAvailable && !safetyRequested && (
         <button className="route-safety-cta" onClick={onRequestSafer}>
           Security below {SECURITY_ALERT_THRESHOLD} — show a safer routing

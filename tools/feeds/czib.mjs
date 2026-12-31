@@ -26,9 +26,10 @@ export function parseCzibPage(html) {
     .filter(Boolean);
   const bulletins = new Map();
   for (let i = 1; i < cells.length - 1; i++) {
-    const base = /^CZIB-\d{4}-\d{2}/i.test(cells[i]) ? czibBase(cells[i]) : null;
+    const number = /^(?:CZIB-)?(\d{4}-\d{2})(?:[- ]?R\d+)?$/i.exec(cells[i]);
+    const base = number && `CZIB-${number[1]}`;
     if (!base || bulletins.has(base)) continue;
-    const status = cells[i + 1];
+    const status = cells[i + 1] === "Status:" ? cells[i + 2] : cells[i + 1];
     if (status !== "Active" && status !== "Withdrawn") continue;
     bulletins.set(base, { id: base, title: cells[i - 1], active: status === "Active" });
   }

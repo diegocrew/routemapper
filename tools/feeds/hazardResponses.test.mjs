@@ -27,6 +27,13 @@ describe("hazard feed response contracts", () => {
     expect(fetchText).not.toHaveBeenCalled();
   });
 
+  it("maps current high-alert GDACS wildfires to land modes only", async () => {
+    fetchJson.mockResolvedValueOnce({ features: [true, false].map((iscurrent) => ({
+      properties: { eventtype: "WF", alertlevel: "Orange", eventid: 10, iscurrent }, geometry: { coordinates: [20, 30] },
+    })) });
+    await expect(fetchGdacsZones()).resolves.toMatchObject([{ hazardKind: "wildfire", modes: ["truck", "rail"] }]);
+  });
+
   it("falls back to the next satellite when one returns header-only data", async () => {
     vi.stubEnv("FIRMS_API_KEY", "test-placeholder");
     const header = "latitude,longitude,confidence,frp\n";

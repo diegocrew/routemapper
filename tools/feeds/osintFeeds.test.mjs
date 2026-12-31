@@ -104,6 +104,13 @@ describe("EASA CZIB drift check", () => {
     ]);
   });
 
+  it("reads accessible status labels and numbers printed without a CZIB prefix", () => {
+    expect(parseCzibPage(`<div>Example region</div><div>2025-01 R3</div>
+      <span class="visually-hidden">Status:</span><div>Active</div>`)).toEqual([
+      { id: "CZIB-2025-01", title: "Example region", active: true },
+    ]);
+  });
+
   it("reports unmodelled and withdrawn bulletins as drift", async () => {
     fetchText.mockResolvedValue(page);
     const ok = await checkCzibCoverage([{ id: "iran", czib: "CZIB-2026-04" }, { id: "mali", czib: "CZIB-2017-01" }]);
@@ -171,6 +178,13 @@ describe("WMO SWIC worldwide severe weather", async () => {
     expect(polygon.center.lat).toBeCloseTo(39.25);
     expect(capAreas(cap("<cap:circle>40,-3 50</cap:circle>"))[0].radiusKm).toBeGreaterThanOrEqual(50);
     expect(capAreas(cap("<geocode><value>ES523</value></geocode>"))).toEqual([]);
+  });
+
+  it("can request just the mirrored US polygons when NWS is unavailable", async () => {
+    fetchJson.mockResolvedValueOnce({ items: [item({}), item({ capURL: "us-nws-en/2026/x.xml" })] });
+    fetchText.mockResolvedValueOnce(cap("<circle>30,-90 50</circle>"));
+    expect(await fetchWorldWeatherZones({ usOnly: true })).toMatchObject([{ center: [-90, 30] }]);
+    expect(fetchText).toHaveBeenCalledTimes(1);
     // Two districts far apart stay two areas, not one circle between them.
     const two = capAreas(cap("<polygon>1,-77 1.1,-77 1.1,-76.9 1,-77</polygon><polygon>10,-75 10.1,-75 10.1,-74.9 10,-75</polygon>"));
     expect(two).toHaveLength(2);

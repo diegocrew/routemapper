@@ -17,7 +17,8 @@
  * feedStatus.json reports freshness, and hazardHistory.json keeps a compact
  * trace of each run. Retention and expiry live in lib/refreshSource.mjs.
  *
- * Usage: node tools/fetchHazards.mjs [--retag]
+ * Usage: node tools/fetchHazards.mjs [--retag | --coverage]
+ *        --coverage checks maritime, quake and EASA sources only, preserving other feed ages.
  *        --retag re-tags which legs cross the already-committed hazard zones
  *        without calling any API — needed after nodes or edges change, since
  *        stale leg keys fail validation.
@@ -33,6 +34,9 @@ import { fetchWildfireZones } from "./feeds/firms.mjs";
 import { fetchGdacsZones } from "./feeds/gdacs.mjs";
 import { fetchStormZones } from "./feeds/nhc.mjs";
 import { fetchNavWarningZones } from "./feeds/nga.mjs";
+import { mergeNavigation, NAV_SOURCES } from "./feeds/navareas.mjs";
+import { emscFeed, emscZones, mergeQuakes } from "./lib/earthquakes.mjs";
+import { fetchJson } from "./lib/http.mjs";
 import { fetchAshZones } from "./feeds/awc.mjs";
 import { fetchGnssZones } from "./feeds/gpsjam.mjs";
 import { fetchWeatherZones } from "./feeds/nws.mjs";
@@ -64,12 +68,14 @@ const writeCompactList = (file, list) =>
 
 const SOURCES = [
   ["usgs", "USGS", "quake_", fetchEarthquakeZones],
+  ["emsc", "EMSC", "emsc_", async () => emscZones(await fetchJson(emscFeed(Date.now())))],
   ["firms", "NASA FIRMS", "fire_", fetchWildfireZones],
   ["gdacs", "GDACS", "gdacs_", fetchGdacsZones],
   ["nhc", "NOAA NHC", "storm_", fetchStormZones],
   ["jtwc", "JTWC", "jtwc_", fetchJtwcZones],
   ["tsunami", "US tsunami warning centres", "tsunami_", fetchTsunamiZones],
   ["nga", "NGA", "navwarn_", fetchNavWarningZones],
+  ...NAV_SOURCES,
   ["awc", "Aviation SIGMETs (ash)", "ash_", fetchAshZones],
   ["gpsjam", "GPSJam", "gnss_", fetchGnssZones],
   ["nws", "NOAA NWS", "nws_", fetchWeatherZones],
@@ -132,15 +138,32 @@ if (retagOnly) {
   const previousZones = read("hazardZones.json");
   const previousStatus = read("feedStatus.json");
   const now = new Date().toISOString();
+  const focused = process.argv.includes("--coverage");
+  const selected = new Set(["nga", "usgs", "emsc", ...NAV_SOURCES.map(([id]) => id)]);
   const results = await Promise.all(
-    SOURCES.map(([id, label, prefix, fetchZones]) =>
-      refreshSource({
+    SOURCES.map(([id, label, prefix, fetchZones]) => {
+      const previous = previousStatus.sources.find((source) => source.id === id);
+      if (focused && !selected.has(id) && previous) return { status: previous, zones: previousZones.filter((z) => z.id.startsWith(prefix)) };
+      return refreshSource({
         id, label, prefix, fetchZones, previousZones, now,
-        previousStatus: previousStatus.sources.find((source) => source.id === id),
-      }),
-    ),
+        previousStatus: previous,
+      });
+    }),
   );
-  hazardZones = dropDuplicateCyclones(results.flatMap((result) => result.zones), haversineKm).sort((a, b) => a.id.localeCompare(b.id));
+  const nws = results.find((r) => r.status.id === "nws");
+  const weather = results.find((r) => r.status.id === "wmo");
+  if (!focused && nws.status.status === "unavailable" && weather.status.status === "ok") {
+    try {
+      weather.zones.push(...await fetchWorldWeatherZones({ usOnly: true }));
+      console.log("Using US CAP polygons from WMO while NWS is unavailable.");
+    } catch (error) {
+      weather.status.status = "partial";
+      weather.status.error = `US fallback unavailable: ${error.message}`;
+    }
+  }
+  const all = results.flatMap((result) => result.zones);
+  const merged = mergeNavigation(mergeQuakes(all, Date.parse(now)), Date.parse(now));
+  hazardZones = dropDuplicateCyclones(merged, haversineKm).sort((a, b) => a.id.localeCompare(b.id));
   writeCompactList("hazardZones.json", hazardZones);
   const checks = await runChecks(now);
   write("feedStatus.json", { updatedAt: now, sources: results.map((result) => result.status), checks });
@@ -153,7 +176,7 @@ if (retagOnly) {
   for (const zone of hazardZones) counts[zone.hazardKind] = (counts[zone.hazardKind] ?? 0) + 1;
   console.log(`Hazard zones: ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(", ")}.`);
 
-  appendHistory(hazardZones, counts);
+  if (!focused) appendHistory(hazardZones, counts);
 }
 
 const hazardEdgeZones = { ...tagEdgesWithZones(ROOT, hazardZones), ...tagAirLegsWithZones(ROOT, hazardZones) };

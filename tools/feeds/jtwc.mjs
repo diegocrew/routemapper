@@ -111,8 +111,4 @@ export async function fetchJtwcZones(now = new Date()) {
 }
 
 /** GDACS reports the same storms a second time, and a leg pays for every zone it crosses. The forecasting centre's own position wins. */
-export function dropDuplicateCyclones(zones, distanceKm) {
-  const tracked = zones.filter((z) => z.hazardKind === "cyclone" && /^(storm|jtwc)_/.test(z.id) && !z.forecast);
-  const near = (a, b) => distanceKm({ lon: a.center[0], lat: a.center[1] }, { lon: b.center[0], lat: b.center[1] }) < 500;
-  return zones.filter((z) => !(z.id.startsWith("gdacs_tc_") && tracked.some((t) => near(z, t))));
-}
+export { dropDuplicateCyclones } from "../lib/disasters.mjs";

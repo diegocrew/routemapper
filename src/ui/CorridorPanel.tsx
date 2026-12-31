@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { corridors, landCorridors, type Corridor } from "../engine/corridors";
+import type { Incident } from "../engine/incidents";
 
 const WIDTH = 280;
 const HEIGHT = 56;
@@ -52,9 +53,13 @@ function TransitChart({ corridor }: { corridor: Corridor }) {
   );
 }
 
-export function CorridorPanel() {
+export function CorridorPanel({ notices }: { notices: Incident[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
-  const disrupted = [...corridors, ...landCorridors].filter((c) => c.status === "disrupted").length;
+  const affected = (id: string) => notices.filter((e) => e.rules.some((rule) => rule.target === "zone" && rule.key === id));
+  const status = (id: string) => affected(id).filter((e) => e.status !== "reopened")
+    .map((e) => `${e.modes.join("/")} ${e.status}`).join(", ");
+  const disrupted = [...corridors, ...landCorridors].filter((c) =>
+    c.status === "disrupted" || affected(c.zoneId).some((e) => e.status === "closed" || e.status === "disrupted")).length;
 
   return (
     <details className="info-section">
@@ -72,12 +77,13 @@ export function CorridorPanel() {
               onClick={() => setOpenId((prev) => (prev === c.zoneId ? null : c.zoneId))}
             >
               <span>{c.name}</span>
-              <span className={`corridor-status corridor-${c.status}`}>
-                {STATUS_ICON[c.status]} {c.status} {c.disruption}
+              <span className={`corridor-status corridor-${status(c.zoneId) ? "disrupted" : c.status}`}>
+                {status(c.zoneId) || `${STATUS_ICON[c.status]} ${c.status} ${c.disruption}`}
               </span>
             </button>
             {openId === c.zoneId && (
               <div className="corridor-detail">
+                {affected(c.zoneId).map((e) => <p key={e.id}>{e.label} · {e.source} · {e.status}</p>)}
                 <div>
                   {c.recent}/day now, {c.baseline}/day normally · war risk {c.warRisk}
                   {c.incidents > 0 && ` · ${c.incidents} incident area${c.incidents === 1 ? "" : "s"}`}
@@ -94,7 +100,7 @@ export function CorridorPanel() {
           <li key={c.zoneId} className="corridor-land">
             <span>{c.name}</span>
             <span className={`corridor-status corridor-${c.status}`}>
-              {STATUS_ICON[c.status]} {c.closed ? "closed" : `${c.status} ${c.disruption}`}
+              {STATUS_ICON[c.status]} {c.closed ? "restricted" : status(c.zoneId) || `${c.status} ${c.disruption}`}
             </span>
           </li>
         ))}

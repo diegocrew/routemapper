@@ -11,8 +11,8 @@ import { fetchJson } from "../lib/http.mjs";
 import { haversineKm, round3, meanLon } from "../lib/sphere.mjs";
 
 const FEED = "https://msi.nga.mil/api/publications/broadcast-warn?output=json&status=A";
-const HAZARD_TERMS =
-  /\b(firing|gunnery|missile|rocket|live fire|ordnance|unexploded|mine|minefield|piracy|pirate|naval exercise|military exercise|dangerous|prohibited|closed area|hazardous operations)\b/i;
+export const HAZARD_TERMS =
+  /\b(firing|gunnery|missile|rocket|live fire|ordnance|unexploded|mine|minefield|piracy|pirate|naval exercise|military exercise|dangerous|prohibited|closed area|hazardous operations|exclusion zone|adrift|drifting hazard|wreck|underwater operations|wide berth|seismic survey|pipe operations)\b/i;
 const RADIUS_RANGE_KM = [25, 300];
 /** A warning listing positions spread wider than this is a list of unrelated points, not one area. */
 const MAX_SPREAD_KM = 600;
@@ -30,15 +30,33 @@ function parseDtg(value) {
 }
 
 /** NAVAREA text carries positions as `19-23.0N 092-03.1W` (degrees-minutes). */
-function parsePositions(text) {
+export function parsePositions(text) {
   const points = [];
-  const pattern = /(\d{1,3})-(\d{1,2}(?:\.\d+)?)\s*([NS])\s+(\d{1,3})-(\d{1,2}(?:\.\d+)?)\s*([EW])/gi;
-  for (const match of text.matchAll(pattern)) {
+  const pattern = /\b(\d{1,2})[-–° ](\d{1,2}(?:\.\d+)?)\s*([NS])[\s,–-]+(\d{1,3})[-–° ](\d{1,2}(?:\.\d+)?)\s*([EW])\b/gi;
+  for (const match of text.replace(/(\d),(?=\d)/g, "$1.").matchAll(pattern)) {
+    if (Number(match[2]) >= 60 || Number(match[5]) >= 60) continue;
     const lat = (Number(match[1]) + Number(match[2]) / 60) * (match[3].toUpperCase() === "S" ? -1 : 1);
     const lon = (Number(match[4]) + Number(match[5]) / 60) * (match[6].toUpperCase() === "W" ? -1 : 1);
     if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) points.push({ lat, lon });
   }
+
   return points;
+}
+
+export function navigationZone(id, label, detectedAt, points, activeUntil) {
+  if (!points.length || points.some(({ lat, lon }) => !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180))) return null;
+  const center = {
+    lat: points.reduce((s, p) => s + p.lat, 0) / points.length,
+    lon: meanLon(points.map((p) => p.lon)),
+  };
+  const spreadKm = Math.max(...points.map((p) => haversineKm(p, center)));
+  if (spreadKm > MAX_SPREAD_KM) return null;
+  return {
+    id, label, security: 35, access: "hazard", surchargeEurPerKm: SURCHARGE_EUR_PER_KM, tollEur: 0,
+    hazardKind: "navwarning", modes: ["sea"], detectedAt, activeUntil,
+    center: [round3(center.lon), round3(center.lat)],
+    radiusKm: Math.round(Math.min(RADIUS_RANGE_KM[1], Math.max(RADIUS_RANGE_KM[0], spreadKm + 25))),
+  };
 }
 
 export async function fetchNavWarningZones() {
@@ -50,28 +68,10 @@ export async function fetchNavWarningZones() {
     const text = warning.text ?? "";
     if (!HAZARD_TERMS.test(text)) continue;
 
-    const points = parsePositions(text);
-    if (points.length === 0) continue;
-    const center = {
-      lat: points.reduce((s, p) => s + p.lat, 0) / points.length,
-      lon: meanLon(points.map((p) => p.lon)),
-    };
-    const spreadKm = Math.max(0, ...points.map((p) => haversineKm(p, center)));
-    if (spreadKm > MAX_SPREAD_KM) continue;
-
-    zones.push({
-      id: `navwarn_${warning.navArea}_${warning.msgYear}_${warning.msgNumber}`.toLowerCase(),
-      label: `NAVAREA ${warning.navArea} warning — ${text.replace(/\s+/g, " ").trim().slice(0, 90)}`,
-      security: 35,
-      access: "hazard",
-      surchargeEurPerKm: SURCHARGE_EUR_PER_KM,
-      tollEur: 0,
-      hazardKind: "navwarning",
-      modes: ["sea"],
-      detectedAt: (parseDtg(warning.issueDate) ?? new Date()).toISOString(),
-      center: [round3(center.lon), round3(center.lat)],
-      radiusKm: Math.round(Math.min(RADIUS_RANGE_KM[1], Math.max(RADIUS_RANGE_KM[0], spreadKm + 25))),
-    });
+    const zone = navigationZone(`navwarn_${warning.navArea}_${warning.msgYear}_${warning.msgNumber}`.toLowerCase(),
+      `NAVAREA ${warning.navArea} warning — ${text.replace(/\s+/g, " ").trim().slice(0, 90)}`,
+      (parseDtg(warning.issueDate) ?? new Date()).toISOString(), parsePositions(text));
+    if (zone) zones.push(zone);
   }
   return zones;
 }

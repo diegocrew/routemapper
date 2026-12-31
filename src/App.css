@@ -404,6 +404,30 @@ button {
   flex-wrap: wrap;
 }
 
+.phora-link {
+  font-size: 12px;
+  color: #38bdf8;
+}
+
+.cargo-value {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #94a3b8;
+}
+
+.cargo-value input {
+  width: 56px;
+}
+
+.opt-in {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #94a3b8;
+}
+
 .presets button {
   background: transparent;
   border: 1px dashed rgba(148, 163, 184, 0.4);
@@ -562,6 +586,12 @@ button {
 }
 
 /* A cost of the network's shape rather than a risk, so amber rather than red. */
+.route-card-price-parts {
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
 .route-card-transship {
   font-size: 11px;
   color: #fcd34d;
@@ -886,6 +916,56 @@ button {
 .info-section summary {
   cursor: pointer;
 }
+
+.monitor {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.monitor > details > summary {
+  font-weight: 600;
+  color: #7dd3fc;
+}
+
+.monitor-body {
+  display: grid;
+  gap: 7px;
+  margin-top: 8px;
+  max-height: 48vh;
+  overflow-y: auto;
+  scrollbar-color: #475569 transparent;
+}
+
+.monitor-body article, .monitor-impact {
+  padding: 8px;
+  background: #1e293b;
+  border-radius: 6px;
+}
+
+.monitor p { margin: 4px 0; }
+.monitor small { color: #b6c5d8; font-size: 11px; }
+.monitor a { color: #7dd3fc; }
+.monitor > details + details { margin-top: 8px; }
+.coverage-current { color: #86efac; }
+.coverage-partial { color: #fcd34d; }
+.coverage-unavailable { color: #fca5a5; }
+.coverage-unmonitored { color: #cbd5e1; }
+.coverage-conflicting, .event-conflicting { color: #d8b4fe; }
+.monitor-warn, .event-unverified, .event-disrupted, .event-signal { color: #fcd34d; }
+.event-closed { color: #fca5a5; }
+.event-reopened { color: #86efac; }
+.monitor button, .monitor input, .monitor select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #e2e8f0;
+  font: inherit;
+}
+.monitor button { margin: 2px 4px 2px 0; cursor: pointer; }
+.monitor button:hover, .monitor button[aria-pressed="true"] { background: #164e63; }
 
 .info-section ul {
   list-style: none;

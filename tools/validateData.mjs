@@ -43,7 +43,8 @@ const warnings = [];
 const fail = (message) => errors.push(message);
 const warn = (message) => warnings.push(message);
 
-const expectedFeeds = new Set(["usgs", "firms", "gdacs", "nhc", "nga", "awc", "gpsjam", "nws", "wmo", "ukmto", "jtwc", "tsunami"]);
+const expectedFeeds = new Set(["usgs", "emsc", "firms", "gdacs", "nhc", "nga", "ukho", "shom", "ihm", "kyst", "ccg",
+  "brest", "toulon", "cherbourg", "martinique", "cayenne", "awc", "gpsjam", "nws", "wmo", "ukmto", "jtwc", "tsunami"]);
 const seenFeeds = new Set();
 if (feedStatus.updatedAt !== null && !Number.isFinite(Date.parse(feedStatus.updatedAt))) {
   fail("feedStatus.updatedAt must be null or a valid timestamp");
@@ -53,6 +54,13 @@ for (const source of feedStatus.sources) {
   seenFeeds.add(source.id);
   if (!["ok", "partial", "stale", "unavailable"].includes(source.status)) fail(`invalid status for feed ${source.id}`);
   if (typeof source.label !== "string" || !source.label.trim()) fail(`missing label for feed ${source.id}`);
+  if (source.received !== undefined && (!Number.isInteger(source.received) || !Number.isInteger(source.mapped)
+    || source.mapped < 0 || source.mapped > source.received)) fail(`invalid bulletin count for feed ${source.id}`);
+  for (const note of source.advisories ?? []) {
+    if (!note.id || !note.label || !Number.isFinite(Date.parse(note.issued)) || !zones.some((z) => z.id === note.area)) {
+      fail(`invalid area notice for feed ${source.id}`);
+    }
+  }
   for (const field of ["lastSuccessAt", "expiresAt"]) {
     if (source[field] !== null && !Number.isFinite(Date.parse(source[field]))) fail(`invalid ${field} for feed ${source.id}`);
   }
@@ -241,6 +249,14 @@ for (const port of portActivity.ports) {
 
 for (const series of marketRates) {
   if (!(series.value > 0) || !Number.isFinite(Date.parse(series.observedAt))) fail(`marketRates.json has an invalid reading for ${series.id}`);
+}
+const haulage = JSON.parse(fs.readFileSync(new URL("../src/phora/data/rates.json", import.meta.url), "utf8"));
+for (const country of ["SK", "CZ", "PL"]) {
+  const diesel = haulage.diesel.find((d) => d.country === country);
+  if (!(diesel?.eurPerLitre > 0.3 && diesel.eurPerLitre < 5) || !Number.isFinite(Date.parse(diesel.observedAt))) fail(`PHORA rates.json has no usable diesel price for ${country}`);
+}
+for (const currency of ["CZK", "PLN"]) {
+  if (!(haulage.rates.perEur[currency] > 1) || !Number.isFinite(Date.parse(haulage.rates.observedAt))) fail(`PHORA rates.json has no usable ${currency} rate`);
 }
 for (const [mode, rule] of Object.entries(costs.market.modes)) {
   if (!modes.has(mode)) fail(`costs.market names unknown mode ${mode}`);

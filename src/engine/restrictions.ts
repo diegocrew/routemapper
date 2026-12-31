@@ -15,7 +15,7 @@ export function borderCheck(cargoRule: CargoRule) {
   return (fromCountry: string, toCountry: string, mode: Mode): Restriction | undefined => {
     if (fromCountry === toCountry) return undefined; // a rule closes a border, never a domestic leg
     return restrictions.find((rule) => {
-      if (!rule.modes.includes(mode)) return false;
+      if (rule.check || !rule.modes.includes(mode)) return false;
       const left = rule.countries;
       const right = rule.pairsWith ?? rule.countries;
       return (
@@ -24,4 +24,16 @@ export function borderCheck(cargoRule: CargoRule) {
       );
     });
   };
+}
+
+/**
+ * Labels of the rules that leave a leg open but unconfirmed. Unlike a closure,
+ * one of these applies when either end is in a listed country: transit through
+ * it is what has to be cleared, wherever the train is going.
+ */
+export function eligibilityChecks(fromCountry: string, toCountry: string, mode: Mode): string[] {
+  return restrictions
+    .filter((rule) => rule.check && rule.modes.includes(mode))
+    .filter((rule) => rule.countries.includes(fromCountry) || rule.countries.includes(toCountry))
+    .map((rule) => rule.label);
 }

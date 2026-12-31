@@ -267,6 +267,112 @@ src/
   mode exclusions; prices scale by shipment weight or API-supplied volume,
   with a minimum of one 20-tonne / 33 m3 pricing unit.
 
+## Disruption monitor
+
+Open **What changed?** to filter global reports by source, status, mode or
+the last 24 hours. Select **Evidence** for the reporting window, source and
+affected links. Click a hazard on the map, search the GeoNames town catalogue
+or drop a pin anywhere. The 100 km search includes hazard footprints that
+reach into the area. Nearby hubs are straight-line distances, not evidence
+that a road is passable. The map is for strategic planning, not navigation.
+
+- The open page checks USGS and EMSC earthquakes (M5.5+) and GDACS Orange/Red
+  floods, wildfires, eruptions and cyclones directly every three minutes. Other observations
+  come from the latest deployed snapshot on the schedules below. Polling
+  does not make an upstream feed more current. Check **Hazard feeds** for
+  last successful reads. Failed requests keep the last data with a warning.
+- **Watch** an area, hub (30 km), or the selected route's exact links. Alerts
+  for changed reports, expiries and explicit reopenings appear in this browser
+  while open or at the next successful check. The last 50 alerts and the
+  watches stay in local storage. No background push or account is required;
+  events that start and end between checks can be missed.
+- **Compare bypass** prices another path around exposed links under the same
+  cargo, mode and waypoint constraints. It shows the difference from the
+  selected route, not a guaranteed detour. Distance, hazard surcharges and
+  delay estimates use the network snapshot loaded with the page. New reports
+  are checked against the lane geometry immediately; reload after a deployment
+  for updated model prices and tags.
+
+### Early warnings: Asia–Europe pilot
+
+In **What changed?**, select **Early warnings** and open **Evidence** to see
+dated sources, counter-evidence, alternative explanations and the next check.
+Signals contribute to watchlists and optional bypass comparisons. They **never**
+close a route or change its price. A source outage is a coverage gap, not
+evidence of a physical disruption.
+
+- **Asia–Europe · Suez vs Cape** shows 12 weekly readings for Suez, the Cape,
+  Bab el-Mandeb, Shanghai, Singapore, Rotterdam, Antwerp, Hamburg and Cape Town.
+  Each seven-day mean is compared with weekday medians from the previous eight
+  weeks and from weeks 48–56 back. Each weekday needs six reference values;
+  all seven current days are required. The count must move in the same
+  direction by at least 25% and three times the estimated counting noise
+  against both references, each averaging at least three vessels/day.
+  These are screening thresholds, not statistical confidence levels.
+- A drop paired with a rise at Suez/Cape or Rotterdam/Antwerp in the **same**
+  published week is a possible diversion. Both directions are combined.
+  PortWatch counts container vessel calls and chokepoint transits, not
+  individual cargo movements or separate arrivals/departures. Weeks over
+  21 days old cannot trigger a warning. A week predating an advisory is
+  background only. Holidays and seasonal service changes need operator review.
+- US-bound CBP commercial queues need four prior observations in the same
+  six-hour UTC slot and weekday. The wait must reach 60 minutes, twice its
+  median and at least 30 minutes above it. Pending observations, unavailable
+  lanes and closures are not zero waits. A queue at a crossing is not evidence
+  of a closure or diversion across the entire border.
+- English and Dutch notices are matched with explicit service, facility and
+  language rules, not full translations. The collector extracts dates, cargo
+  and direction when stated. National advisories are labelled as such.
+  A publisher and its repeated links count once per matching advisory group;
+  contrary restoration notices are retained. Independent provenance across
+  different URLs cannot be guaranteed. Check the linked original.
+- **Warning outcomes** records confirmations and false alarms locally in
+  this browser. Lead time is confirmation minus first detection, not the
+  publication date. Negative means late. Pending and ended warnings are not
+  automatically scored; the mean uses confirmed cases only.
+
+`npm run fetch:signals` runs alongside hazard refreshes every six hours;
+pilot traffic is fetched at most once per UTC day unless explicitly requested
+with `npm run fetch:signals -- --refresh-flows`. The collector stores derived
+facts and correction history in `tools/history/signals.json`, not full articles.
+It retains crossing observations for 70 days, operator facts for 90 days,
+port and corridor summaries for 400 days, and ended episodes for a year.
+`public/signals.json` is the smaller browser snapshot. The browser's polling
+interval is not the upstream refresh frequency. Review storage and commercial
+display rights with each publisher before commercial use.
+
+### Publishing a closure or reopening
+
+`public/operations.json` is an append-only list of reviewed operator or
+authority bulletins, initially empty. Never enter an observation or news
+headline as a confirmed closure. Example format only:
+
+```json
+{
+  "id": "example-closure-1", "label": "Example terminal suspension",
+  "source": "Example port authority", "url": "https://example.org/bulletin",
+  "target": "node", "key": "rotterdam", "mode": "sea", "status": "closed",
+  "verifiedAt": "2026-01-01T08:00:00Z", "effectiveAt": "2026-01-01T09:00:00Z",
+  "expiresAt": "2026-01-01T15:00:00Z"
+}
+```
+
+Use a node ID, `zone` ID, `leg` (two node IDs) or `border` (two country
+names). Sort pairs alphabetically and join with `|`, e.g. `Canada|United States`.
+Each record covers one mode, both directions. Use `border` only for a whole
+border, not a local crossing. Append updates with the same ID, target, key
+and mode, new dates and evidence. Run `npm test` before publishing.
+Only `closed` excludes matching links at planning time (now or the selected
+future departure); `disrupted` warns, `reopened` ends that incident's block.
+Expiry means **unverified**, never reopened. The browser retains reviewed
+history across missing responses. Independent standing rules still apply.
+The browser does not authenticate the contents of a source URL: the publisher
+is responsible for checking it.
+
+`npm run dev` and `npm run build` generate the town catalogue and monitor
+snapshot from installed `all-the-cities` and the local data files. Restart
+the dev server after refreshing these files.
+
 ## Live data pipelines
 
 Four scheduled workflows, split by how fast their data actually moves. Hazard
@@ -275,7 +381,7 @@ data. Corridor conditions have their own measured overlay.
 
 | Workflow | Cadence | Writes | Why that cadence |
 | --- | --- | --- | --- |
-| `hazards.yml` | every 6 h | `hazardZones.json`, `hazardEdgeZones.json`, `hazardHistory.json`, `feedStatus.json`, `borderStatus.json`, `countryRisk.json` | A cyclone track is stale within hours |
+| `hazards.yml` | every 6 h | `hazardZones.json`, `hazardEdgeZones.json`, `hazardHistory.json`, `feedStatus.json`, `borderStatus.json`, `countryRisk.json`, signal history and `public/signals.json` | A cyclone track is stale within hours |
 | `conflict.yml` | daily, 03:30 UTC | `conflictZones.json`, `conflictEdgeZones.json` | UCDP publishes monthly, ~4 weeks in arrears — daily already outpaces it thirty-fold |
 | `conditions.yml` | daily, 05:15 UTC | `zoneConditions.json`, `chokepoints.json`, `portActivity.json` | Sits between its sources: PortWatch republishes weekly, river gauges every 15 minutes |
 | `market.yml` | Saturdays, 07:15 UTC | `marketRates.json` | Freight and fuel prices are weekly; CCFI comes out on Fridays |
@@ -286,6 +392,31 @@ runs; each rebases before pushing. Downstream `engine/zones.ts`
 merges both zone lists and both leg-tag maps, per leg rather than per file, so a
 road crossing both a wildfire and a front keeps both tags.
 
+## Intelligence coverage
+
+**Intelligence coverage** lists the 21 NAVAREAs, monitored chokepoints,
+country-level sources for modelled hubs and the feeds behind each hazard.
+Current means a recent successful collection, not an all-clear. Partial
+includes limited coastal-only coverage. Unavailable means an expected feed
+failed or expired; unmonitored means no feed is configured. Conflicting
+independent closed/reopened bulletins about the same incident exclude the
+link until resolved. Route cards use chokepoint associations, not a complete
+track intersection with NAVAREA boundaries. EASA advisories are not NOTAMs.
+
+`npm run fetch:hazards -- --coverage` refreshes earthquake sources, maritime
+navigation warnings and the EASA check, then rebuilds the leg tags. It leaves
+other source timestamps and aggregate history alone. The regular scheduled
+run covers all sources. Serving the map does not require NGA availability.
+
+The collectors filter routine aids and rig lists, check dates and use compact
+warning footprints only. Spain's Spanish-language index is used instead of
+the outdated English copy. Known regional advisories without geometry are
+shown as area-only, without drawing a guessed circle or adding a surcharge.
+Canadian timestamps refer to weekly in-force confirmation. French S-124
+exchange sets with missing items show partial coverage. Retransmissions
+sharing a NAVAREA, year and serial are counted once. Web lists and modelled
+areas **do not replace official maritime safety broadcasts**.
+
 ## Hazard zones (live monitoring)
 
 `.github/workflows/hazards.yml` runs `npm run fetch:hazards`
@@ -294,17 +425,18 @@ road crossing both a wildfire and a front keeps both tags.
 
 | Source | Events | Key |
 | --- | --- | --- |
-| USGS | Earthquakes, magnitude ≥5.5, 7-day window | none |
-| GDACS | Tropical cyclones, floods, volcanic eruptions at Orange/Red alert | none |
+| USGS, EMSC | Earthquakes, magnitude ≥5.5, 7-day window; merge origins within 30 s and 50 km | none |
+| GDACS | Tropical cyclones, floods, wildfires and volcanic eruptions at Orange/Red alert | none |
 | NOAA NHC | Active named storms in the Atlantic and eastern Pacific + a dead-reckoned +24/48/72 h track | none |
 | JTWC | Cyclones everywhere else, with the centre's own 24/48/72 h forecast positions; replaces GDACS's report of the same storm | none |
 | US tsunami warning centres | Tsunami warnings, watches and advisories for the Pacific, the American coasts and the Caribbean | none |
 | NGA | NAVAREA broadcast warnings (firing areas, exercises, wrecks, piracy) | none |
+| UKHO, SHOM PING, Spanish IHM, Canadian Coast Guard, Kystverket | NAVAREAs I, II, III, XVII, XVIII, XIX plus selected UK and French coastal series | none |
 | NASA FIRMS | Wildfire hotspots from NOAA-21/NOAA-20 VIIRS, last 4 days, clustered | `NASA` secret |
 | NOAA AWC | Volcanic-ash SIGMETs (the VAACs' advisories, as polygons) — air legs | none |
 | GPSJam | GNSS jamming/spoofing from ADS-B, previous day, clustered — sea legs | none |
 | NOAA NWS | US severe-weather (blizzard, ice, wind, tornado) and flood warnings | none |
-| WMO SWIC | Severe/Extreme official warnings from ~150 national weather services outside the US, one circle per warned area (warnings with only area codes are skipped). Named in English from ~15 languages; unknown wording is shown in quotes | none |
+| WMO SWIC | Severe/Extreme official warnings from ~150 national weather services outside the US; US polygons as fallback when NWS is unavailable. Warnings with only area codes are skipped. | none |
 
 | UKMTO | Attacks on and boardings of merchant ships, last 30 days, clustered — sea legs | none |
 
@@ -394,8 +526,8 @@ What a hazard does depends on what it actually stops:
 
 | Hazard | Modes | Effect |
 | --- | --- | --- |
-| Earthquake | all | Closed to civilian cargo; military transits with a warning |
-| Volcanic eruption | all | Closed to civilian cargo (ash and site damage) |
+| Earthquake | all | Exposure warning; check infrastructure status |
+| Volcanic eruption | all | Exposure warning; check infrastructure status |
 | Tsunami | sea | Surcharge + low security score, for 24 h after the bulletin |
 | Tropical cyclone | sea | Surcharge + low security score — routed around when possible |
 | Navigational warning | sea | Surcharge + low security score |
@@ -424,12 +556,12 @@ it or ships passing tens of km offshore.
 | CBP border wait times | Measured commercial-vehicle queues, median across a border's open crossings | none |
 | ReliefWeb | Reported disruption on a watchlist of borders, 21-day window | `RELIEFWEB_APPNAME` |
 
-The hard rule here is that **nothing fetched can close a border**. Feeds report a
+Neither queue data nor news headlines can close a border. Feeds report a
 crossing shutting far more reliably than they report one reopening, so a feed
 allowed to delete a corridor would reroute the world off a noisy news week and
 then quietly keep it that way. Entries only ever add delay to a leg and a line
-on the route card; closing a border is a curated decision in
-`restrictions.json`, and `validate:data` fails the build on any generated entry
+on the route card; standing restrictions live in `restrictions.json` and
+time-limited closures in `operations.json`. `validate:data` fails the build on any generated delay
 big enough to act like one.
 
 CBP is the only genuinely measured source of the two, and it covers exactly the
@@ -519,7 +651,7 @@ for that node and is never adjusted.
 
 | Source | Signal | Cap |
 | --- | --- | --- |
-| OpenSanctions (CC-BY) | Sanctions programmes aimed at a country, weighted by designations | −18 security, −12 economic |
+| OpenSanctions (CC BY-NC) | Sanctions programmes aimed at a country, weighted by designations | −18 security, −12 economic |
 | GDELT 2.0 | Conflict-related coverage volume for a country, 7-day | −12 security |
 | US State Department, Global Affairs Canada | Travel advisories, averaged; only "reconsider" and "do not travel" count | −10 security |
 
@@ -670,11 +802,33 @@ schedule. The live files are overwritten wholesale on every run, so without
 this the past is simply gone; with it, a season of rows is enough to answer
 "how often is this corridor disrupted in August".
 
+## PHORA
+
+A separate page at `/routemapper/phora/` that prices truck jobs for small
+hauliers and compares warehouse sites. The interface is English only, with
+EUR, CZK and PLN supported. It
+lives here for now and will move to a private repository, so `src/phora/`
+imports nothing from the rest of the app and uses none of the map's cost model.
+
+- **Quote:** a walk-away price, a target price, and what each is made of. An
+  unknown cost makes the quote incomplete; it is never counted as 0.
+- **Trips:** compares a finished trip with its frozen quote and suggests a
+  correction after 5 trips on a lane, for a customer or with a vehicle.
+- **Compare sites:** rent plus transport from a CSV of lanes, with break-even
+  points. It names no winner while data is missing or the result is too close.
+- **Data:** everything stays in the browser (IndexedDB), with a backup file.
+  Restore validates the backup before replacing existing records in one transaction.
+  Quotes and comparisons export to Excel with live formulas.
+
+It works offline after the first visit. `npm run fetch:haulage` refreshes its
+diesel prices and exchange rates (`src/phora/data/rates.json`), weekly in CI.
+
 ## Data sources & attribution
 
 Every upstream this project draws on, and the terms it comes under. Two of these
-are attribution licences rather than courtesies — **OpenSanctions** and **UCDP**
-are CC-BY, and crediting them is the condition their data is here under. The
+are licences rather than courtesies: **UCDP** is CC-BY and **OpenSanctions** is
+CC BY-NC, and crediting them is a condition of using their data. Commercial use
+of OpenSanctions also needs its [data licence](https://www.opensanctions.org/licensing/). The
 same list is shown in the app itself, in the map's attribution control
 (`src/map/attribution.ts`), and anything added under `tools/feeds/` belongs in
 both places.
@@ -685,6 +839,12 @@ both places.
 | [searoute](https://github.com/genthalili/searoute-py) | Water-following geometry for every sea lane | Apache-2.0 |
 | [Wikidata](https://www.wikidata.org/) | The imported military installations | CC0 |
 | [USGS](https://earthquake.usgs.gov/) | Earthquakes | Public domain |
+| [EMSC](https://www.seismicportal.eu/) | Earthquake origins | Credit EMSC and contributing agencies; check reuse terms |
+| [UKHO](https://msi.admiralty.co.uk/RadioNavigationalWarnings), [SHOM PING](https://portail.ping-info-nautique.fr/static/s124-2-0), [IHM](https://armada.defensa.gob.es/ihm/Aplicaciones/Navareas/Index_Navareas_xml.html), [Canadian Coast Guard](https://nis.ccg-gcc.gc.ca/public/rest/messages/en/search-navareas), [Kystverket](https://kyvreports.kystverket.no/NavcoReport/navareaxixvarsler.aspx) | Derived warning references, categories and approximate positions | Publisher-specific terms; verify before redistribution or commercial use |
+| [GeoNames](https://www.geonames.org/) via all-the-cities | Town search and report locations | CC BY |
+| [Port of Rotterdam notices](https://pin.portofrotterdam.com/rss.xml), [Dutch port news](https://www.portofrotterdam.com/nl/rss.xml), [Dutch Customs](https://nh.douane.nl/rssfeeds/) | Service, capacity and customs notices | Publisher terms; linked facts only |
+| [ProRail](https://www.prorail.nl/nieuws), [FNV Rail](https://www.fnv.nl/cao-sector/vervoer/spoor/cao-prorail/nieuws-prorail), [Network Rail](https://www.networkrailmediacentre.co.uk/feed/rss) | Rail works and industrial action signals | Publisher terms; linked facts only |
+| [Unifeeder](https://www.unifeeder.com/news-and-insights/rss.xml), [Maersk](https://www.maersk.com/news) | Carrier advisories when reachable | Publisher terms; linked facts only |
 | [GDACS](https://www.gdacs.org/) | Cyclones, floods, volcanic eruptions | Free use with attribution |
 | [NOAA NHC](https://www.nhc.noaa.gov/) | Named storms and forecast tracks | Public domain |
 | [JTWC](https://www.metoc.navy.mil/jtwc/jtwc.html) | Cyclone warnings outside NHC's area | Public domain |
@@ -701,14 +861,15 @@ both places.
 | [Panama Canal Authority](https://pancanal.com/) | Gatun Lake daily level | Free use |
 | [Joint War Committee](https://iua.co.uk/IUANew/UnderwritingItems/Committees/Joint_War_Committee_Risk_List.aspx) | Listed areas, transcribed by hand into `zones.json` war-risk zones | Published circulars |
 | [UCDP](https://ucdp.uu.se/) | Georeferenced armed-conflict events | CC-BY 4.0 |
-| [OpenSanctions](https://www.opensanctions.org/) | Sanctions programmes, folded into country risk | CC-BY 4.0 |
+| [OpenSanctions](https://www.opensanctions.org/) | Sanctions programmes, folded into country risk | CC BY-NC 4.0; commercial use needs a licence |
 | [GDELT](https://www.gdeltproject.org/) | Conflict coverage volume, folded into country risk | Free use |
 | [IMF PortWatch](https://portwatch.imf.org/) | Chokepoint and port transit volumes, AIS-derived | Free use with attribution |
 | [UKMTO](https://www.ukmto.org/) via [Hormuz Ship Monitor](https://hormuz.data-tracking.net/) | Ship attack and boarding reports | Open Government Licence v3.0 |
 | [US State Department](https://travel.state.gov/) | Travel advisories, folded into country risk | Public domain |
 | [Global Affairs Canada](https://travel.gc.ca/travelling/advisories) | Travel advisories, folded into country risk | Open Government Licence – Canada |
 | [US EIA](https://www.eia.gov/) | Diesel and jet fuel prices | Public domain |
-| [ECB](https://www.ecb.europa.eu/) | Euro reference exchange rate | Free use with attribution |
+| [ECB](https://www.ecb.europa.eu/) | Euro reference exchange rates (USD, CZK, PLN) | Free use with attribution |
+| [European Commission Weekly Oil Bulletin](https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en) | Diesel prices and VAT rates for PHORA | Reuse allowed with credit |
 | [Shanghai Shipping Exchange](https://en.sse.net.cn/) | CCFI composite freight index | © SSE, all rights reserved; one published figure, credited |
 | [TeleGeography](https://www.submarinecablemap.com/) | Undersea cables and landing points (`submarineCables.json`) | TeleGeography's own terms, separate from this repo's code |
 | [PEGELONLINE](https://pegelonline.wsv.de/) | German and upper-Danube waterway gauge levels | Free use (WSV open data) |

@@ -61,10 +61,10 @@ const openZone: Zone = {
 };
 
 describe("createZoneIndex", () => {
-  it("blocks civilian cargo from an earthquake zone, same as a military-only zone", () => {
+  it("blocks military-only zones but does not infer a closure from shaking", () => {
     const index = createZoneIndex([hazardZone, militaryZone, openZone]);
     const blocked = index.blockedZoneIds(civilian);
-    expect(blocked.has("quake_test")).toBe(true);
+    expect(blocked.has("quake_test")).toBe(false);
     expect(blocked.has("restricted_test")).toBe(true);
     expect(blocked.has("open_test")).toBe(false);
   });
@@ -73,10 +73,10 @@ describe("createZoneIndex", () => {
     const index = createZoneIndex([wildfireZone, hazardZone]);
     const blocked = index.blockedZoneIds(civilian);
     expect(blocked.has("fire_test")).toBe(false);
-    expect(blocked.has("quake_test")).toBe(true);
+    expect(blocked.has("quake_test")).toBe(false);
   });
 
-  it("closes a site to civilian cargo for an eruption but not for a cyclone or flood", () => {
+  it("treats eruptions, cyclones and floods as exposure, not confirmation", () => {
     const hazard = (id: string, hazardKind: Zone["hazardKind"]): Zone => ({
       ...wildfireZone,
       id,
@@ -88,7 +88,7 @@ describe("createZoneIndex", () => {
       hazard("flood_test", "flood"),
     ]);
     const blocked = index.blockedZoneIds(civilian);
-    expect([...blocked]).toEqual(["volcano_test"]);
+    expect(blocked.size).toBe(0);
   });
 
   it("lets military cargo through a hazard zone (blockedZoneIds empty)", () => {

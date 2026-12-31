@@ -8,7 +8,7 @@
  */
 import { fetchJson } from "../lib/http.mjs";
 
-const URL = "https://bwt.cbp.gov/api/bwtnew";
+export const CBP_URL = "https://bwt.cbp.gov/api/bwtnew";
 
 /** CBP's own naming for the two land borders it reports on. */
 const BORDERS = {
@@ -27,7 +27,7 @@ const minutes = (value) => {
 export async function fetchBorderWaits() {
   let ports;
   try {
-    ports = await fetchJson(URL, { attempts: 2, timeoutMs: 20000 });
+    ports = await fetchJson(CBP_URL, { attempts: 2, timeoutMs: 20000 });
   } catch (error) {
     console.error(`CBP border wait times unavailable: ${error.message}`);
     return [];
@@ -45,9 +45,9 @@ export async function fetchBorderWaits() {
     if (!waits.has(neighbour)) waits.set(neighbour, { open: [], shut: [] });
     const border = waits.get(neighbour);
     const closed = /closed/i.test(port.port_status ?? "") || /closed/i.test(lanes.operational_status ?? "");
-    if (!closed) {
+    if (!closed && /^(no delay|delay)$/i.test(lanes.operational_status) && /^\d+$/.test(lanes.delay_minutes)) {
       border.open.push(minutes(lanes.delay_minutes));
-    } else if (/24\s*hrs/i.test(port.hours ?? "")) {
+    } else if (closed && /24\s*hrs/i.test(port.hours ?? "")) {
       // Most small crossings keep office hours, so "closed" at 3am is normal
       // and says nothing. A crossing that advertises 24/7 and is shut anyway is
       // the only kind whose closure is news.

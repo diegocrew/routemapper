@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
 import { MapView } from "./map/MapView";
+import { Monitor } from "./ui/Monitor";
+import { useMonitor } from "./ui/useMonitor";
+import { exposed, operations, type Place } from "./engine/incidents";
 import { useCyberReports } from "./map/cyber";
 import { ControlPanel } from "./ui/ControlPanel";
 import { MapLegend } from "./ui/MapLegend";
@@ -17,6 +20,7 @@ import "./App.css";
 
 // Hand-curated hubs plus every military installation imported from Wikidata by tools/fetchMilitaryBases.mjs.
 const nodes = [...(nodesData as GeoNode[]), ...(militaryBasesData as GeoNode[])];
+const network = new Map(nodes.map((n) => [n.id, n]));
 const edges = edgesData as BaseEdge[];
 const baseCosts = costsData as CostsConfig;
 const marketNow = marketFactors(baseCosts.market, marketSeries, Date.now());
@@ -27,6 +31,9 @@ const handlingLabel = (cfg: CargoHandlingConfig, cargoClass: CargoClass) =>
   (cargoClass === "military" && cfg.militaryLabel) || cfg.label;
 
 function App() {
+  const monitor = useMonitor(network);
+  const [place, setPlace] = useState<Place | null>(null);
+  const [inspect, setInspect] = useState(false);
   const engine = useMemo(() => {
     // Read by the browser test, to tell engine start-up apart from the map's.
     const start = performance.now();
@@ -56,6 +63,7 @@ function App() {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [preferSafety, setPreferSafety] = useState(false);
+  const [includeOptIn, setIncludeOptIn] = useState(false);
   // Hazard kinds switched off from the legend. Display only — routing still
   // sees every hazard. Wildfires outnumber the rest by orders of magnitude, so
   // they start hidden.
@@ -97,6 +105,13 @@ function App() {
   };
 
   const cargoRule = resolveCargo(costs, cargoClass, handling);
+  const planningAt = Math.max(monitor.now, Date.parse(departureDate));
+  const operational = useMemo(() => operations(monitor.notices, network, planningAt), [monitor.notices, planningAt]);
+  const request = useMemo(() => ({
+    originId: originId ?? "", destinationId: destinationId ?? "", waypointIds, allowedModes: [...allowedModes],
+    cargoClass, handling, month, departureDate, weightTonnes, includeOptIn,
+    avoid: operational.filter((e) => e.status === "closed" || e.status === "conflicting").flatMap((e) => e.rules),
+  }), [originId, destinationId, waypointIds, allowedModes, cargoClass, handling, month, departureDate, weightTonnes, includeOptIn, operational]);
 
   // The pickers follow the map: hidden installations aren't offered either.
   // A site already holding a role stays listed, or the select would show an
@@ -115,17 +130,6 @@ function App() {
     if (!originId || !destinationId || originId === destinationId) {
       return { baseOptions: [] as RouteOption[], saferOption: null as RouteOption | null };
     }
-    const request = {
-      originId,
-      destinationId,
-      waypointIds,
-      allowedModes: [...allowedModes],
-      cargoClass,
-      handling,
-      month,
-      departureDate,
-      weightTonnes,
-    };
     const baseOptions = engine.computeRoutes(request);
     const bestSecurity = Math.max(0, ...baseOptions.map((o) => o.securityScore));
     if (baseOptions.length === 0 || (!cargoRule.alwaysSafest && bestSecurity >= SECURITY_ALERT_THRESHOLD)) {
@@ -133,8 +137,14 @@ function App() {
     }
     const safer = engine.computeRoutes({ ...request, preferSafety: true }).find((o) => o.key === "safest");
     return { baseOptions, saferOption: safer && safer.securityScore > bestSecurity ? safer : null };
-  }, [engine, originId, destinationId, waypointIds, allowedModes, cargoClass, handling, cargoRule.alwaysSafest, month, departureDate, weightTonnes]);
-  const routeOptions = (preferSafety || cargoRule.alwaysSafest) && saferOption ? [...baseOptions, saferOption] : baseOptions;
+  }, [engine, originId, destinationId, request, cargoRule.alwaysSafest]);
+  const visibleOptions = (preferSafety || cargoRule.alwaysSafest) && saferOption ? [...baseOptions, saferOption] : baseOptions;
+  const routeOptions = visibleOptions.map((option) => {
+    const notices = operational.filter((e) => e.status !== "reopened" && option.legs.some((leg) => exposed(e, leg, network)));
+    if (!notices.length) return option;
+    return { ...option, checks: [...option.checks, ...notices.map((e) =>
+      `${e.status === "unverified" ? "Notice expired; verify access" : "Disruption"}: ${e.label} (${e.source})`)] };
+  });
 
   // "No route" is nearly always a rule the user set rather than a gap in the
   // network, so say which one instead of leaving them to guess.
@@ -144,18 +154,10 @@ function App() {
     if (!cargoRule.allowMilitaryNodes && stops.some((n) => n?.kind === "military")) {
       return "That is a restricted military site — only Military cargo may be routed to it.";
     }
+    if (request.avoid.length && engine.computeRoutes({ ...request, avoid: [] }).length) {
+      return "No alternative found around closed or disputed links. See What changed? for details.";
+    }
     if (handling.length === 0) return null;
-
-    const request = {
-      originId,
-      destinationId,
-      waypointIds,
-      allowedModes: [...allowedModes],
-      cargoClass,
-      month,
-      departureDate,
-      weightTonnes,
-    };
     if (engine.computeRoutes({ ...request, handling: [] }).length === 0) return null;
     const blocking = handling.filter((id) => engine.computeRoutes({ ...request, handling: [id] }).length === 0);
     if (blocking.length === 0) return null;
@@ -165,7 +167,7 @@ function App() {
       .excludeModes.map((m) => costs.modes[m].label.toLowerCase())
       .join(" or ");
     return `${rules} cannot travel by ${barred}, and nothing else connects these stops.`;
-  }, [engine, routeOptions.length, originId, destinationId, waypointIds, allowedModes, cargoClass, cargoRule.allowMilitaryNodes, handling, month, departureDate, weightTonnes]);
+  }, [engine, routeOptions.length, originId, destinationId, waypointIds, request, cargoClass, cargoRule.allowMilitaryNodes, handling]);
 
   const activeKey = routeOptions.some((o) => o.key === selectedKey) ? selectedKey : (routeOptions[0]?.key ?? null);
   const selectedRoute = routeOptions.find((o) => o.key === activeKey) ?? null;
@@ -203,6 +205,11 @@ function App() {
     <FormatContext value={format}>
     <div className="app">
       <MapView
+        hazards={monitor.hazards}
+        operations={monitor.live}
+        inspect={inspect}
+        place={place}
+        onInspect={(point) => { setPlace(point); setInspect(false); }}
         cyberReports={cyber.reports}
         nodes={nodes}
         originId={originId}
@@ -215,6 +222,8 @@ function App() {
         onSelectNode={setSelectedNodeId}
       />
       <MapLegend
+        hazardZones={monitor.hazards}
+        feedStatus={monitor.feeds}
         cyber={cyber}
         showMilitary={showMilitary}
         onToggleMilitary={() => setShowMilitary((prev) => !prev)}
@@ -224,6 +233,10 @@ function App() {
         onToggleCables={() => setShowCables((prev) => !prev)}
       />
       <ControlPanel
+        notices={monitor.live}
+        feeds={monitor.feeds}
+        monitor={<Monitor data={monitor} nodes={network} engine={engine} request={request} route={selectedRoute}
+          place={place} onPlace={setPlace} inspect={inspect} onInspect={setInspect} operations={operational} />}
         settings={settings}
         onSettingsChange={changeSettings}
         marketFactors={marketNow}
@@ -270,6 +283,11 @@ function App() {
         departureDate={departureDate}
         onDepartureDateChange={(next) => {
           setDepartureDate(next);
+          setSelectedKey(null);
+        }}
+        includeOptIn={includeOptIn}
+        onIncludeOptInChange={(next) => {
+          setIncludeOptIn(next);
           setSelectedKey(null);
         }}
         weightTonnes={weightTonnes}

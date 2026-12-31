@@ -26,7 +26,7 @@ export interface Zone {
   label: string;
   /** 0-100, folded into a route's security score like any stop. */
   security: number;
-  /** "hazard" zones are generated offline from live feeds and are blocked exactly like military-only ones, but flagged separately so military transit can carry a warning instead of being treated as a restricted site. */
+  /** Hazard observations indicate exposure, not an operational closure. */
   access: "open" | "military-only" | "hazard";
   /** War-risk insurance and escort costs, charged per km actually spent inside. */
   surchargeEurPerKm: number;
@@ -52,6 +52,8 @@ export interface Zone {
   detourFactor?: number;
   /** Months (1-12) the zone is unnavigable — ice, not politics. */
   closedMonths?: number[];
+  /** Left out unless the request asks for it: passable, but not something to recommend while its real access rules and costs are unknown. */
+  optIn?: boolean;
   /** Months when transit is slowed rather than stopped, and by how much. */
   delayMonths?: number[];
   delayFactor?: number;
@@ -59,7 +61,7 @@ export interface Zone {
   landChokepoint?: boolean;
   /** Id of the border closure in restrictions.json that shuts this crossing. */
   closedBy?: string;
-  /** Set only on generated hazard zones. Earthquakes and volcanoes close a site outright; the rest only make it expensive to cross. */
+  /** Set only on generated hazard zones. */
   hazardKind?:
     | "earthquake"
     | "wildfire"
@@ -121,6 +123,8 @@ export interface Restriction {
   /** When set, the ban applies between `countries` and these, not within either group. */
   pairsWith?: string[];
   modes: Mode[];
+  /** Closes nothing: a leg touching any of `countries` is offered with this rule's label as something to clear with a carrier and a compliance adviser first. */
+  check?: boolean;
 }
 
 export interface CostModeConfig {
@@ -212,12 +216,25 @@ export interface CostsConfig {
   cargoHandling: Record<string, CargoHandlingConfig>;
 }
 
+/** What a price is made of; the parts add up to it. */
+export interface PriceParts {
+  /** Distance at the mode's rate. */
+  freight: number;
+  /** Hub fees, a flight's fixed cost and gauge-change transshipment. */
+  handling: number;
+  /** Canal and seaway tolls. */
+  tolls: number;
+  /** War-risk and other surcharges on zones crossed. */
+  surcharges: number;
+}
+
 export interface RouteLeg {
   from: string;
   to: string;
   mode: Mode;
   distanceKm: number;
   eur: number;
+  parts: PriceParts;
   hours: number;
   via?: [number, number][];
   zones?: Record<string, number>;
@@ -236,6 +253,8 @@ export interface RouteOption {
   label: string;
   legs: RouteLeg[];
   totalEur: number;
+  /** Pricing units the total covers, each one container of up to 20 t or 33 m3. */
+  units: number;
   totalHours: number;
   transferCount: number;
   /** 0-100 across every stop and zone on the route. */
@@ -246,6 +265,8 @@ export interface RouteOption {
   transshipments: string[];
   /** Live border congestion on this route, from the fetched feeds rather than the curated closures. */
   borderDelays: string[];
+  /** What has to be cleared with a carrier or compliance adviser before this route can be booked. */
+  checks: string[];
   /** Measured conditions on the corridors this route crosses — a chokepoint below its normal throughput, a river too low to load barges fully. */
   conditions: string[];
   /** Hazards in effect at some point during the leg that crosses them. */
@@ -259,6 +280,8 @@ export interface RouteOption {
 }
 
 export interface RouteRequest {
+  /** Mode-specific closures and what-if exclusions, in either direction. */
+  avoid?: Avoidance[];
   originId: string;
   destinationId: string;
   allowedModes: Mode[];
@@ -269,10 +292,19 @@ export interface RouteRequest {
   waypointIds?: string[];
   /** Also return a route that trades cost for safer stops. */
   preferSafety?: boolean;
+  /** Also consider corridors marked `optIn`, such as the Northern Sea Route. */
+  includeOptIn?: boolean;
   /** Month of departure (1-12); drives seasonal closures and delays. */
   month?: number;
   /** ISO date of departure. Hazards are applied only if their validity window covers the point in the journey where the shipment would actually meet them. */
   departureDate?: string;
   weightTonnes?: number;
   volumeM3?: number;
+}
+
+export interface Avoidance {
+  mode: Mode;
+  target: "node" | "zone" | "leg" | "border";
+  /** A node or zone ID, or two node IDs / country names sorted and joined by |. */
+  key: string;
 }
