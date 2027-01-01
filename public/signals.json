@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2027-01-01T06:18:46.442Z",
+  "collectedAt": "2027-01-01T12:15:01.644Z",
   "sources": [
     {
       "name": "PortWatch zone metadata",
@@ -8,34 +8,34 @@
     },
     {
       "name": "Rotterdam PIN",
-      "checkedAt": "2027-01-01T06:18:46.442Z",
-      "lastSuccess": "2027-01-01T06:18:46.442Z"
+      "checkedAt": "2027-01-01T12:15:01.644Z",
+      "lastSuccess": "2027-01-01T12:15:01.644Z"
     },
     {
       "name": "ProRail",
-      "checkedAt": "2027-01-01T06:18:46.442Z",
-      "lastSuccess": "2027-01-01T06:18:46.442Z"
+      "checkedAt": "2027-01-01T12:15:01.644Z",
+      "lastSuccess": "2027-01-01T12:15:01.644Z"
     },
     {
       "name": "Network Rail",
-      "checkedAt": "2027-01-01T06:18:46.442Z",
-      "lastSuccess": "2027-01-01T06:18:46.442Z"
+      "checkedAt": "2027-01-01T12:15:01.644Z",
+      "lastSuccess": "2027-01-01T12:15:01.644Z"
     },
     {
       "name": "Rotterdam NL",
-      "checkedAt": "2027-01-01T06:18:46.442Z",
-      "lastSuccess": "2027-01-01T06:18:46.442Z"
+      "checkedAt": "2027-01-01T12:15:01.644Z",
+      "lastSuccess": "2027-01-01T12:15:01.644Z"
     },
     {
       "name": "Maersk",
-      "checkedAt": "2027-01-01T06:18:46.442Z",
+      "checkedAt": "2027-01-01T12:15:01.644Z",
       "lastSuccess": null,
       "failed": true
     },
     {
       "name": "Unifeeder",
-      "checkedAt": "2027-01-01T06:18:46.442Z",
-      "lastSuccess": "2027-01-01T06:18:46.442Z"
+      "checkedAt": "2027-01-01T12:15:01.644Z",
+      "lastSuccess": "2027-01-01T12:15:01.644Z"
     },
     {
       "name": "PortWatch suez_canal",
@@ -44,18 +44,18 @@
     },
     {
       "name": "CBP commercial lanes",
-      "checkedAt": "2027-01-01T06:18:46.442Z",
-      "lastSuccess": "2027-01-01T06:18:46.442Z"
+      "checkedAt": "2027-01-01T12:15:01.644Z",
+      "lastSuccess": "2027-01-01T12:15:01.644Z"
     },
     {
       "name": "Dutch Customs",
-      "checkedAt": "2027-01-01T06:18:46.442Z",
-      "lastSuccess": "2027-01-01T06:18:46.442Z"
+      "checkedAt": "2027-01-01T12:15:01.644Z",
+      "lastSuccess": "2027-01-01T12:15:01.644Z"
     },
     {
       "name": "FNV Rail",
-      "checkedAt": "2027-01-01T06:18:46.442Z",
-      "lastSuccess": "2027-01-01T06:18:46.442Z"
+      "checkedAt": "2027-01-01T12:15:01.644Z",
+      "lastSuccess": "2027-01-01T12:15:01.644Z"
     },
     {
       "name": "PortWatch cape_of_good_hope",
@@ -103,39 +103,7 @@
       "lastSuccess": "2027-01-01T00:27:13.009Z"
     }
   ],
-  "warnings": [
-    {
-      "key": "rotterdam",
-      "target": "node",
-      "mode": "sea",
-      "kind": "notice:rotterdam|sea|capacity restriction|pilot service|unspecified|unspecified",
-      "at": "2026-12-31T12:52:23.000Z",
-      "until": "2027-01-01T12:52:23.000Z",
-      "effective": null,
-      "label": "Rotterdam: capacity restriction (pilot service)",
-      "evidence": [
-        {
-          "source": "Port of Rotterdam",
-          "url": "https://pin.portofrotterdam.com/pin-16981",
-          "at": "2026-12-31T12:52:23.000Z",
-          "collectedAt": "2026-12-31T18:11:41.170Z",
-          "detail": "capacity restriction. Cargo: unspecified; direction: unspecified; effective date: unspecified."
-        },
-        {
-          "source": "IMF PortWatch",
-          "url": "https://portwatch.imf.org/",
-          "at": "2026-12-25",
-          "collectedAt": "2026-12-30T19:36:34.585Z",
-          "datasetUpdatedAt": "2026-12-29T13:48:53.810Z",
-          "detail": "Rotterdam: 13 container vessel calls/day; recent weekday baseline 17.57, seasonal baseline 17.14."
-        }
-      ],
-      "alternative": "The traffic week does not overlap the notice; it cannot corroborate it. May affect only one service or shift; this is not evidence of a facility-wide closure.",
-      "next": "Verify the effective period and your shipment with the operator.",
-      "id": "rotterdam:notice:rotterdam|sea|capacity restriction|pilot service|unspecified|unspecified:2026-12-31T18:11:41.170Z",
-      "firstSeen": "2026-12-31T18:11:41.170Z"
-    }
-  ],
+  "warnings": [],
   "episodes": [
     {
       "id": "rotterdam:notice:rotterdam|sea|capacity restriction|Boluda tugboats|unspecified|unspecified:2026-12-30T19:36:34.585Z",
@@ -146,6 +114,7 @@
     {
       "id": "rotterdam:notice:rotterdam|sea|capacity restriction|pilot service|unspecified|unspecified:2026-12-31T18:11:41.170Z",
       "firstSeen": "2026-12-31T18:11:41.170Z",
+      "endedAt": "2027-01-01T12:15:01.644Z",
       "label": "Rotterdam: capacity restriction (pilot service)"
     }
   ],
@@ -1069,6 +1038,6 @@
       ]
     }
   ],
-  "observations": 729,
+  "observations": 783,
   "corrections": 0
 }
