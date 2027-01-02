@@ -12696,89 +12696,937 @@
         "status": "lanes closed"
       },
       "collectedAt": "2027-01-01T18:11:09.058Z"
+    },
+    "CBP|commercial_wait|Canada|United States|070801|1/1/2027 19:17:33|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "070801",
+        "name": "Alexandria Bay / Thousand Islands Bridge",
+        "localTime": "1/1/2027 19:17:33",
+        "update": "At 8:00 pm EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|300401|1/1/2027 16:17:33|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "300401",
+        "name": "Blaine / Pacific Highway",
+        "localTime": "1/1/2027 16:17:33",
+        "update": "At 4:00 pm PST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|300403|1/1/2027 16:17:33|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "300403",
+        "name": "Blaine / Point Roberts",
+        "localTime": "1/1/2027 16:17:33",
+        "update": null,
+        "minutes": null,
+        "status": "unknown"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|090104|1/1/2027 19:17:33|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "090104",
+        "name": "Buffalo/Niagara Falls / Lewiston Bridge",
+        "localTime": "1/1/2027 19:17:33",
+        "update": "At 7:07 pm EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|090101|1/1/2027 19:17:33|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "090101",
+        "name": "Buffalo/Niagara Falls / Peace Bridge",
+        "localTime": "1/1/2027 19:17:33",
+        "update": "At 7:07 pm EST",
+        "minutes": 4,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|011503|1/1/2027 19:17:34|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "011503",
+        "name": "Calais / International Avenue",
+        "localTime": "1/1/2027 19:17:34",
+        "update": "At 6:00 pm EST",
+        "minutes": 2,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|071201|1/1/2027 19:17:34|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "071201",
+        "name": "Champlain / 071201",
+        "localTime": "1/1/2027 19:17:34",
+        "update": "At 5:00 pm EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|020901|1/1/2027 19:17:34|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "020901",
+        "name": "Derby Line / Derby Line I-91",
+        "localTime": "1/1/2027 19:17:34",
+        "update": "At 8:00 pm EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|380001|1/1/2027 19:17:34|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "380001",
+        "name": "Detroit / Ambassador Bridge",
+        "localTime": "1/1/2027 19:17:34",
+        "update": "At 7:00 pm EST",
+        "minutes": 5,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|380102|1/1/2027 19:17:34|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "380102",
+        "name": "Detroit / Gordie Howe International Bridge ",
+        "localTime": "1/1/2027 19:17:34",
+        "update": "At 7:00 pm EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|380002|1/1/2027 19:17:34|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "380002",
+        "name": "Detroit / Windsor Tunnel",
+        "localTime": "1/1/2027 19:17:34",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|021201|1/1/2027 19:17:34|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "021201",
+        "name": "Highgate Springs / 021201",
+        "localTime": "1/1/2027 19:17:34",
+        "update": "At 6:00 pm EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|010601|1/1/2027 19:17:34|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "010601",
+        "name": "Houlton / 010601",
+        "localTime": "1/1/2027 19:17:34",
+        "update": "At 7:00 pm EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|360401|1/1/2027 18:17:34|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "360401",
+        "name": "International Falls / 360401",
+        "localTime": "1/1/2027 18:17:34",
+        "update": "At 7:00 pm CST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|010401|1/1/2027 19:17:34|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "010401",
+        "name": "Jackman / 010401",
+        "localTime": "1/1/2027 19:17:34",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|302301|1/1/2027 16:17:35|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "302301",
+        "name": "Lynden / 302301",
+        "localTime": "1/1/2027 16:17:35",
+        "update": "At 4:00 pm PST",
+        "minutes": 5,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|L01901|1/1/2027 19:17:35|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "L01901",
+        "name": "Madawaska / L01901",
+        "localTime": "1/1/2027 19:17:35",
+        "update": "At 7:00 pm EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|070401|1/1/2027 19:17:35|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "070401",
+        "name": "Massena / 070401",
+        "localTime": "1/1/2027 19:17:35",
+        "update": "At 7:00 pm EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|021101|1/1/2027 19:17:35|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "021101",
+        "name": "Norton / 021101",
+        "localTime": "1/1/2027 19:17:35",
+        "update": "At 8:00 am EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|070101|1/1/2027 19:17:35|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "070101",
+        "name": "Ogdensburg / 070101",
+        "localTime": "1/1/2027 19:17:35",
+        "update": "At 11:00 pm EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|340101|1/1/2027 18:17:35|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "340101",
+        "name": "Pembina / 340101",
+        "localTime": "1/1/2027 18:17:35",
+        "update": "At 6:00 pm CST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|380201|1/1/2027 19:17:35|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "380201",
+        "name": "Port Huron / Bluewater Bridge",
+        "localTime": "1/1/2027 19:17:35",
+        "update": "At 7:00 pm EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|380301|1/1/2027 19:17:35|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "380301",
+        "name": "Sault Ste. Marie / International Bridge - SSM",
+        "localTime": "1/1/2027 19:17:35",
+        "update": "At 7:00 pm EST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|300901|1/1/2027 16:17:35|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "300901",
+        "name": "Sumas / 300901",
+        "localTime": "1/1/2027 16:17:35",
+        "update": "At 9:00 am PST",
+        "minutes": 5,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Canada|United States|331001|1/1/2027 17:17:35|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Canada|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "331001",
+        "name": "Sweetgrass / 331001",
+        "localTime": "1/1/2027 17:17:35",
+        "update": "At 5:00 pm MST",
+        "minutes": 15,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|250201|1/1/2027 16:17:35|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "250201",
+        "name": "Andrade / 250201",
+        "localTime": "1/1/2027 16:17:35",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|240215|1/1/2027 17:17:35|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "240215",
+        "name": "BOTA CARGO FACILITY / BRIDGE OF AMERICAS CARGO FACILITY ",
+        "localTime": "1/1/2027 17:17:35",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|535503|1/1/2027 18:17:36|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "535503",
+        "name": "Brownsville / Los Indios",
+        "localTime": "1/1/2027 18:17:36",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|535502|1/1/2027 18:17:36|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "535502",
+        "name": "Brownsville / Veterans International",
+        "localTime": "1/1/2027 18:17:36",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|250301|1/1/2027 16:17:36|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "250301",
+        "name": "Calexico / East",
+        "localTime": "1/1/2027 16:17:36",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|240601|1/1/2027 17:17:36|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "240601",
+        "name": "Columbus / 240601",
+        "localTime": "1/1/2027 17:17:36",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|230201|1/1/2027 18:17:36|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "230201",
+        "name": "Del Rio / 230201",
+        "localTime": "1/1/2027 18:17:36",
+        "update": "At 4:00 pm CST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|260101|1/1/2027 16:17:36|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "260101",
+        "name": "Douglas (Raul Hector Castro) / 260101",
+        "localTime": "1/1/2027 16:17:36",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|230302|1/1/2027 18:17:36|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "230302",
+        "name": "Eagle Pass / Bridge II",
+        "localTime": "1/1/2027 18:17:36",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|240221|1/1/2027 17:17:36|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "240221",
+        "name": "El Paso / 240221",
+        "localTime": "1/1/2027 17:17:36",
+        "update": null,
+        "minutes": null,
+        "status": "unknown"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|240201|1/1/2027 17:17:36|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "240201",
+        "name": "El Paso / Bridge of the Americas (BOTA)",
+        "localTime": "1/1/2027 17:17:36",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|240203|1/1/2027 17:17:36|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "240203",
+        "name": "El Paso / Ysleta",
+        "localTime": "1/1/2027 17:17:36",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|230502|1/1/2027 18:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "230502",
+        "name": "Hidalgo/Pharr / Pharr",
+        "localTime": "1/1/2027 18:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|230403|1/1/2027 18:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "230403",
+        "name": "Laredo / Colombia Solidarity",
+        "localTime": "1/1/2027 18:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|230404|1/1/2027 18:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "230404",
+        "name": "Laredo / World Trade Bridge",
+        "localTime": "1/1/2027 18:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|260201|1/1/2027 17:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "260201",
+        "name": "Lukeville / 260201",
+        "localTime": "1/1/2027 17:17:37",
+        "update": "At 10:00 am MST",
+        "minutes": 0,
+        "status": "measured"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|240401|1/1/2027 17:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "240401",
+        "name": "Marcelino Serna / Tornillo",
+        "localTime": "1/1/2027 17:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|260301|1/1/2027 16:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "260301",
+        "name": "Naco / 260301",
+        "localTime": "1/1/2027 16:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|260402|1/1/2027 17:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "260402",
+        "name": "Nogales / Mariposa",
+        "localTime": "1/1/2027 17:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|250602|1/1/2027 16:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "250602",
+        "name": "Otay Mesa / Commercial",
+        "localTime": "1/1/2027 16:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "unknown"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|240301|1/1/2027 18:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "240301",
+        "name": "Presidio / PRESIDIO PORT OF ENTRY",
+        "localTime": "1/1/2027 18:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|230901|1/1/2027 18:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "230901",
+        "name": "Progreso / Progreso International Bridge",
+        "localTime": "1/1/2027 18:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|230701|1/1/2027 18:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "230701",
+        "name": "Rio Grande City / 230701",
+        "localTime": "1/1/2027 18:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|231001|1/1/2027 18:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "231001",
+        "name": "Roma / 231001",
+        "localTime": "1/1/2027 18:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|231002|1/1/2027 18:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "231002",
+        "name": "ROMA TEXAS / ROMA TEXAS ",
+        "localTime": "1/1/2027 18:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "unknown"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|260802|1/1/2027 17:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "260802",
+        "name": "San Luis / San Luis II",
+        "localTime": "1/1/2027 17:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "unknown"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|240801|1/1/2027 17:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "240801",
+        "name": "Santa Teresa / Santa Teresa Port of Entry",
+        "localTime": "1/1/2027 17:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
+    },
+    "CBP|commercial_wait|Mexico|United States|250501|1/1/2027 16:17:37|": {
+      "facts": {
+        "source": "CBP",
+        "target": "border",
+        "key": "Mexico|United States",
+        "mode": "truck",
+        "metric": "commercial_wait",
+        "crossing": "250501",
+        "name": "Tecate / 250501",
+        "localTime": "1/1/2027 16:17:37",
+        "update": null,
+        "minutes": null,
+        "status": "lanes closed"
+      },
+      "collectedAt": "2027-01-02T00:22:49.965Z"
     }
   },
   "sources": {
     "PortWatch zone metadata": {
-      "checkedAt": "2027-01-01T00:27:13.009Z",
-      "lastSuccess": "2027-01-01T00:27:13.009Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "Rotterdam PIN": {
-      "checkedAt": "2027-01-01T18:11:09.058Z",
-      "lastSuccess": "2027-01-01T18:11:09.058Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "ProRail": {
-      "checkedAt": "2027-01-01T18:11:09.058Z",
-      "lastSuccess": "2027-01-01T18:11:09.058Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "Network Rail": {
-      "checkedAt": "2027-01-01T18:11:09.058Z",
-      "lastSuccess": "2027-01-01T18:11:09.058Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "Rotterdam NL": {
-      "checkedAt": "2027-01-01T18:11:09.058Z",
-      "lastSuccess": "2027-01-01T18:11:09.058Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "Maersk": {
-      "checkedAt": "2027-01-01T18:11:09.058Z",
+      "checkedAt": "2027-01-02T00:22:49.965Z",
       "lastSuccess": null,
       "failed": true
     },
     "Unifeeder": {
-      "checkedAt": "2027-01-01T18:11:09.058Z",
-      "lastSuccess": "2027-01-01T18:11:09.058Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "PortWatch suez_canal": {
-      "checkedAt": "2027-01-01T00:27:13.009Z",
-      "lastSuccess": "2027-01-01T00:27:13.009Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "CBP commercial lanes": {
-      "checkedAt": "2027-01-01T18:11:09.058Z",
-      "lastSuccess": "2027-01-01T18:11:09.058Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "Dutch Customs": {
-      "checkedAt": "2027-01-01T18:11:09.058Z",
-      "lastSuccess": "2027-01-01T18:11:09.058Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "FNV Rail": {
-      "checkedAt": "2027-01-01T18:11:09.058Z",
-      "lastSuccess": "2027-01-01T18:11:09.058Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "PortWatch cape_of_good_hope": {
-      "checkedAt": "2027-01-01T00:27:13.009Z",
-      "lastSuccess": "2027-01-01T00:27:13.009Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "PortWatch bab_el_mandeb": {
-      "checkedAt": "2027-01-01T00:27:13.009Z",
-      "lastSuccess": "2027-01-01T00:27:13.009Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "PortWatch node metadata": {
-      "checkedAt": "2027-01-01T00:27:13.009Z",
-      "lastSuccess": "2027-01-01T00:27:13.009Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "PortWatch rotterdam": {
-      "checkedAt": "2027-01-01T00:27:13.009Z",
-      "lastSuccess": "2027-01-01T00:27:13.009Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "PortWatch antwerp": {
-      "checkedAt": "2027-01-01T00:27:13.009Z",
-      "lastSuccess": "2027-01-01T00:27:13.009Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "PortWatch hamburg": {
-      "checkedAt": "2027-01-01T00:27:13.009Z",
-      "lastSuccess": "2027-01-01T00:27:13.009Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "PortWatch shanghai": {
-      "checkedAt": "2027-01-01T00:27:13.009Z",
-      "lastSuccess": "2027-01-01T00:27:13.009Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "PortWatch singapore": {
-      "checkedAt": "2027-01-01T00:27:13.009Z",
-      "lastSuccess": "2027-01-01T00:27:13.009Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     },
     "PortWatch cape_town": {
-      "checkedAt": "2027-01-01T00:27:13.009Z",
-      "lastSuccess": "2027-01-01T00:27:13.009Z"
+      "checkedAt": "2027-01-02T00:22:49.965Z",
+      "lastSuccess": "2027-01-02T00:22:49.965Z"
     }
   },
   "episodes": [
@@ -12846,5 +13694,5 @@
       "endedAt": "2027-01-01T12:15:01.644Z"
     }
   ],
-  "lastFlowDay": "2027-01-01"
+  "lastFlowDay": "2027-01-02"
 }
